@@ -1,0 +1,3 @@
+import {notFound} from "next/navigation";import {resources,resourceCategories,resourceFilters} from "@/data/resources";import {ResourceListPage} from "@/components/resources/resource-list-page";
+export function generateStaticParams(){return resourceCategories.map(category=>({category}));}
+export default async function ResourceCategoryPage({params}:{params:Promise<{category:string}>}){const{category}=await params;if(!resourceCategories.includes(category as any))notFound();const key=category as keyof typeof resourceFilters;const items=resources.filter(x=>x.category===key);return <ResourceListPage category={key} title={key==="others"?"Other Resources":key} items={items} filters={resourceFilters[key]}/>}
