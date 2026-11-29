@@ -1,0 +1,3 @@
+import type {Metadata} from "next";import {notFound} from "next/navigation";import {getOnlineCourse} from "@/data/courses";import {CourseDetail} from "@/components/courses/course-detail";
+export async function generateMetadata():Promise<Metadata>{const course=getOnlineCourse("online-pte");return course?{title:"Online PTE | Explotar IELTS Academy",description:course.description}:{};}
+export default function OnlineCoursePage(){const course=getOnlineCourse("online-pte");if(!course)notFound();return <CourseDetail course={course}/>;}
