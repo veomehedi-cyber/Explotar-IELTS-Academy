@@ -1,0 +1,2 @@
+import {resources,resourceFilters} from "@/data/resources";import {ResourceListPage} from "@/components/resources/resource-list-page";
+export default function Page(){return <ResourceListPage category="writing" title="writing" items={resources.filter(x=>x.category==="writing")} filters={resourceFilters.writing/>}
