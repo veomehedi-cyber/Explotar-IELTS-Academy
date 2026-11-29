@@ -11,7 +11,7 @@ makeCourse("ielts-focus","IELTS Focus","offline",{city:"sylhet",cityLabel:"Sylhe
 ];
 export const onlineCourses:Course[]=[
 makeCourse("online-private-batch","Online Private Batch","online",{price:"৳18,000",duration:"Flexible",classCount:"One-to-one sessions",schedule:"Personalized schedule",related:["online-pte","online-spoken"]}),
-makeCourse("online-pte","Online PTE","online",{price:"৳10,000",duration:"6 Weeks",classCount:"24 Classes",schedule:"Live online schedule",related:["online-private-batch","online-ielts"]}),
+makeCourse("online-pte","Online PTE","online",{price:"৳10,000",duration:"6 Weeks",classCount:"24 Classes",schedule:"Live online schedule",related:["online-private-batch","online-pte"]}),
 makeCourse("online-spoken","Online Spoken English","online",{price:"৳6,000",duration:"6 Weeks",classCount:"24 Classes",schedule:"Live online schedule",related:["online-grammar","online-private-batch"]}),
 makeCourse("online-grammar","Online Grammar","online",{price:"৳5,000",duration:"4 Weeks",classCount:"16 Classes",schedule:"Live online schedule",related:["online-spoken","online-private-batch"]})
 ];
