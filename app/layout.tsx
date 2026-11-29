@@ -1,0 +1,4 @@
+import type {Metadata} from "next";import {Inter,Hind_Siliguri} from "next/font/google";import "./globals.css";import {SiteHeader} from "@/components/site-header";import {SiteFooter} from "@/components/site-footer";
+const inter=Inter({subsets:["latin"],variable:"--font-inter",display:"swap"});const hind=Hind_Siliguri({subsets:["bengali"],weight:["400","500","600","700"],variable:"--font-hind",display:"swap"});
+export const metadata:Metadata={title:"Explotar IELTS Academy | IELTS Coaching in Bangladesh",description:"IELTS preparation, courses, mock tests and free learning resources."};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body className={inter.variable+" "+hind.variable+" font-sans"}><SiteHeader/><main>{children}</main><SiteFooter/></body></html>}
