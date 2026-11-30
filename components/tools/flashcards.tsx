@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, RotateCcw, Shuffle, Volume2 } from "lucide-react";
 import { vocabulary, type VocabWord } from "@/data/vocabulary";
 
@@ -28,7 +28,7 @@ function SpeakButton({ label, onClick }: { label: string; onClick: (e: React.Mou
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="rounded-full bg-rose-50 p-3 text-primary transition hover:bg-primary hover:text-white"
+      className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-primary transition hover:bg-primary hover:text-white"
     >
       <Volume2 size={22} />
     </button>
@@ -138,6 +138,36 @@ export function Flashcards() {
     setFlipped(false);
   }
 
+  // Swipe: right = I know it, left = Review again (same as the keyboard arrows). A tap still flips.
+  // The distance lives in a ref so the end handler always sees the latest value.
+  const [dragX, setDragX] = useState(0);
+  const dx = useRef(0);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const moved = useRef(false);
+  const onTouchStart = (e: React.TouchEvent) => {
+    start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    moved.current = false;
+    dx.current = 0;
+  };
+  const onTouchMove = (e: React.TouchEvent) => {
+    if (!start.current) return;
+    const x = e.touches[0].clientX - start.current.x;
+    const y = e.touches[0].clientY - start.current.y;
+    if (moved.current || (Math.abs(x) > 8 && Math.abs(x) > Math.abs(y))) {
+      moved.current = true;
+      dx.current = x;
+      setDragX(x);
+    }
+  };
+  const onTouchEnd = () => {
+    const d = dx.current;
+    start.current = null;
+    dx.current = 0;
+    setDragX(0);
+    if (d > 90) markKnown();
+    else if (d < -90) markReview();
+  };
+
   const total = vocabulary.length;
   const knownCount = known.length;
   const progress = useMemo(() => Math.round((knownCount / total) * 100), [knownCount, total]);
@@ -166,10 +196,26 @@ export function Flashcards() {
       {current ? (
         <>
           <div
-            className="relative h-80 w-full cursor-pointer sm:h-96"
-            style={{ perspective: "1200px" }}
-            onClick={() => setFlipped((f) => !f)}
+            className="relative h-80 w-full cursor-pointer touch-pan-y select-none sm:h-96"
+            style={{
+              perspective: "1200px",
+              transform: dragX ? `translateX(${dragX}px) rotate(${dragX / 25}deg)` : undefined,
+              transition: dragX ? "none" : "transform .25s ease-out",
+            }}
+            onClick={() => {
+              if (moved.current) return void (moved.current = false);
+              setFlipped((f) => !f);
+            }}
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
+            onTouchCancel={() => { start.current = null; dx.current = 0; setDragX(0); }}
           >
+            {dragX !== 0 && (
+              <span aria-hidden className={`absolute top-4 z-10 rounded-full px-4 py-1.5 text-sm font-bold text-white shadow ${dragX > 0 ? "right-4 bg-emerald-700" : "left-4 bg-primary"}`} style={{ opacity: Math.min(1, Math.abs(dragX) / 90) }}>
+                {dragX > 0 ? "I know it" : "Review again"}
+              </span>
+            )}
             {/* key = word id, so a new card mounts face-up instead of spinning back and revealing its answer */}
             <div
               key={current.id}
@@ -190,7 +236,7 @@ export function Flashcards() {
                     <SpeakButton label={`Listen to ${current.word}`} onClick={() => speak(current.word)} />
                   </div>
                 )}
-                <p className="mt-6 text-sm text-slate-500">Tap the card to see the meaning</p>
+                <p className="mt-6 text-sm text-slate-600">Tap to see the meaning<span className="sm:hidden"> · swipe → if you know it, ← to review</span></p>
               </div>
 
               <div
@@ -206,14 +252,14 @@ export function Flashcards() {
                     <button
                       type="button"
                       onClick={() => speak(current.word)}
-                      className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20"
+                      className="inline-flex min-h-tap items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-semibold hover:bg-white/20"
                     >
                       <Volume2 size={16} /> Word
                     </button>
                     <button
                       type="button"
                       onClick={() => speak(current.example)}
-                      className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20"
+                      className="inline-flex min-h-tap items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-semibold hover:bg-white/20"
                     >
                       <Volume2 size={16} /> Sentence
                     </button>
@@ -226,7 +272,7 @@ export function Flashcards() {
           <button
             type="button"
             onClick={() => setFlipped((f) => !f)}
-            className="mt-4 w-full rounded-full border border-slate-300 py-3 font-semibold text-slate-700 hover:border-primary hover:text-primary"
+            className="mt-4 min-h-12 w-full rounded-full border border-slate-300 font-semibold text-slate-700 hover:border-primary hover:text-primary"
           >
             {flipped ? "Show word" : "Flip card"}
           </button>
@@ -235,14 +281,14 @@ export function Flashcards() {
             <button
               type="button"
               onClick={markReview}
-              className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-primary py-3.5 font-semibold text-primary transition hover:bg-rose-50"
+              className="inline-flex items-center justify-center gap-2 min-h-12 rounded-full border-2 border-primary font-semibold text-primary transition hover:bg-rose-50"
             >
               <RotateCcw size={18} /> Review again
             </button>
             <button
               type="button"
               onClick={markKnown}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 py-3.5 font-semibold text-white transition hover:bg-emerald-700"
+              className="inline-flex items-center justify-center gap-2 min-h-12 rounded-full bg-emerald-700 font-semibold text-white transition hover:bg-emerald-800"
             >
               <Check size={18} /> I know it
             </button>
@@ -253,7 +299,7 @@ export function Flashcards() {
             <button
               type="button"
               onClick={shuffleQueue}
-              className="inline-flex items-center gap-2 font-semibold text-slate-700 hover:text-primary"
+              className="inline-flex min-h-tap items-center gap-2 font-semibold text-slate-700 hover:text-primary"
             >
               <Shuffle size={16} /> Shuffle
             </button>

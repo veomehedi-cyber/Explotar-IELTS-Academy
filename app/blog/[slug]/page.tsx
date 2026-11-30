@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPost, getPosts } from "@/lib/content/blog";
@@ -28,8 +29,8 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
   const url = `${site.url}/blog/${post.slug}`;
 
   return (
-    <article className="container-page max-w-3xl py-12 sm:py-16">
-      <Link href="/blog" className="text-sm font-semibold text-primary">
+    <article className="container-page max-w-3xl py-8 sm:py-16">
+      <Link href="/blog" className="inline-flex min-h-tap items-center text-sm font-semibold text-primary">
         ← All articles
       </Link>
       <div className="mt-6 text-sm text-slate-500">
@@ -45,8 +46,9 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
         ))}
       </div>
       {post.coverImage && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.coverImage} alt="" className="mt-8 aspect-[16/9] w-full rounded-2xl object-cover" />
+        <div className="relative mt-6 aspect-[16/9] w-full overflow-hidden rounded-2xl sm:mt-8">
+          <Image src={post.coverImage} alt="" fill priority sizes="(min-width: 768px) 768px, 100vw" className="object-cover" />
+        </div>
       )}
       {post.html ? (
         <div className="rich-content mt-8 text-base leading-8 text-slate-700" dangerouslySetInnerHTML={{ __html: post.html }} />
@@ -59,24 +61,24 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
           ))}
         </div>
       )}
-      <div className="mt-8 flex flex-wrap gap-3 border-t pt-6">
-        <span className="font-semibold">Share:</span>
-        <a target="_blank" rel="noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} className="text-primary">
-          Facebook
-        </a>
-        <a target="_blank" rel="noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`} className="text-primary">
-          LinkedIn
-        </a>
-        <a href={`https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}`)}`} className="text-primary">
-          WhatsApp
-        </a>
+      <div className="mt-8 flex flex-wrap items-center gap-2 border-t pt-6">
+        <span className="mr-1 font-semibold">Share:</span>
+        {[
+          ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`],
+          ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`],
+          ["WhatsApp", `https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}`)}`],
+        ].map(([label, href]) => (
+          <a key={label} target="_blank" rel="noreferrer" href={href} className="inline-flex min-h-tap items-center rounded-full border border-slate-200 px-4 font-semibold text-primary hover:border-primary">
+            {label}
+          </a>
+        ))}
       </div>
       {related.length > 0 && (
         <section className="mt-10 border-t pt-6">
           <h2 className="text-xl font-bold">Related posts</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {related.map((x) => (
-              <Link key={x.slug} href={`/blog/${x.slug}`} className="rounded-xl border p-4 font-semibold hover:text-primary">
+              <Link key={x.slug} href={`/blog/${x.slug}`} className="block rounded-xl border p-4 font-semibold hover:text-primary">
                 {x.title}
                 <p className="mt-2 text-sm font-normal text-slate-500">{x.readingTime} min read</p>
               </Link>

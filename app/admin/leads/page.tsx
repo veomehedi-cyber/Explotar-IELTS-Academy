@@ -31,16 +31,16 @@ export default async function LeadsPage({ searchParams }: { searchParams: Record
           <h1 className="text-2xl font-bold">Leads <span className="text-base font-normal text-slate-500">({count ?? 0}{filtered ? " matching" : ""})</span></h1>
           <p className="mt-1 text-sm text-slate-600">Everyone who filled in the contact or counseling form.</p>
         </div>
-        <a href={`/admin/leads/export${filtersToQuery(f)}`} className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">
+        <a href={`/admin/leads/export${filtersToQuery(f)}`} className="inline-flex min-h-tap items-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold hover:bg-slate-50">
           <Download size={16} aria-hidden /> Export CSV{filtered ? " (filtered)" : ""}
         </a>
       </div>
 
       <div className="mt-5 flex flex-wrap gap-1.5 text-sm">
-        <Link href={`/admin/leads${filtersToQuery({ ...f, status: "" })}`} className={`rounded-full px-3 py-1.5 font-semibold ${!f.status ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>All</Link>
+        <Link href={`/admin/leads${filtersToQuery({ ...f, status: "" })}`} className={`inline-flex min-h-tap items-center rounded-full px-4 font-semibold ${!f.status ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>All</Link>
         {LEAD_STATUSES.map((s, i) => (
           <Link key={s} href={`/admin/leads${filtersToQuery({ ...f, status: s })}`}
-            className={`rounded-full px-3 py-1.5 font-semibold capitalize ${f.status === s ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
+            className={`inline-flex min-h-tap items-center rounded-full px-4 font-semibold capitalize ${f.status === s ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
             {s} <span className="opacity-60">{statusCounts[i].count ?? 0}</span>
           </Link>
         ))}
@@ -56,10 +56,16 @@ export default async function LeadsPage({ searchParams }: { searchParams: Record
           <option value="">All forms</option>
           {LEAD_SOURCES.map((s) => <option key={s} value={s} className="capitalize">{s === "contact" ? "Contact form" : "Counseling form"}</option>)}
         </select>
-        <input type="date" name="from" defaultValue={f.from} aria-label="From date" className={field} />
-        <input type="date" name="to" defaultValue={f.to} aria-label="To date" className={field} />
+        <label className="grid grid-cols-[3rem_1fr] items-center gap-2 text-sm text-slate-600 lg:block">
+          <span className="lg:sr-only">From</span>
+          <input type="date" name="from" defaultValue={f.from} aria-label="From date" className={field} />
+        </label>
+        <label className="grid grid-cols-[3rem_1fr] items-center gap-2 text-sm text-slate-600 lg:block">
+          <span className="lg:sr-only">To</span>
+          <input type="date" name="to" defaultValue={f.to} aria-label="To date" className={field} />
+        </label>
         <div className="flex gap-2">
-          <button className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white">Filter</button>
+          <button className="min-h-tap flex-1 rounded-full bg-slate-900 px-5 text-sm font-semibold text-white sm:flex-none">Filter</button>
           {filtered && <Link href="/admin/leads" className={btnGhost}>Clear</Link>}
         </div>
       </form>

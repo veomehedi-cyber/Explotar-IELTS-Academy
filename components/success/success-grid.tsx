@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { Story } from "@/lib/content/success-stories";
+import { BLUR_PLACEHOLDER } from "@/lib/image";
 
 type Band = { id: string; label: string; test: (score: number) => boolean };
 
@@ -25,19 +27,21 @@ function initials(name: string) {
 function Visual({ story, large = false }: { story: Story; large?: boolean }) {
   if (story.image) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
+      <Image
         src={story.image}
         alt={`${story.name} – IELTS band ${story.score.toFixed(1)}`}
-        loading="lazy"
-        className={large ? "max-h-[70vh] w-full object-contain" : "h-full w-full object-cover"}
+        fill
+        sizes={large ? "(min-width: 768px) 768px, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+        placeholder="blur"
+        blurDataURL={BLUR_PLACEHOLDER}
+        className={large ? "object-contain" : "object-cover"}
       />
     );
   }
   return (
     <div
-      className={`flex w-full items-center justify-center bg-gradient-to-br from-rose-100 via-rose-50 to-white font-bold text-primary ${
-        large ? "h-72 text-7xl" : "h-full text-5xl"
+      className={`flex h-full w-full items-center justify-center bg-gradient-to-br from-rose-100 via-rose-50 to-white font-bold text-primary ${
+        large ? "text-7xl" : "text-5xl"
       }`}
       aria-hidden
     >
@@ -87,9 +91,21 @@ export function SuccessGrid({ stories }: { stories: Story[] }) {
 
   const current = open !== null ? visible[open] : undefined;
 
+  // Swipe left/right to move between photos, swipe down to close (phones).
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY });
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (!touch.current) return;
+    const dx = e.changedTouches[0].clientX - touch.current.x;
+    const dy = e.changedTouches[0].clientY - touch.current.y;
+    touch.current = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) close();
+  };
+
   return (
     <div>
-      <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter by band score">
+      <div className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:mb-8 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label="Filter by band score">
         {bands.map((b) => (
           <button
             key={b.id}
@@ -99,7 +115,7 @@ export function SuccessGrid({ stories }: { stories: Story[] }) {
               setBandId(b.id);
               setOpen(null);
             }}
-            className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition ${
+            className={`min-h-tap shrink-0 rounded-full border px-4 text-sm font-semibold transition ${
               bandId === b.id
                 ? "border-primary bg-primary text-white shadow-sm"
                 : "border-slate-200 bg-white text-slate-700 hover:border-primary hover:text-primary"
@@ -115,7 +131,7 @@ export function SuccessGrid({ stories }: { stories: Story[] }) {
           No results in this band yet.
         </div>
       ) : (
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {visible.map((story, i) => (
             <li key={story.id}>
               <button
@@ -125,7 +141,7 @@ export function SuccessGrid({ stories }: { stories: Story[] }) {
                 aria-label={`Open ${story.name}, band ${story.score.toFixed(1)}`}
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
-                  <div className="h-full w-full transition duration-500 group-hover:scale-105">
+                  <div className="relative h-full w-full transition duration-500 group-hover:scale-105">
                     <Visual story={story} />
                   </div>
                   <span className="absolute right-3 top-3 rounded-full bg-primary px-3.5 py-1.5 text-sm font-bold text-white shadow">
@@ -147,11 +163,14 @@ export function SuccessGrid({ stories }: { stories: Story[] }) {
           role="dialog"
           aria-modal="true"
           aria-label={`${current.name}, IELTS band ${current.score.toFixed(1)}`}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 p-4"
+          className="fixed inset-0 z-[100] flex items-stretch justify-center bg-slate-950/90 sm:items-center sm:p-4"
           onClick={close}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
         >
+          {/* Full screen on phones, a centered card on bigger screens. */}
           <div
-            className="relative w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+            className="relative flex w-full max-w-3xl flex-col overflow-hidden bg-white shadow-2xl sm:rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -159,19 +178,20 @@ export function SuccessGrid({ stories }: { stories: Story[] }) {
               type="button"
               onClick={close}
               aria-label="Close"
-              className="absolute right-3 top-3 z-10 rounded-full bg-white/90 p-2 text-slate-800 shadow hover:bg-white"
+              className="absolute right-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-slate-800 shadow hover:bg-white"
             >
-              <X size={20} />
+              <X size={22} />
             </button>
-            <div className="bg-slate-100">
+            <div className="relative min-h-0 flex-1 bg-slate-100 sm:h-[70vh] sm:flex-none">
               <Visual story={current} large />
             </div>
-            <div className="flex items-center justify-between gap-4 p-5">
-              <div>
+            <div className="flex items-center justify-between gap-4 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+              <div className="min-w-0">
                 <h3 className="text-lg font-bold text-slate-900">{current.name}</h3>
                 <p className="text-sm text-slate-600">{current.detail}</p>
+                {visible.length > 1 && <p className="mt-1 text-xs text-slate-500 sm:hidden">Swipe to see more · {open! + 1} / {visible.length}</p>}
               </div>
-              <span className="rounded-full bg-primary px-4 py-2 text-lg font-bold text-white">
+              <span className="shrink-0 rounded-full bg-primary px-4 py-2 text-lg font-bold text-white">
                 {current.score.toFixed(1)}
               </span>
             </div>
@@ -181,17 +201,17 @@ export function SuccessGrid({ stories }: { stories: Story[] }) {
                   type="button"
                   onClick={() => step(-1)}
                   aria-label="Previous"
-                  className="absolute left-3 top-1/3 rounded-full bg-white/90 p-2 shadow hover:bg-white"
+                  className="absolute left-3 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow hover:bg-white sm:top-1/3"
                 >
-                  <ChevronLeft size={22} />
+                  <ChevronLeft size={24} />
                 </button>
                 <button
                   type="button"
                   onClick={() => step(1)}
                   aria-label="Next"
-                  className="absolute right-3 top-1/3 rounded-full bg-white/90 p-2 shadow hover:bg-white"
+                  className="absolute right-3 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow hover:bg-white sm:top-1/3"
                 >
-                  <ChevronRight size={22} />
+                  <ChevronRight size={24} />
                 </button>
               </>
             )}

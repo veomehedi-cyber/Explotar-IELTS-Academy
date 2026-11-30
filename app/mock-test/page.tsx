@@ -28,7 +28,7 @@ export default async function MockTestsPage() {
                 <p className="text-xs font-bold uppercase tracking-wide text-primary">{t.module} · {t.duration_minutes} min</p>
                 <h2 className="mt-2 text-lg font-bold">{t.title}</h2>
                 {t.description && <p className="mt-2 text-sm text-slate-600">{t.description}</p>}
-                <Link href={`/mock-test/${t.slug}`} className="mt-4 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white">Start test</Link>
+                <Link href={`/mock-test/${t.slug}`} className="mt-4 inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-white">Start test</Link>
               </li>
             ))}
           </ul>

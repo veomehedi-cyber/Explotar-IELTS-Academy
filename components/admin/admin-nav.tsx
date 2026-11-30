@@ -14,7 +14,7 @@ export function AdminNav() {
           key={href}
           href={href}
           aria-current={active(href) ? "page" : undefined}
-          className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${active(href) ? "bg-primary text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+          className={`inline-flex min-h-tap shrink-0 items-center rounded-full px-4 text-sm font-semibold transition ${active(href) ? "bg-primary text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
         >
           {label}
         </Link>

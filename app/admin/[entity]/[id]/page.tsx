@@ -40,7 +40,7 @@ export default async function EditEntity({ params, searchParams }: { params: { e
 
   return (
     <>
-      <Link href={`/admin/${entity.key}`} className="text-sm font-semibold text-primary">← {entity.label}</Link>
+      <Link href={`/admin/${entity.key}`} className="inline-flex min-h-tap items-center text-sm font-semibold text-primary">← {entity.label}</Link>
       <div className="mb-6 mt-2 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{title}</h1>
         {href && row.status === "published" && (

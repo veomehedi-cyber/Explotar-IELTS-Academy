@@ -12,20 +12,20 @@ export default async function BlogPage() {
       <p className="mt-3 max-w-2xl text-slate-600">Study strategies, practical tips and guidance from the Explotar IELTS team.</p>
       <div className="mt-8 grid gap-5 md:grid-cols-2">
         {blogs.map((post) => (
-          <article key={post.slug} className="rounded-2xl border p-6">
-            <div className="text-sm text-slate-500">
+          <article key={post.slug} className="relative rounded-2xl border p-5 transition hover:border-primary focus-within:ring-2 focus-within:ring-rose-200 sm:p-6">
+            <div className="text-sm text-slate-600">
               {post.date} · {post.readingTime} min read
             </div>
             <h2 className="mt-3 text-xl font-bold">
-              <Link href={`/blog/${post.slug}`} className="hover:text-primary">
+              <Link href={`/blog/${post.slug}`} className="outline-none after:absolute after:inset-0 after:rounded-2xl hover:text-primary">
                 {post.title}
               </Link>
             </h2>
             <p className="mt-3 text-slate-600">{post.excerpt}</p>
-            <div className="mt-4 text-xs text-slate-500">{post.tags.join(" · ")}</div>
-            <Link href={`/blog/${post.slug}`} className="mt-5 inline-block text-sm font-semibold text-primary">
+            <div className="mt-4 text-sm text-slate-600">{post.tags.join(" · ")}</div>
+            <span aria-hidden className="mt-3 inline-flex text-sm font-semibold text-primary">
               Read article →
-            </Link>
+            </span>
           </article>
         ))}
       </div>

@@ -8,6 +8,15 @@ import { readFields, validateLead, type FieldErrors, type LeadResult, type LeadS
  * Shared behaviour of the lead forms: validate with zod in the browser, call the Server Action,
  * show a loading state, a toast, and per-field errors from the server when it disagrees.
  */
+/** After a failed submit, move to the first wrong field (on phones it may be off-screen). */
+function focusFirstError(form: HTMLFormElement) {
+  window.setTimeout(() => {
+    const el = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+    el?.focus({ preventScroll: true });
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 50);
+}
+
 export function useLeadForm(source: LeadSource, action: (formData: FormData) => Promise<LeadResult>, successMessage: string) {
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -32,6 +41,7 @@ export function useLeadForm(source: LeadSource, action: (formData: FormData) => 
     if (!checked.ok) {
       setErrors(checked.fieldErrors);
       notify("error", "Please check the highlighted fields.");
+      focusFirstError(form);
       return;
     }
 
@@ -47,6 +57,7 @@ export function useLeadForm(source: LeadSource, action: (formData: FormData) => 
       } else {
         setErrors(result.fieldErrors ?? {});
         notify("error", result.error);
+        focusFirstError(form);
       }
     } catch {
       notify("error", "Could not reach the server. Check your connection and try again.");

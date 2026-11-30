@@ -77,7 +77,7 @@ export default function AboutPage() {
         </Link>
       </PageHero>
 
-      <section className="container-page grid gap-12 py-16 lg:grid-cols-2 lg:items-center">
+      <section className="container-page grid gap-12 py-10 sm:py-16 lg:grid-cols-2 lg:items-center">
         <div>
           <SectionHeading eyebrow="Our mission" title="Make quality IELTS preparation accessible" />
           <p className="leading-8 text-slate-600">
@@ -104,7 +104,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-slate-50 py-16">
+      <section className="bg-slate-50 py-10 sm:py-16">
         <div className="container-page">
           <SectionHeading eyebrow="What we offer" title="Everything you need to prepare" />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

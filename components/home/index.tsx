@@ -1,23 +1,441 @@
-"use client";
+// Home page sections. Rendered on the server (no animation library): only the story
+// carousel and the counseling form ship JavaScript to the browser.
 import Link from "next/link";
-import {useState} from "react";
-import {motion} from "framer-motion";
-import {ArrowRight,Plane,Check,Star,Globe2,BookOpen,Play,MapPin,Phone,Mail,Smartphone} from "lucide-react";
-import {studyDestinations} from "@/data/home";
-import {CounselingForm} from "@/components/forms/counseling-form";
-import {courseHref,type CourseSummary} from "@/lib/content/courses";
-import type {Review,Story} from "@/lib/content/success-stories";
-const reveal={hidden:{opacity:0,y:24},show:{opacity:1,y:0,transition:{duration:.55,ease:"easeOut"}}};
-function SectionTitle({eyebrow,title,desc}:{eyebrow:string;title:string;desc?:string}){return <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{once:true,amount:.2}} className="mx-auto mb-10 max-w-2xl text-center"><p className="text-sm font-bold uppercase tracking-[.18em] text-primary">{eyebrow}</p><h2 className="mt-3 font-bangla text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{title}</h2>{desc&&<p className="mt-4 leading-7 text-slate-600">{desc}</p>}</motion.div>}
-export function Hero(){return <section className="relative overflow-hidden bg-gradient-to-br from-rose-50 via-white to-white"><div className="container-page grid min-h-[590px] items-center gap-12 py-16 lg:grid-cols-2"><motion.div initial={{opacity:0,x:-24}} animate={{opacity:1,x:0}} transition={{duration:.65}}><span className="rounded-full bg-rose-100 px-4 py-2 text-sm font-semibold text-primary">IELTS প্রস্তুতির নির্ভরযোগ্য ঠিকানা</span><h1 className="mt-7 font-bangla text-4xl font-bold leading-[1.25] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">যে IELTS দেয়,<br/><span className="text-primary">সে বিদেশ যায়</span></h1><p className="mt-6 max-w-xl font-bangla text-lg leading-8 text-slate-600">সঠিক গাইডলাইন, অভিজ্ঞ প্রশিক্ষক ও পরিকল্পিত অনুশীলনে এগিয়ে যান আপনার স্বপ্নের স্কোরের পথে।</p><div className="mt-8 flex flex-wrap gap-3"><Link href="/admission" className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 font-semibold text-white shadow-soft">Admission Open <ArrowRight size={17}/></Link><Link href="/mock-test" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-7 py-3.5 font-semibold text-slate-800"><Play size={16}/> Mock Test</Link></div><div className="mt-8 flex items-center gap-3 text-sm text-slate-500"><span className="flex -space-x-2">{[1,2,3].map(n=><span key={n} className="h-8 w-8 rounded-full border-2 border-white bg-rose-200"/>)}</span><span><b className="text-slate-900">Join aspiring students</b><br/>Online & classroom learning</span></div></motion.div><motion.div initial={{opacity:0,scale:.96}} animate={{opacity:1,scale:1}} transition={{duration:.7}} className="relative mx-auto w-full max-w-lg"><div className="absolute -inset-5 rounded-[2.5rem] bg-rose-100/70 blur-2xl"/><div className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-7 text-white shadow-2xl"><div className="flex items-center justify-between"><span className="text-xs font-bold tracking-widest text-rose-200">YOUR IELTS JOURNEY</span><Globe2 className="text-rose-300"/></div><div className="mt-12 font-bangla text-3xl font-bold leading-snug">লক্ষ্য হোক<br/><span className="text-rose-300">স্বপ্নের ব্যান্ড স্কোর</span></div><div className="mt-8 grid grid-cols-2 gap-3">{["Reading","Listening","Writing","Speaking"].map((s,i)=><div key={s} className="rounded-xl border border-white/10 bg-white/5 p-4"><span className="text-xs text-rose-200">0{i+1}</span><p className="mt-2 font-semibold">{s}</p></div>)}</div><div className="mt-6 flex items-center justify-between rounded-xl bg-white p-4 text-slate-900"><div><p className="text-xs text-slate-500">Personalized preparation</p><p className="font-bold">Start your success story</p></div><ArrowRight className="text-primary"/></div></div></motion.div></div></section>}
-export function OfferBanner(){return <section className="container-page py-12"><div className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-3xl bg-primary p-7 text-white sm:flex-row sm:items-center sm:p-10"><span className="absolute right-6 top-6 rounded-full bg-white px-4 py-2 text-sm font-extrabold text-primary">SPECIAL OFFER · 20% OFF</span><div className="max-w-2xl"><p className="text-sm font-bold uppercase tracking-widest text-rose-100">Featured book & offer</p><h2 className="mt-3 font-bangla text-2xl font-bold sm:text-3xl">IELTS প্রস্তুতি শুরু হোক সঠিক বই ও সঠিক গাইডলাইনে</h2><p className="mt-3 text-rose-100">Get our featured preparation bundle at a special introductory price.</p></div><Link href="/admission" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3 font-bold text-primary">Get the offer <ArrowRight size={17}/></Link></div></section>}
-export function OnlineBatch(){return <section className="container-page py-16"><SectionTitle eyebrow="Online private batch" title="আপনার সুবিধামতো IELTS প্রস্তুতি" desc="Small-group guidance, focused practice and expert feedback—wherever you are."/><motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{once:true}} className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft"><div className="grid md:grid-cols-[1fr_1.4fr]"><div className="bg-slate-950 p-7 text-white sm:p-9"><div className="flex items-center justify-between"><span className="text-xs font-bold tracking-widest text-rose-300">BOARDING PASS</span><Plane className="text-rose-300"/></div><h3 className="mt-8 font-bangla text-3xl font-bold">Online Private Batch</h3><p className="mt-2 text-sm text-slate-300">Your next destination: IELTS success</p><div className="mt-8 grid grid-cols-2 gap-5"><div><p className="text-xs text-slate-400">DURATION</p><b>8 Weeks</b></div><div><p className="text-xs text-slate-400">PLATFORM</p><b>Live Online</b></div><div><p className="text-xs text-slate-400">BATCH MONTH</p><b>December 2026</b></div><div><p className="text-xs text-slate-400">SEATS</p><b>Limited</b></div></div></div><div className="p-7 sm:p-9"><p className="font-semibold text-slate-900">Batch features</p><ul className="mt-5 space-y-3 text-sm text-slate-600">{["Live interactive classes","Personalized instructor feedback","Practice materials and weekly mock tests","Small batch for individual attention"].map(x=><li key={x} className="flex gap-2"><Check size={18} className="shrink-0 text-primary"/>{x}</li>)}</ul><div className="mt-7 flex items-center justify-between border-t border-dashed pt-6"><span className="text-sm text-slate-500">Reserve your seat today</span><Link href="/admission" className="rounded-full bg-primary px-5 py-3 text-sm font-bold text-white">Book Seat</Link></div></div></div></motion.div></section>}
-export function SuccessStories({stories}:{stories:Story[]}){const[active,setActive]=useState(0);if(!stories.length)return null;return <section className="bg-slate-50 py-16"><div className="container-page"><SectionTitle eyebrow="Student success" title="তাদের সাফল্য, আমাদের অনুপ্রেরণা" desc="Real milestones from learners working toward their global goals."/><div className="grid gap-5 md:grid-cols-3">{stories.map((s,i)=><motion.article key={s.id} initial={{opacity:0,y:18}} whileInView={{opacity:1,y:0}} viewport={{once:true}} className={`overflow-hidden rounded-2xl bg-white shadow-soft ${active===i?"ring-2 ring-primary":""}`}>{s.image?<img src={s.image} alt={`${s.name} – IELTS band ${s.score.toFixed(1)}`} loading="lazy" className="h-56 w-full object-cover" />:<div aria-hidden className="grid h-56 w-full place-items-center bg-gradient-to-br from-rose-100 via-rose-50 to-white text-6xl font-bold text-primary">{s.name.split(" ").filter(Boolean).slice(0,2).map(w=>w[0]?.toUpperCase()).join("")}</div>}<div className="p-6"><div className="flex items-end justify-between"><div><p className="font-bold text-slate-900">{s.name}</p><p className="mt-1 text-sm text-slate-500">{s.detail}</p></div><span className="rounded-xl bg-rose-50 px-3 py-2 text-2xl font-extrabold text-primary">{s.score.toFixed(1)}</span></div></div></motion.article>)}</div><div className="mt-6 flex justify-center gap-2">{stories.map((s,i)=><button key={s.id} onClick={()=>setActive(i)} aria-label={`Show ${s.name}`} className={`h-2.5 rounded-full transition-all ${active===i?"w-8 bg-primary":"w-2.5 bg-slate-300"}`}/>)}</div></div></section>}
-export function Awards(){return <section className="container-page py-16"><SectionTitle eyebrow="Awards & recognition" title="স্বীকৃতি ও অর্জনের পথে" desc="Committed to quality learning, student support and trusted IELTS preparation."/><div className="grid gap-4 sm:grid-cols-3">{["Quality learning experience","Student-centered guidance","Trusted preparation community"].map((x,i)=><div key={x} className="rounded-2xl border border-slate-100 p-6 text-center shadow-soft"><div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-rose-50 text-primary"><Star/></div><p className="mt-4 font-semibold text-slate-800">{x}</p><p className="mt-2 text-sm text-slate-500">Awards and recognitions details coming soon</p></div>)}</div></section>}
-export function Founder(){return <section className="bg-rose-50/70 py-16"><div className="container-page grid items-center gap-10 md:grid-cols-[.8fr_1.2fr]"><motion.div initial={{opacity:0,x:-20}} whileInView={{opacity:1,x:0}} viewport={{once:true}} className="mx-auto w-full max-w-sm overflow-hidden rounded-3xl bg-white p-3 shadow-soft"><img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80" alt="Founder of Explotar IELTS Academy" className="h-80 w-full rounded-2xl object-cover"/><p className="p-4 text-center font-semibold text-slate-900">Founder, Explotar IELTS Academy</p></motion.div><motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{once:true}}><p className="text-sm font-bold uppercase tracking-widest text-primary">A message from our founder</p><h2 className="mt-3 font-bangla text-3xl font-bold text-slate-950">আপনার স্বপ্নের যাত্রায় আমরা পাশে আছি</h2><blockquote className="mt-6 border-l-4 border-primary pl-5 font-bangla text-lg leading-8 text-slate-700">“প্রতিটি শিক্ষার্থীর স্বপ্ন আলাদা। আমাদের লক্ষ্য হলো সঠিক দিকনির্দেশনা, আন্তরিক সহযোগিতা ও মানসম্মত প্রস্তুতির মাধ্যমে সেই স্বপ্নের পথে এগিয়ে যেতে সাহায্য করা।”</blockquote><p className="mt-5 font-semibold text-slate-900">Founder</p><p className="text-sm text-slate-500">Explotar IELTS Academy</p></motion.div></div></section>}
-export function OfflineCourses({courses}:{courses:CourseSummary[]}){if(!courses.length)return null;return <section className="container-page py-16"><SectionTitle eyebrow="Classroom courses" title="কাছের ক্যাম্পাসে শুরু করুন প্রস্তুতি" desc="Choose a classroom learning experience in your preferred city."/><div className="grid gap-5 md:grid-cols-3">{courses.map(c=><article key={courseHref(c)} className="rounded-2xl border border-slate-100 bg-white p-6 shadow-soft"><div className="flex items-center justify-between"><span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-primary">{c.title}</span><MapPin className="text-primary"/></div><h3 className="mt-5 text-2xl font-bold">{c.cityLabel}</h3><div className="mt-4 flex flex-wrap gap-2 text-sm text-slate-500"><span className="rounded-lg bg-slate-50 px-3 py-2">{c.duration}</span><span className="rounded-lg bg-slate-50 px-3 py-2">{c.classCount}</span></div><Link href={courseHref(c)} className="mt-6 inline-flex items-center gap-2 font-semibold text-primary">View Details <ArrowRight size={16}/></Link></article>)}</div></section>}
-export function StudyAbroad(){return <section className="bg-slate-950 py-16 text-white"><div className="container-page"><SectionTitle eyebrow="Study abroad" title="আপনার গন্তব্য, আমাদের গাইডলাইন" desc="Explore study opportunities and get support through your next steps."/><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{studyDestinations.map((d,i)=><div key={d} className="rounded-2xl border border-white/10 bg-white/5 p-5 text-center"><Globe2 className="mx-auto text-rose-300"/><p className="mt-3 font-bold">{d}</p><p className="mt-1 text-xs text-slate-400">Study guidance</p></div>)}</div><div className="mt-8 text-center"><Link href="/contact" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold">Explore services <ArrowRight size={17}/></Link></div></div></section>}
-export function Reviews({reviews,average}:{reviews:Review[];average:number|null}){if(!reviews.length)return null;const loop=reviews.length>3?[...reviews,...reviews]:reviews;return <section className="overflow-hidden py-16"><div className="container-page mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-bold uppercase tracking-widest text-primary">Student reviews</p><h2 className="mt-2 font-bangla text-3xl font-bold text-slate-950">শিক্ষার্থীদের অভিজ্ঞতা</h2></div>{average!==null&&<div className="flex items-center gap-2 rounded-full bg-rose-50 px-4 py-2"><Star className="fill-amber-400 text-amber-400" size={18}/><b>{average.toFixed(1)}</b><span className="text-sm text-slate-500">student rating</span></div>}</div><div className={reviews.length>3?"flex w-max animate-[marquee_32s_linear_infinite] gap-4 hover:[animation-play-state:paused]":"container-page flex flex-wrap gap-4"}>{loop.map((r,i)=><article key={r.id+"-"+i} className="w-72 rounded-2xl border border-slate-100 bg-white p-5 shadow-soft"><div className="flex gap-1 text-amber-400" aria-label={`${r.rating} out of 5 stars`}>{[1,2,3,4,5].map(n=><Star key={n} size={14} className={n<=r.rating?"fill-current":"text-slate-200"}/>)}</div><p className="mt-4 text-sm leading-6 text-slate-600">“{r.text}”</p><p className="mt-4 font-semibold text-slate-900">{r.name}</p></article>)}</div><style jsx>{`@keyframes marquee{to{transform:translateX(-50%)}}`}</style></section>}
-export function Counseling(){return <section className="container-page py-16"><div className="grid overflow-hidden rounded-3xl border border-slate-100 shadow-soft lg:grid-cols-[1.2fr_.8fr]"><div className="p-7 sm:p-10"><p className="text-sm font-bold uppercase tracking-widest text-primary">Free counseling</p><h2 className="mt-3 font-bangla text-3xl font-bold text-slate-950">আপনার IELTS পরিকল্পনা নিয়ে কথা বলুন</h2><p className="mt-3 text-slate-600">Fill in your details and our team will get in touch.</p><CounselingForm/></div><aside className="bg-slate-950 p-7 text-white sm:p-10"><h3 className="font-bangla text-2xl font-bold">যোগাযোগ করুন</h3><p className="mt-3 text-sm leading-6 text-slate-300">আমাদের টিম আপনার প্রশ্নের উত্তর দিতে প্রস্তুত।</p><div className="mt-8 space-y-5 text-sm"><p className="flex gap-3"><Phone className="text-rose-300"/>01782-064876</p><p className="flex gap-3"><Mail className="text-rose-300"/>explotar1@gmail.com</p><p className="flex gap-3"><MapPin className="shrink-0 text-rose-300"/>ইলিয়াস কমপ্লেক্স (৩য় তলা), গুহ রোড, শ্রীমঙ্গল, মৌলভীবাজার</p></div><a href="https://wa.me/8801782064876" target="_blank" rel="noreferrer" className="mt-8 inline-flex rounded-full bg-green-500 px-6 py-3 font-semibold text-white">Chat on WhatsApp</a></aside></div></section>}
-export function AppPromo(){return <section className="container-page pb-20"><div className="grid items-center gap-8 rounded-3xl bg-rose-50 p-7 sm:p-10 lg:grid-cols-2"><div><p className="text-sm font-bold uppercase tracking-widest text-primary">Learn on the go</p><h2 className="mt-3 font-bangla text-3xl font-bold text-slate-950">প্রস্তুতি থাকুক আপনার হাতেই</h2><p className="mt-4 leading-7 text-slate-600">Practice anywhere with our mobile learning experience. App links will be added when available.</p><div className="mt-6 flex flex-wrap gap-3"><span className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-white"><Smartphone size={18}/> Google Play</span><span className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-white"><Smartphone size={18}/> App Store</span></div><div className="mt-8 flex gap-8"><div><b className="text-2xl text-slate-950">4 Skills</b><p className="text-sm text-slate-500">Focused practice</p></div><div><b className="text-2xl text-slate-950">Anytime</b><p className="text-sm text-slate-500">Flexible learning</p></div><div><b className="text-2xl text-slate-950">One goal</b><p className="text-sm text-slate-500">Your best score</p></div></div></div><div className="mx-auto grid h-64 w-64 place-items-center rounded-[2.5rem] bg-white shadow-soft"><div className="grid h-48 w-48 place-items-center rounded-[2rem] bg-primary text-white"><BookOpen size={72}/></div></div></div></section>}
-export default function HomeSections({stories,offlineCourses,reviews,rating}:{stories:Story[];offlineCourses:CourseSummary[];reviews:Review[];rating:number|null}){return <><Hero/><OfferBanner/><OnlineBatch/><SuccessStories stories={stories}/><Awards/><Founder/><OfflineCourses courses={offlineCourses}/><StudyAbroad/><Reviews reviews={reviews} average={rating}/><Counseling/><AppPromo/></>}
+import Image from "next/image";
+import { ArrowRight, BookOpen, Check, Globe2, Mail, MapPin, MessageCircle, Phone, Plane, Play, Smartphone, Star } from "lucide-react";
+import { studyDestinations } from "@/data/home";
+import { CounselingForm } from "@/components/forms/counseling-form";
+import { SwipeCarousel } from "@/components/ui/swipe-carousel";
+import { courseHref, type CourseSummary } from "@/lib/content/courses";
+import type { Review, Story } from "@/lib/content/success-stories";
+import { BLUR_PLACEHOLDER } from "@/lib/image";
+import { site } from "@/lib/site";
+
+const btnPrimary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 font-semibold text-white shadow-soft hover:bg-rose-700";
+const btnOutline = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-7 font-semibold text-slate-800 hover:border-primary";
+
+function SectionTitle({ eyebrow, title, desc, dark }: { eyebrow: string; title: string; desc?: string; dark?: boolean }) {
+  return (
+    <div className="reveal mx-auto mb-8 max-w-2xl text-center sm:mb-10">
+      <p className={`text-sm font-bold uppercase tracking-[.16em] ${dark ? "text-rose-300" : "text-primary"}`}>{eyebrow}</p>
+      <h2 className={`mt-3 font-bangla text-3xl font-bold tracking-tight sm:text-4xl ${dark ? "text-white" : "text-slate-950"}`}>{title}</h2>
+      {desc && <p className={`mt-3 leading-7 ${dark ? "text-slate-300" : "text-slate-600"}`}>{desc}</p>}
+    </div>
+  );
+}
+
+export function Hero() {
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-br from-rose-50 via-white to-white">
+      <div className="container-page grid items-center gap-10 py-10 sm:py-14 lg:min-h-[590px] lg:grid-cols-2 lg:gap-12 lg:py-16">
+        <div className="motion-safe:animate-fade-up">
+          <span className="inline-block rounded-full bg-rose-100 px-4 py-2 font-bangla text-sm font-semibold text-rose-800">
+            IELTS প্রস্তুতির নির্ভরযোগ্য ঠিকানা
+          </span>
+          <h1 className="mt-6 font-bangla text-5xl font-bold tracking-tight text-slate-950 lg:text-6xl">
+            যে IELTS দেয়,
+            <br />
+            <span className="text-primary">সে বিদেশ যায়</span>
+          </h1>
+          <p className="mt-5 max-w-xl font-bangla text-lg leading-8 text-slate-600">
+            সঠিক গাইডলাইন, অভিজ্ঞ প্রশিক্ষক ও পরিকল্পিত অনুশীলনে এগিয়ে যান আপনার স্বপ্নের স্কোরের পথে।
+          </p>
+          <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
+            <Link href="/admission" className={btnPrimary}>
+              Admission Open <ArrowRight size={17} aria-hidden />
+            </Link>
+            <Link href="/mock-test" className={btnOutline}>
+              <Play size={16} aria-hidden /> Free Mock Test
+            </Link>
+          </div>
+          <div className="mt-7 flex items-center gap-3 text-sm text-slate-600">
+            <span className="flex -space-x-2" aria-hidden>
+              {[1, 2, 3].map((n) => (
+                <span key={n} className="h-8 w-8 rounded-full border-2 border-white bg-rose-200" />
+              ))}
+            </span>
+            <span>
+              <b className="text-slate-900">Join aspiring students</b>
+              <br />
+              Online & classroom learning
+            </span>
+          </div>
+        </div>
+        <div className="relative mx-auto hidden w-full max-w-lg sm:block motion-safe:animate-fade-up">
+          <div aria-hidden className="absolute -inset-5 rounded-[2.5rem] bg-rose-100/70 blur-2xl" />
+          <div className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-7 text-white shadow-2xl">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold tracking-widest text-rose-200">YOUR IELTS JOURNEY</span>
+              <Globe2 className="text-rose-300" aria-hidden />
+            </div>
+            <div className="mt-10 font-bangla text-3xl font-bold leading-snug">
+              লক্ষ্য হোক
+              <br />
+              <span className="text-rose-300">স্বপ্নের ব্যান্ড স্কোর</span>
+            </div>
+            <div className="mt-8 grid grid-cols-2 gap-3">
+              {["Reading", "Listening", "Writing", "Speaking"].map((s, i) => (
+                <div key={s} className="rounded-xl border border-white/10 bg-white/5 p-4">
+                  <span className="text-xs text-rose-200">0{i + 1}</span>
+                  <p className="mt-2 font-semibold">{s}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-6 flex items-center justify-between rounded-xl bg-white p-4 text-slate-900">
+              <div>
+                <p className="text-xs text-slate-500">Personalized preparation</p>
+                <p className="font-bold">Start your success story</p>
+              </div>
+              <ArrowRight className="text-primary" aria-hidden />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function OfferBanner() {
+  return (
+    <section className="container-page py-8 sm:py-12">
+      <div className="reveal relative flex flex-col gap-5 overflow-hidden rounded-3xl bg-primary p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-10">
+        <div className="max-w-2xl">
+          <span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-extrabold text-primary sm:absolute sm:right-6 sm:top-6 sm:px-4 sm:py-2 sm:text-sm">
+            SPECIAL OFFER · 20% OFF
+          </span>
+          <p className="mt-4 text-sm font-bold uppercase tracking-widest text-white sm:mt-0">Featured book & offer</p>
+          <h2 className="mt-2 font-bangla text-2xl font-bold sm:text-3xl">IELTS প্রস্তুতি শুরু হোক সঠিক বই ও সঠিক গাইডলাইনে</h2>
+          <p className="mt-2 text-white">Get our featured preparation bundle at a special introductory price.</p>
+        </div>
+        <Link href="/admission" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 font-bold text-primary sm:self-end">
+          Get the offer <ArrowRight size={17} aria-hidden />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+export function OnlineBatch() {
+  return (
+    <section className="container-page py-12 sm:py-16">
+      <SectionTitle eyebrow="Online private batch" title="আপনার সুবিধামতো IELTS প্রস্তুতি" desc="Small-group guidance, focused practice and expert feedback—wherever you are." />
+      <div className="reveal mx-auto max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft">
+        <div className="grid md:grid-cols-[1fr_1.4fr]">
+          <div className="bg-slate-950 p-6 text-white sm:p-9">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold tracking-widest text-rose-300">BOARDING PASS</span>
+              <Plane className="text-rose-300" aria-hidden />
+            </div>
+            <h3 className="mt-6 font-bangla text-3xl font-bold">Online Private Batch</h3>
+            <p className="mt-2 text-sm text-slate-300">Your next destination: IELTS success</p>
+            <dl className="mt-6 grid grid-cols-2 gap-4">
+              {[["DURATION", "8 Weeks"], ["PLATFORM", "Live Online"], ["BATCH MONTH", "December 2026"], ["SEATS", "Limited"]].map(([k, v]) => (
+                <div key={k}>
+                  <dt className="text-xs text-slate-400">{k}</dt>
+                  <dd className="font-bold">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="p-6 sm:p-9">
+            <p className="font-semibold text-slate-900">Batch features</p>
+            <ul className="mt-4 space-y-3 text-slate-600">
+              {["Live interactive classes", "Personalized instructor feedback", "Practice materials and weekly mock tests", "Small batch for individual attention"].map((x) => (
+                <li key={x} className="flex gap-2">
+                  <Check size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden />
+                  {x}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 flex flex-col gap-3 border-t border-dashed pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-sm text-slate-600">Reserve your seat today</span>
+              <Link href="/online-private-batch" className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 font-bold text-white">
+                Book Seat
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function initials(name: string) {
+  return name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
+}
+
+export function SuccessStories({ stories }: { stories: Story[] }) {
+  if (!stories.length) return null;
+  return (
+    <section className="bg-slate-50 py-12 sm:py-16">
+      <div className="container-page">
+        <SectionTitle eyebrow="Student success" title="তাদের সাফল্য, আমাদের অনুপ্রেরণা" desc="Real milestones from learners working toward their global goals." />
+        <SwipeCarousel label="Student success stories" itemClassName="w-[82%] sm:w-[48%]">
+          {stories.map((s) => (
+            <article key={s.id} className="h-full overflow-hidden rounded-2xl bg-white shadow-soft">
+              <div className="relative h-56">
+                {s.image ? (
+                  <Image src={s.image} alt={`${s.name} – IELTS band ${s.score.toFixed(1)}`} fill sizes="(min-width: 768px) 33vw, 82vw" placeholder="blur" blurDataURL={BLUR_PLACEHOLDER} className="object-cover" />
+                ) : (
+                  <div aria-hidden className="grid h-full w-full place-items-center bg-gradient-to-br from-rose-100 via-rose-50 to-white text-6xl font-bold text-primary">
+                    {initials(s.name)}
+                  </div>
+                )}
+              </div>
+              <div className="flex items-end justify-between gap-3 p-5">
+                <div className="min-w-0">
+                  <p className="font-bold text-slate-900">{s.name}</p>
+                  <p className="mt-1 text-sm text-slate-600">{s.detail}</p>
+                </div>
+                <span className="shrink-0 rounded-xl bg-rose-50 px-3 py-2 text-2xl font-extrabold text-primary">{s.score.toFixed(1)}</span>
+              </div>
+            </article>
+          ))}
+        </SwipeCarousel>
+        <div className="mt-6 text-center">
+          <Link href="/success-stories" className="inline-flex min-h-tap items-center gap-2 font-semibold text-primary">
+            See all results <ArrowRight size={16} aria-hidden />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Awards() {
+  return (
+    <section className="container-page py-12 sm:py-16">
+      <SectionTitle eyebrow="Awards & recognition" title="স্বীকৃতি ও অর্জনের পথে" desc="Committed to quality learning, student support and trusted IELTS preparation." />
+      <div className="grid gap-4 sm:grid-cols-3">
+        {["Quality learning experience", "Student-centered guidance", "Trusted preparation community"].map((x) => (
+          <div key={x} className="reveal rounded-2xl border border-slate-100 p-6 text-center shadow-soft">
+            <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-rose-50 text-primary">
+              <Star aria-hidden />
+            </div>
+            <p className="mt-4 font-semibold text-slate-800">{x}</p>
+            <p className="mt-2 text-sm text-slate-600">Awards and recognitions details coming soon</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Founder() {
+  return (
+    <section className="bg-rose-50/70 py-12 sm:py-16">
+      <div className="container-page grid items-center gap-8 md:grid-cols-[.8fr_1.2fr] md:gap-10">
+        <div className="reveal mx-auto w-full max-w-sm overflow-hidden rounded-3xl bg-white p-3 shadow-soft">
+          <div className="relative h-72 overflow-hidden rounded-2xl sm:h-80">
+            <Image
+              src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80"
+              alt="Founder of Explotar IELTS Academy"
+              fill
+              sizes="(min-width: 768px) 360px, 90vw"
+              placeholder="blur"
+              blurDataURL={BLUR_PLACEHOLDER}
+              className="object-cover"
+            />
+          </div>
+          <p className="p-4 text-center font-semibold text-slate-900">Founder, Explotar IELTS Academy</p>
+        </div>
+        <div className="reveal">
+          <p className="text-sm font-bold uppercase tracking-widest text-primary">A message from our founder</p>
+          <h2 className="mt-3 font-bangla text-3xl font-bold text-slate-950">আপনার স্বপ্নের যাত্রায় আমরা পাশে আছি</h2>
+          <blockquote className="mt-5 border-l-4 border-primary pl-5 font-bangla text-lg leading-8 text-slate-700">
+            “প্রতিটি শিক্ষার্থীর স্বপ্ন আলাদা। আমাদের লক্ষ্য হলো সঠিক দিকনির্দেশনা, আন্তরিক সহযোগিতা ও মানসম্মত প্রস্তুতির মাধ্যমে সেই স্বপ্নের পথে এগিয়ে যেতে সাহায্য করা।”
+          </blockquote>
+          <p className="mt-5 font-semibold text-slate-900">Founder</p>
+          <p className="text-sm text-slate-600">Explotar IELTS Academy</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function OfflineCourses({ courses }: { courses: CourseSummary[] }) {
+  if (!courses.length) return null;
+  return (
+    <section className="container-page py-12 sm:py-16">
+      <SectionTitle eyebrow="Classroom courses" title="কাছের ক্যাম্পাসে শুরু করুন প্রস্তুতি" desc="Choose a classroom learning experience in your preferred city." />
+      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-5">
+        {courses.map((c) => (
+          <Link key={courseHref(c)} href={courseHref(c)} className="reveal group block rounded-2xl border border-slate-100 bg-white p-6 shadow-soft transition hover:border-primary">
+            <div className="flex items-center justify-between gap-3">
+              <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-primary">{c.title}</span>
+              <MapPin className="text-primary" aria-hidden />
+            </div>
+            <h3 className="mt-4 text-2xl font-bold">{c.cityLabel}</h3>
+            <div className="mt-3 flex flex-wrap gap-2 text-sm text-slate-600">
+              <span className="rounded-lg bg-slate-50 px-3 py-1.5">{c.duration}</span>
+              <span className="rounded-lg bg-slate-50 px-3 py-1.5">{c.classCount}</span>
+            </div>
+            <span className="mt-5 inline-flex min-h-tap items-center gap-2 font-semibold text-primary">
+              View Details <ArrowRight size={16} aria-hidden className="transition group-hover:translate-x-1" />
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function StudyAbroad() {
+  return (
+    <section className="bg-slate-950 py-12 text-white sm:py-16">
+      <div className="container-page">
+        <SectionTitle dark eyebrow="Study abroad" title="আপনার গন্তব্য, আমাদের গাইডলাইন" desc="Explore study opportunities and get support through your next steps." />
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {studyDestinations.map((d) => (
+            <li key={d} className="rounded-2xl border border-white/10 bg-white/5 p-5 text-center">
+              <Globe2 className="mx-auto text-rose-300" aria-hidden />
+              <p className="mt-3 font-bold">{d}</p>
+              <p className="mt-1 text-sm text-slate-400">Study guidance</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 text-center">
+          <Link href="/contact" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold">
+            Explore services <ArrowRight size={17} aria-hidden />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ReviewCard({ r, hidden }: { r: Review; hidden?: boolean }) {
+  return (
+    <article aria-hidden={hidden || undefined} className="h-full w-[80vw] max-w-[300px] rounded-2xl border border-slate-100 bg-white p-5 shadow-soft sm:w-72">
+      <div className="flex gap-1 text-amber-400" role="img" aria-label={`${r.rating} out of 5 stars`}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <Star key={n} size={15} aria-hidden className={n <= r.rating ? "fill-current" : "text-slate-200"} />
+        ))}
+      </div>
+      <p className="mt-3 leading-7 text-slate-600">“{r.text}”</p>
+      <p className="mt-3 font-semibold text-slate-900">{r.name}</p>
+    </article>
+  );
+}
+
+export function Reviews({ reviews, average }: { reviews: Review[]; average: number | null }) {
+  if (!reviews.length) return null;
+  const marquee = reviews.length > 3;
+  return (
+    <section className="overflow-hidden py-12 sm:py-16">
+      <div className="container-page mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-widest text-primary">Student reviews</p>
+          <h2 className="mt-2 font-bangla text-3xl font-bold text-slate-950">শিক্ষার্থীদের অভিজ্ঞতা</h2>
+        </div>
+        {average !== null && (
+          <div className="flex items-center gap-2 rounded-full bg-rose-50 px-4 py-2">
+            <Star className="fill-amber-400 text-amber-400" size={18} aria-hidden />
+            <b>{average.toFixed(1)}</b>
+            <span className="text-sm text-slate-600">student rating</span>
+          </div>
+        )}
+      </div>
+      {/* Phones: swipe through the reviews. Desktop: slow auto-scrolling strip that pauses on hover. */}
+      <div className={`snap-row px-4 ${marquee ? "md:hidden" : "md:container-page md:flex-wrap md:overflow-visible md:px-0"}`}>
+        {reviews.map((r) => <ReviewCard key={r.id} r={r} />)}
+      </div>
+      {marquee && (
+        <div className="hidden md:block">
+          <div className="flex w-max gap-4 motion-safe:animate-marquee hover:[animation-play-state:paused]">
+            {[...reviews, ...reviews].map((r, i) => <ReviewCard key={r.id + "-" + i} r={r} hidden={i >= reviews.length} />)}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function Counseling() {
+  return (
+    <section id="free-counseling" className="container-page scroll-mt-24 py-12 sm:py-16">
+      <div className="grid overflow-hidden rounded-3xl border border-slate-100 shadow-soft lg:grid-cols-[1.2fr_.8fr]">
+        <div className="p-5 sm:p-10">
+          <p className="text-sm font-bold uppercase tracking-widest text-primary">Free counseling</p>
+          <h2 className="mt-3 font-bangla text-3xl font-bold text-slate-950">আপনার IELTS পরিকল্পনা নিয়ে কথা বলুন</h2>
+          <p className="mt-3 text-slate-600">Fill in your details and our team will get in touch.</p>
+          <CounselingForm />
+        </div>
+        <aside className="bg-slate-950 p-6 text-white sm:p-10">
+          <h3 className="font-bangla text-2xl font-bold">যোগাযোগ করুন</h3>
+          <p className="mt-3 font-bangla leading-7 text-slate-300">আমাদের টিম আপনার প্রশ্নের উত্তর দিতে প্রস্তুত।</p>
+          <div className="mt-6 space-y-2">
+            <a href={`tel:${site.phoneIntl}`} className="flex min-h-tap items-center gap-3 hover:text-rose-200">
+              <Phone className="shrink-0 text-rose-300" aria-hidden /> {site.phone}
+            </a>
+            <a href={`mailto:${site.email}`} className="flex min-h-tap items-center gap-3 break-all hover:text-rose-200">
+              <Mail className="shrink-0 text-rose-300" aria-hidden /> {site.email}
+            </a>
+            <p className="flex gap-3 py-2 font-bangla">
+              <MapPin className="shrink-0 text-rose-300" aria-hidden />
+              ইলিয়াস কমপ্লেক্স (৩য় তলা), গুহ রোড, শ্রীমঙ্গল, মৌলভীবাজার
+            </p>
+          </div>
+          <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noreferrer" className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 font-semibold text-white hover:bg-emerald-800 sm:w-auto">
+            <MessageCircle size={18} aria-hidden /> Chat on WhatsApp
+          </a>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+export function AppPromo() {
+  return (
+    <section className="container-page pb-12 sm:pb-20">
+      <div className="reveal grid items-center gap-8 rounded-3xl bg-rose-50 p-6 sm:p-10 lg:grid-cols-2">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-widest text-primary">Learn on the go</p>
+          <h2 className="mt-3 font-bangla text-3xl font-bold text-slate-950">প্রস্তুতি থাকুক আপনার হাতেই</h2>
+          <p className="mt-3 leading-7 text-slate-600">
+            Practice anywhere with our mobile learning experience. Tip: open this site in your phone browser and choose
+            “Add to Home screen” to use it like an app.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            {["Google Play", "App Store"].map((s) => (
+              <span key={s} className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-white">
+                <Smartphone size={18} aria-hidden /> {s} <span className="text-xs text-slate-400">soon</span>
+              </span>
+            ))}
+          </div>
+          <dl className="mt-7 grid grid-cols-3 gap-4">
+            {[["4 Skills", "Focused practice"], ["Anytime", "Flexible learning"], ["One goal", "Your best score"]].map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-xl font-bold text-slate-950 sm:text-2xl">{k}</dt>
+                <dd className="text-sm text-slate-600">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div aria-hidden className="mx-auto hidden h-64 w-64 place-items-center rounded-[2.5rem] bg-white shadow-soft sm:grid">
+          <div className="grid h-48 w-48 place-items-center rounded-[2rem] bg-primary text-white">
+            <BookOpen size={72} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function HomeSections({ stories, offlineCourses, reviews, rating }: { stories: Story[]; offlineCourses: CourseSummary[]; reviews: Review[]; rating: number | null }) {
+  return (
+    <>
+      <Hero />
+      <OfferBanner />
+      <OnlineBatch />
+      <SuccessStories stories={stories} />
+      <Awards />
+      <Founder />
+      <OfflineCourses courses={offlineCourses} />
+      <StudyAbroad />
+      <Reviews reviews={reviews} average={rating} />
+      <Counseling />
+      <AppPromo />
+    </>
+  );
+}

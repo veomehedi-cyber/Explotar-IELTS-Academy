@@ -9,7 +9,7 @@ export function CtaBanner({
   text?: string;
 }) {
   return (
-    <section className="container-page py-16">
+    <section className="container-page py-10 sm:py-16">
       <div className="overflow-hidden rounded-3xl bg-slate-950 px-7 py-12 text-center text-white sm:px-14">
         <h2 className="font-bangla text-3xl font-bold sm:text-4xl">{title}</h2>
         <p className="mx-auto mt-4 max-w-xl text-slate-300">{text}</p>

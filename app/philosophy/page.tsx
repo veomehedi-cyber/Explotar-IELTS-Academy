@@ -57,12 +57,12 @@ export default function PhilosophyPage() {
         description="Our approach is simple: understand the test, practise the right skills, learn from feedback and repeat until you are ready."
       />
 
-      <section className="container-page py-16">
+      <section className="container-page py-10 sm:py-16">
         <SectionHeading eyebrow="Principles" title="Five ideas behind every class" />
         <div className="grid gap-5 md:grid-cols-2">
           {principles.map((p) => (
             <article key={p.n} className="flex gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <span className="font-bangla text-4xl font-bold text-rose-200">{p.n}</span>
+              <span className="font-bangla text-4xl font-bold text-rose-500">{p.n}</span>
               <div>
                 <h3 className="text-lg font-bold text-slate-900">{p.title}</h3>
                 <p className="mt-2 leading-7 text-slate-600">{p.text}</p>
@@ -72,7 +72,7 @@ export default function PhilosophyPage() {
         </div>
       </section>
 
-      <section className="bg-slate-950 py-16 text-white">
+      <section className="bg-slate-950 py-10 sm:py-16 text-white">
         <div className="container-page">
           <div className="mb-10 max-w-2xl">
             <p className="text-sm font-bold uppercase tracking-[.18em] text-rose-300">How it works</p>
@@ -90,7 +90,7 @@ export default function PhilosophyPage() {
         </div>
       </section>
 
-      <section className="container-page py-16 text-center">
+      <section className="container-page py-10 sm:py-16 text-center">
         <p className="mx-auto max-w-3xl font-bangla text-2xl font-semibold leading-relaxed text-slate-900 sm:text-3xl">
           “Progress comes from clear goals, consistent practice and feedback you can use.”
         </p>

@@ -27,7 +27,7 @@ export default async function AdmissionPage() {
                   <p className="font-semibold">{c.title}{c.cityLabel ? ` — ${c.cityLabel}` : ""}</p>
                   <p className="text-sm text-slate-500">{c.duration} · {c.price}</p>
                 </div>
-                <Link href={courseHref(c)} className="shrink-0 text-sm font-semibold text-primary">Details →</Link>
+                <Link href={courseHref(c)} className="inline-flex min-h-tap shrink-0 items-center text-sm font-semibold text-primary">Details →</Link>
               </li>
             ))}
           </ul>

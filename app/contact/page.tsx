@@ -39,7 +39,7 @@ export default function ContactPage() {
         description="Questions about courses, batches or mock tests? Send us a message and we will reply as soon as possible."
       />
 
-      <section className="container-page grid gap-10 py-16 lg:grid-cols-[1fr_380px]">
+      <section className="container-page grid gap-10 py-10 sm:py-16 lg:grid-cols-[1fr_380px]">
         <ContactForm />
         <aside className="space-y-4">
           {[
@@ -72,14 +72,14 @@ export default function ContactPage() {
             href={`https://wa.me/${site.whatsapp}`}
             target="_blank"
             rel="noreferrer"
-            className="block rounded-2xl bg-emerald-600 p-5 text-center font-semibold text-white hover:bg-emerald-700"
+            className="block rounded-2xl bg-emerald-700 p-5 text-center font-semibold text-white hover:bg-emerald-800"
           >
             Chat on WhatsApp
           </a>
         </aside>
       </section>
 
-      <section className="bg-slate-50 py-16">
+      <section className="bg-slate-50 py-10 sm:py-16">
         <div className="container-page">
           <SectionHeading eyebrow="Branches" title="Find us" description="Select a branch to see it on the map." />
           <BranchMap branches={branches} />

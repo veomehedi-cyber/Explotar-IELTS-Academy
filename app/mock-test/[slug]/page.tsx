@@ -15,7 +15,7 @@ export default async function MockTestPage({ params }: { params: { slug: string 
     supabase.from("mock_attempts").select("id, answers, status, score, total").eq("test_id", test.id).eq("user_id", user.id).order("started_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   return (
-    <section className="container-page max-w-3xl py-10">
+    <section className="container-page max-w-3xl py-6 sm:py-10">
       <h1 className="font-bangla text-3xl font-bold">{test.title}</h1>
       {test.description && <p className="mt-2 text-slate-600">{test.description}</p>}
       <MockRunner
