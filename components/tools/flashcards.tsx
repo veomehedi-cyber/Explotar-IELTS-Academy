@@ -139,28 +139,33 @@ export function Flashcards() {
   }
 
   // Swipe: right = I know it, left = Review again (same as the keyboard arrows). A tap still flips.
+  // The distance lives in a ref so the end handler always sees the latest value.
   const [dragX, setDragX] = useState(0);
+  const dx = useRef(0);
   const start = useRef<{ x: number; y: number } | null>(null);
   const moved = useRef(false);
   const onTouchStart = (e: React.TouchEvent) => {
     start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
     moved.current = false;
+    dx.current = 0;
   };
   const onTouchMove = (e: React.TouchEvent) => {
     if (!start.current) return;
-    const dx = e.touches[0].clientX - start.current.x;
-    const dy = e.touches[0].clientY - start.current.y;
-    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+    const x = e.touches[0].clientX - start.current.x;
+    const y = e.touches[0].clientY - start.current.y;
+    if (moved.current || (Math.abs(x) > 8 && Math.abs(x) > Math.abs(y))) {
       moved.current = true;
-      setDragX(dx);
+      dx.current = x;
+      setDragX(x);
     }
   };
   const onTouchEnd = () => {
-    const dx = dragX;
+    const d = dx.current;
     start.current = null;
+    dx.current = 0;
     setDragX(0);
-    if (dx > 90) markKnown();
-    else if (dx < -90) markReview();
+    if (d > 90) markKnown();
+    else if (d < -90) markReview();
   };
 
   const total = vocabulary.length;
@@ -204,7 +209,7 @@ export function Flashcards() {
             onTouchStart={onTouchStart}
             onTouchMove={onTouchMove}
             onTouchEnd={onTouchEnd}
-            onTouchCancel={() => { start.current = null; setDragX(0); }}
+            onTouchCancel={() => { start.current = null; dx.current = 0; setDragX(0); }}
           >
             {dragX !== 0 && (
               <span aria-hidden className={`absolute top-4 z-10 rounded-full px-4 py-1.5 text-sm font-bold text-white shadow ${dragX > 0 ? "right-4 bg-emerald-700" : "left-4 bg-primary"}`} style={{ opacity: Math.min(1, Math.abs(dragX) / 90) }}>
