@@ -64,7 +64,7 @@ export default async function EntityList({ params, searchParams }: {
           <div className="flex flex-wrap gap-1.5 text-sm">
             {[["", "All"], ["published", "Published"], ["draft", "Drafts"], ["archived", "Archived"]].map(([v, l]) => (
               <Link key={v} href={link({ status: v })} aria-current={status === v ? "true" : undefined}
-                className={`rounded-full px-3 py-1.5 font-semibold ${status === v ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
+                className={`inline-flex min-h-tap items-center rounded-full px-4 font-semibold ${status === v ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
                 {l}
               </Link>
             ))}
@@ -78,8 +78,52 @@ export default async function EntityList({ params, searchParams }: {
           <Link href={`/admin/${entity.key}/new`} className="font-semibold text-primary">Add the first one</Link>
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-          <table className="w-full min-w-[640px] text-left text-sm">
+        <>
+        {/* Phones and tablets: one card per row. */}
+        <ul className="mt-5 grid gap-3 md:grid-cols-2 lg:hidden">
+          {rows.map((r) => {
+            const href = entity.publicHref?.(r);
+            const [first, ...rest] = entity.columns;
+            return (
+              <li key={r.id} className="rounded-2xl border border-slate-200 bg-white p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <Link href={`/admin/${entity.key}/${r.id}`} className="-my-2 inline-flex min-h-tap min-w-0 items-center font-semibold text-slate-900 hover:text-primary">
+                    {first.value(r) ?? "—"}
+                  </Link>
+                  {entity.hasStatus && <StatusBadge status={r.status} />}
+                </div>
+                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                  {rest.map((c) => (
+                    <div key={c.label} className="contents">
+                      <dt className="text-slate-500">{c.label}</dt>
+                      <dd className="min-w-0 break-words text-slate-700">{c.value(r) ?? "—"}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
+                  <Link href={`/admin/${entity.key}/${r.id}`} className={`${btnGhost} min-h-tap px-4 text-sm`}>Edit</Link>
+                  {entity.hasStatus && (
+                    <form action={setEntityStatus}>
+                      <input type="hidden" name="_entity" value={entity.key} />
+                      <input type="hidden" name="id" value={r.id} />
+                      <input type="hidden" name="status" value={r.status === "published" ? "draft" : "published"} />
+                      <button className={`${btnGhost} min-h-tap px-4 text-sm`}>{r.status === "published" ? "Unpublish" : "Publish"}</button>
+                    </form>
+                  )}
+                  {href && r.status === "published" && (
+                    <a href={href} target="_blank" rel="noreferrer" className={`${btnGhost} min-h-tap px-4 text-sm`}>
+                      <ExternalLink size={13} aria-hidden /> View
+                    </a>
+                  )}
+                  <div className="ml-auto"><ConfirmDelete action={deleteEntity} hidden={{ _entity: entity.key, id: r.id }} what={`this ${entity.singular}`} /></div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {/* Desktop: table. */}
+        <div className="mt-6 hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white lg:block">
+          <table className="w-full text-left text-sm">
             <thead className="border-b bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 {entity.columns.map((c) => <th key={c.label} scope="col" className="px-4 py-3 font-semibold">{c.label}</th>)}
@@ -123,6 +167,7 @@ export default async function EntityList({ params, searchParams }: {
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {pages > 1 && (

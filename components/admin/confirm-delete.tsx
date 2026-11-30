@@ -10,7 +10,7 @@ function Btn({ label }: { label: string }) {
   return (
     <button
       disabled={pending}
-      className="rounded-full border border-rose-200 px-3.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60"
+      className="min-h-tap rounded-full border border-rose-200 px-4 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60"
     >
       {pending ? "Deleting…" : label}
     </button>

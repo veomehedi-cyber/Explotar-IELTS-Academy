@@ -107,7 +107,7 @@ export function BandCalculator() {
                 type="button"
                 aria-pressed={type === t}
                 onClick={() => setType(t)}
-                className={`rounded-full px-5 py-2 text-sm font-semibold capitalize transition ${
+                className={`min-h-tap rounded-full px-5 text-sm font-semibold capitalize transition ${
                   type === t ? "bg-primary text-white shadow-sm" : "text-slate-600 hover:text-primary"
                 }`}
               >

@@ -19,13 +19,13 @@ export function Toast({ toast, onClose }: { toast: ToastState | null; onClose: (
     <div
       role={ok ? "status" : "alert"}
       aria-live={ok ? "polite" : "assertive"}
-      className={`fixed inset-x-4 bottom-4 z-[60] flex items-start gap-3 rounded-2xl border p-4 shadow-xl sm:inset-x-auto sm:right-6 sm:w-96 ${
+      className={`fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[60] flex items-start gap-3 rounded-2xl border p-4 shadow-xl sm:inset-x-auto sm:right-6 sm:w-96 lg:bottom-6 ${
         ok ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-rose-200 bg-rose-50 text-rose-900"
       }`}
     >
       {ok ? <CheckCircle2 className="mt-0.5 shrink-0" size={20} /> : <XCircle className="mt-0.5 shrink-0" size={20} />}
       <p className="flex-1 text-sm font-medium leading-6">{toast.message}</p>
-      <button type="button" onClick={onClose} aria-label="Dismiss notification" className="shrink-0 opacity-60 hover:opacity-100">
+      <button type="button" onClick={onClose} aria-label="Dismiss notification" className="-m-2 inline-flex h-11 w-11 shrink-0 items-center justify-center opacity-70 hover:opacity-100">
         <X size={18} />
       </button>
     </div>

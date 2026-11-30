@@ -6,7 +6,13 @@ import { Loader2 } from "lucide-react";
 import { saveEntity, type FormState } from "@/app/admin/actions";
 import type { Field } from "@/lib/admin/fields";
 import { MediaUpload } from "./media-upload";
-import { RichTextEditor } from "./rich-text-editor";
+import dynamic from "next/dynamic";
+
+// The editor is large; only blog forms need it, so it is downloaded on demand.
+const RichTextEditor = dynamic(() => import("./rich-text-editor").then((m) => m.RichTextEditor), {
+  ssr: false,
+  loading: () => <div className="skeleton h-[380px] w-full" aria-label="Loading editor" />,
+});
 import { btn, field as inputClass, Notice } from "./ui";
 
 export type RelationOptions = Record<string, [string, string][]>;
@@ -65,7 +71,7 @@ export function EntityForm({ entity, id, fields, values, relations, cancelHref }
       {state.error && <Notice tone="error">{state.error}</Notice>}
       <div className="flex items-center gap-3">
         <Save isNew={!id} />
-        <Link href={cancelHref} className="text-sm font-semibold text-slate-600 hover:text-slate-900">Cancel</Link>
+        <Link href={cancelHref} className="inline-flex min-h-tap items-center px-2 text-sm font-semibold text-slate-600 hover:text-slate-900">Cancel</Link>
       </div>
     </form>
   );

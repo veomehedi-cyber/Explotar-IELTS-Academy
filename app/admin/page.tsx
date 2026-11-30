@@ -39,7 +39,7 @@ export default async function AdminOverview() {
       <section className="mt-10">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-bold">Latest leads</h2>
-          <Link href="/admin/leads" className="text-sm font-semibold text-primary">All leads →</Link>
+          <Link href="/admin/leads" className="inline-flex min-h-tap items-center text-sm font-semibold text-primary">All leads →</Link>
         </div>
         {(recent.data ?? []).length === 0 ? (
           <p className="rounded-2xl border border-dashed p-8 text-center text-slate-500">No leads yet. Contact and counseling form submissions appear here.</p>

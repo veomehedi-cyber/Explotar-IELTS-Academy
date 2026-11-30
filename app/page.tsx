@@ -6,6 +6,12 @@ import { getFeaturedStories, getReviews } from "@/lib/content/success-stories";
 export const revalidate = 300;
 
 export default async function Home() {
-  const [stories, offlineCourses, reviews] = await Promise.all([getFeaturedStories(3), getOfflineCourses(), getReviews(12)]);
-  return <HomeSections stories={stories} offlineCourses={offlineCourses} reviews={reviews.items} rating={reviews.average} />;
+  const [stories, offlineCourses, reviews] = await Promise.all([
+    getFeaturedStories(3),
+    getOfflineCourses(),
+    getReviews(12),
+  ]);
+  return (
+    <HomeSections stories={stories} offlineCourses={offlineCourses} reviews={reviews.items} rating={reviews.average} />
+  );
 }

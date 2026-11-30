@@ -51,7 +51,7 @@ export default function BandCalculatorPage() {
         <BandCalculator />
       </section>
 
-      <section className="bg-slate-50 py-16">
+      <section className="bg-slate-50 py-10 sm:py-16">
         <div className="container-page grid gap-10 lg:grid-cols-2">
           <div>
             <SectionHeading eyebrow="How it works" title="How the overall band is rounded" />

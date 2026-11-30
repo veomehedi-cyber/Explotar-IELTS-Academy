@@ -35,7 +35,7 @@ export default async function MyCoursesPage() {
                     {c.mode === "online" ? "Online" : c.city ? `Offline · ${c.city}` : "Offline"}
                   </p>
                   <h2 className="mt-1 text-xl font-bold text-slate-950">
-                    {c.courseHref ? <Link href={c.courseHref} className="hover:text-primary">{c.courseTitle}</Link> : c.courseTitle}
+                    {c.courseHref ? <Link href={c.courseHref} className="-my-2 inline-flex min-h-tap items-center hover:text-primary">{c.courseTitle}</Link> : c.courseTitle}
                   </h2>
                   <p className="text-sm text-slate-500">{c.batchName}</p>
                 </div>

@@ -29,7 +29,7 @@ export function Card({ title, action, children, className = "" }: { title?: stri
 }
 
 export function CardLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Link href={href} className="text-sm font-semibold text-primary hover:underline">{children}</Link>;
+  return <Link href={href} className="-my-2 inline-flex min-h-tap items-center text-sm font-semibold text-primary hover:underline">{children}</Link>;
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
@@ -128,7 +128,7 @@ export function ClassItem({ c }: { c: ClassSession }) {
           href={c.meetingUrl}
           target="_blank"
           rel="noreferrer"
-          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ${live ? "bg-primary text-white" : "border border-slate-300 text-slate-700"}`}
+          className={`inline-flex min-h-tap items-center gap-1.5 rounded-full px-4 text-sm font-semibold ${live ? "bg-primary text-white" : "border border-slate-300 text-slate-700"}`}
         >
           <Video size={15} aria-hidden /> {live ? "Join now" : "Class link"}
         </a>
@@ -155,7 +155,7 @@ export function AttemptRow({ a }: { a: Attempt }) {
           {a.percent != null && <p className="text-xs text-slate-500">{a.percent}%</p>}
         </div>
       ) : a.testSlug ? (
-        <Link href={`/mock-test/${a.testSlug}`} className="rounded-full bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-100">
+        <Link href={`/mock-test/${a.testSlug}`} className="inline-flex min-h-tap items-center rounded-full bg-amber-50 px-4 text-sm font-semibold text-amber-800 hover:bg-amber-100">
           Continue →
         </Link>
       ) : (

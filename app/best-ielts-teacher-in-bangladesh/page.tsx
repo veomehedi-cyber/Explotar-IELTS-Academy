@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
@@ -44,13 +45,12 @@ export default function TeacherPage() {
         description="Learn how our instructor teaches, what they specialise in and how you can join a class."
       />
 
-      <section className="container-page grid gap-10 py-16 lg:grid-cols-[340px_1fr]">
+      <section className="container-page grid gap-8 py-10 sm:py-16 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-10">
         <aside className="lg:sticky lg:top-28 lg:h-fit">
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft">
-            <div className="flex aspect-square items-center justify-center bg-gradient-to-br from-rose-100 via-rose-50 to-white">
+            <div className="relative flex aspect-square items-center justify-center bg-gradient-to-br from-rose-100 via-rose-50 to-white">
               {teacher.photo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={teacher.photo} alt={teacher.name} className="h-full w-full object-cover" />
+                <Image src={teacher.photo} alt={teacher.name} fill sizes="(min-width: 1024px) 340px, 100vw" className="object-cover" />
               ) : (
                 <span className="font-bangla text-7xl font-bold text-primary">{initials(teacher.name)}</span>
               )}

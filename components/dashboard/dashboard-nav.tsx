@@ -5,27 +5,26 @@ import { usePathname } from "next/navigation";
 import { BookOpen, ClipboardCheck, LayoutDashboard, LogOut, Shield, UserRound } from "lucide-react";
 
 const LINKS = [
-  { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
-  { href: "/dashboard/courses", label: "My courses", Icon: BookOpen },
-  { href: "/dashboard/mock-tests", label: "Mock tests", Icon: ClipboardCheck },
-  { href: "/dashboard/profile", label: "Profile", Icon: UserRound },
+  { href: "/dashboard", label: "Overview", short: "Home", Icon: LayoutDashboard },
+  { href: "/dashboard/courses", label: "My courses", short: "Courses", Icon: BookOpen },
+  { href: "/dashboard/mock-tests", label: "Mock tests", short: "Tests", Icon: ClipboardCheck },
+  { href: "/dashboard/profile", label: "Profile", short: "Profile", Icon: UserRound },
 ];
 
-export function DashboardNav({ isAdmin }: { isAdmin: boolean }) {
+function useActive() {
   const pathname = usePathname();
-  const isActive = (href: string) => (href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  return (href: string) => (href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+}
 
-  const item = "flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition";
-
+/** Desktop: sidebar links. */
+export function DashboardNav({ isAdmin }: { isAdmin: boolean }) {
+  const isActive = useActive();
+  const item = "flex min-h-tap items-center gap-2.5 rounded-xl px-3.5 text-sm font-semibold transition";
   return (
-    <nav aria-label="Dashboard" className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
+    <nav aria-label="Dashboard" className="hidden flex-col gap-1 lg:flex">
       {LINKS.map(({ href, label, Icon }) => (
-        <Link
-          key={href}
-          href={href}
-          aria-current={isActive(href) ? "page" : undefined}
-          className={`${item} ${isActive(href) ? "bg-rose-50 text-primary" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
-        >
+        <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}
+          className={`${item} ${isActive(href) ? "bg-rose-50 text-primary" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
           <Icon size={18} aria-hidden />
           {label}
         </Link>
@@ -36,12 +35,58 @@ export function DashboardNav({ isAdmin }: { isAdmin: boolean }) {
           Admin panel
         </Link>
       )}
-      <form action="/auth/signout" method="post" className="lg:mt-4 lg:border-t lg:pt-4">
+      <form action="/auth/signout" method="post" className="mt-4 border-t pt-4">
         <button type="submit" className={`${item} w-full text-slate-600 hover:bg-slate-100 hover:text-slate-900`}>
           <LogOut size={18} aria-hidden />
           Sign out
         </button>
       </form>
     </nav>
+  );
+}
+
+/** Phones and tablets: app-style tab bar fixed to the bottom of the screen. */
+export function DashboardTabs() {
+  const isActive = useActive();
+  return (
+    <>
+      <div aria-hidden className="h-[calc(64px+env(safe-area-inset-bottom))] lg:hidden" />
+      <nav aria-label="Dashboard" className="hide-on-keyboard fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-safe-b backdrop-blur lg:hidden">
+        <ul className="mx-auto grid h-16 max-w-xl grid-cols-4">
+          {LINKS.map(({ href, short, Icon }) => {
+            const active = isActive(href);
+            return (
+              <li key={href}>
+                <Link href={href} aria-current={active ? "page" : undefined}
+                  className={`flex h-full flex-col items-center justify-center gap-1 text-xs font-semibold ${active ? "text-primary" : "text-slate-600"}`}>
+                  <span className={`flex h-7 w-12 items-center justify-center rounded-full ${active ? "bg-rose-100" : ""}`}>
+                    <Icon size={20} aria-hidden />
+                  </span>
+                  {short}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
+  );
+}
+
+/** Small sign-out / admin buttons shown next to the name on phones. */
+export function DashboardQuickActions({ isAdmin }: { isAdmin: boolean }) {
+  return (
+    <div className="flex items-center gap-1 lg:hidden">
+      {isAdmin && (
+        <Link href="/admin" aria-label="Admin panel" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100">
+          <Shield size={20} aria-hidden />
+        </Link>
+      )}
+      <form action="/auth/signout" method="post">
+        <button type="submit" aria-label="Sign out" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100">
+          <LogOut size={20} aria-hidden />
+        </button>
+      </form>
+    </div>
   );
 }

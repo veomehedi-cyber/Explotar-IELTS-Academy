@@ -46,7 +46,7 @@ export default async function MyMockTestsPage() {
                   <div className="mt-4 flex items-center justify-between gap-3 pt-1">
                     <Link
                       href={`/mock-test/${t.slug}`}
-                      className={`rounded-full px-5 py-2 text-sm font-semibold ${open ? "bg-amber-50 text-amber-800 hover:bg-amber-100" : "bg-primary text-white hover:bg-rose-700"}`}
+                      className={`inline-flex min-h-tap items-center rounded-full px-5 text-sm font-semibold ${open ? "bg-amber-50 text-amber-800 hover:bg-amber-100" : "bg-primary text-white hover:bg-rose-700"}`}
                     >
                       {open ? "Continue" : bestHere != null ? "Retake" : "Start test"}
                     </Link>

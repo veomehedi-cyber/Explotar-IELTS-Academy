@@ -49,7 +49,7 @@ export function LoginForm({ next, initialMessage }: { next: string; initialMessa
           type="password"
           autoComplete="current-password"
           disabled={pending}
-          aside={<Link href="/forgot-password" className="text-sm font-semibold text-primary hover:underline">Forgot password?</Link>}
+          aside={<Link href="/forgot-password" className="-my-2 inline-flex min-h-tap items-center text-sm font-semibold text-primary hover:underline">Forgot password?</Link>}
         />
         <Message message={message} />
         <SubmitButton pending={pending}>Sign in</SubmitButton>

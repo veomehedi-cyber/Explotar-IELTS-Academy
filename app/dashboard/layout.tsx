@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { DashboardNav } from "@/components/dashboard/dashboard-nav";
+import { DashboardNav, DashboardQuickActions, DashboardTabs } from "@/components/dashboard/dashboard-nav";
 import { requireUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -17,10 +17,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const avatar = profile?.avatar_url;
 
   return (
-    <div className="container-page py-8 sm:py-10">
-      <div className="grid gap-8 lg:grid-cols-[230px_1fr]">
+    <div className="container-page py-5 sm:py-10">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-8">
         <aside className="lg:sticky lg:top-28 lg:self-start">
-          <div className="mb-5 flex items-center gap-3">
+          <div className="flex items-center gap-3 lg:mb-5">
             {avatar ? (
               <Image src={avatar} alt="" width={44} height={44} unoptimized className="h-11 w-11 rounded-full object-cover" />
             ) : (
@@ -28,15 +28,17 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 {name.charAt(0).toUpperCase()}
               </span>
             )}
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-slate-950">{name}</p>
-              <p className="truncate text-xs text-slate-500">{user.email}</p>
+              <p className="truncate text-sm text-slate-600">{user.email}</p>
             </div>
+            <DashboardQuickActions isAdmin={profile?.role === "admin"} />
           </div>
           <DashboardNav isAdmin={profile?.role === "admin"} />
         </aside>
         <div className="min-w-0" data-dashboard-content>{children}</div>
       </div>
+      <DashboardTabs />
     </div>
   );
 }

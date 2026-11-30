@@ -9,7 +9,7 @@ import { site } from "@/lib/site";
 import { contactInterests } from "@/lib/validation/lead";
 
 const input =
-  "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-primary focus:ring-2 focus:ring-rose-100 disabled:opacity-60";
+  "min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition aria-[invalid=true]:border-rose-500 focus:border-primary focus:ring-2 focus:ring-rose-100 disabled:opacity-60";
 
 export function ContactForm() {
   const { pending, errors, toast, closeToast, onSubmit } = useLeadForm(
@@ -32,8 +32,8 @@ export function ContactForm() {
             <label htmlFor="name" className="mb-2 block text-sm font-semibold">
               Full name
             </label>
-            <input id="name" name="name" autoComplete="name" disabled={pending} className={input} aria-invalid={!!errors.name} />
-            {errors.name && <p className="mt-1.5 text-sm text-primary">{errors.name}</p>}
+            <input id="name" name="name" autoComplete="name" autoCapitalize="words" enterKeyHint="next" disabled={pending} className={input} aria-invalid={!!errors.name} />
+            {errors.name && <p className="mt-1.5 text-sm font-medium text-rose-700">{errors.name}</p>}
           </div>
           <div>
             <label htmlFor="phone" className="mb-2 block text-sm font-semibold">
@@ -43,13 +43,15 @@ export function ContactForm() {
               id="phone"
               name="phone"
               type="tel"
+              inputMode="tel"
               autoComplete="tel"
+              enterKeyHint="next"
               placeholder="01XXXXXXXXX"
               disabled={pending}
               className={input}
               aria-invalid={!!errors.phone}
             />
-            {errors.phone && <p className="mt-1.5 text-sm text-primary">{errors.phone}</p>}
+            {errors.phone && <p className="mt-1.5 text-sm font-medium text-rose-700">{errors.phone}</p>}
           </div>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -57,8 +59,8 @@ export function ContactForm() {
             <label htmlFor="email" className="mb-2 block text-sm font-semibold">
               Email <span className="font-normal text-slate-500">(optional)</span>
             </label>
-            <input id="email" name="email" type="email" autoComplete="email" disabled={pending} className={input} aria-invalid={!!errors.email} />
-            {errors.email && <p className="mt-1.5 text-sm text-primary">{errors.email}</p>}
+            <input id="email" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" enterKeyHint="next" disabled={pending} className={input} aria-invalid={!!errors.email} />
+            {errors.email && <p className="mt-1.5 text-sm font-medium text-rose-700">{errors.email}</p>}
           </div>
           <div>
             <label htmlFor="interest" className="mb-2 block text-sm font-semibold">
@@ -69,7 +71,7 @@ export function ContactForm() {
                 <option key={x}>{x}</option>
               ))}
             </select>
-            {errors.interest && <p className="mt-1.5 text-sm text-primary">{errors.interest}</p>}
+            {errors.interest && <p className="mt-1.5 text-sm font-medium text-rose-700">{errors.interest}</p>}
           </div>
         </div>
         <div>
@@ -77,12 +79,12 @@ export function ContactForm() {
             Message
           </label>
           <textarea id="message" name="message" rows={5} disabled={pending} className={input} aria-invalid={!!errors.message} />
-          {errors.message && <p className="mt-1.5 text-sm text-primary">{errors.message}</p>}
+          {errors.message && <p className="mt-1.5 text-sm font-medium text-rose-700">{errors.message}</p>}
         </div>
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 font-semibold text-white shadow-sm transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-7 font-semibold text-white shadow-sm transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
         >
           {pending && <Loader2 className="animate-spin" size={18} aria-hidden />}
           {pending ? "Sending..." : "Send message"}
@@ -90,7 +92,7 @@ export function ContactForm() {
         <p className="text-sm text-slate-500">
           Prefer to chat?{" "}
           <a
-            className="inline-flex items-center gap-1 font-semibold text-primary"
+            className="inline-flex min-h-tap items-center gap-1 font-semibold text-primary"
             href={`https://wa.me/${site.whatsapp}`}
             target="_blank"
             rel="noreferrer"

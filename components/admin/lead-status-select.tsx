@@ -16,7 +16,7 @@ export function LeadStatusSelect({ id, status, action }: { id: string; status: s
         defaultValue={status}
         onChange={() => form.current?.requestSubmit()}
         aria-label="Change status"
-        className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm capitalize"
+        className="min-h-tap rounded-lg border border-slate-300 bg-white px-2 text-sm capitalize"
       >
         {LEAD_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
       </select>

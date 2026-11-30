@@ -56,7 +56,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       aria-label={label}
       title={label}
       aria-pressed={active}
-      className={`rounded-md p-2 transition disabled:opacity-40 ${active ? "bg-rose-100 text-primary" : "text-slate-600 hover:bg-slate-200"}`}
+      className={`inline-flex h-11 w-11 items-center justify-center rounded-md transition disabled:opacity-40 lg:h-9 lg:w-9 ${active ? "bg-rose-100 text-primary" : "text-slate-600 hover:bg-slate-200"}`}
     >
       {children}
     </button>

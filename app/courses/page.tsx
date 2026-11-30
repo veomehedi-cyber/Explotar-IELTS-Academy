@@ -27,7 +27,7 @@ export default async function CoursesPage() {
             <p className="font-semibold text-primary">Learn from anywhere</p>
             <h2 className="mt-1 text-3xl font-bold">Online Courses</h2>
           </div>
-          <Link href="/online-private-batch" className="font-semibold text-primary">
+          <Link href="/online-private-batch" className="inline-flex min-h-tap items-center font-semibold text-primary">
             Explore online options →
           </Link>
         </div>
@@ -44,7 +44,7 @@ export default async function CoursesPage() {
             <p className="font-semibold text-primary">Classroom learning</p>
             <h2 className="mt-1 text-3xl font-bold">Offline Courses</h2>
           </div>
-          <Link href="/offline-batch" className="font-semibold text-primary">
+          <Link href="/offline-batch" className="inline-flex min-h-tap items-center font-semibold text-primary">
             Browse by city →
           </Link>
         </div>

@@ -13,8 +13,8 @@ export function ResourceDetail({
   next: Resource | null;
 }) {
   return (
-    <article className="container-page max-w-4xl py-12 sm:py-16">
-      <Link href={`/${category}`} className="text-sm font-semibold text-primary">
+    <article className="container-page max-w-4xl py-8 sm:py-16">
+      <Link href={`/${category}`} className="inline-flex min-h-tap items-center text-sm font-semibold text-primary">
         ← All {category} resources
       </Link>
       <div className="mt-6 flex gap-2">
@@ -34,20 +34,20 @@ export function ResourceDetail({
         </section>
       )}
       {item.pdfUrl && (
-        <a href={item.pdfUrl} download className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-white">
+        <a href={item.pdfUrl} download className="mt-6 inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-semibold text-white">
           Download PDF
         </a>
       )}
-      <nav className="mt-10 flex justify-between border-t pt-6">
+      <nav className="mt-10 grid gap-2 border-t pt-6 sm:flex sm:justify-between">
         {prev ? (
-          <Link href={`/${category}/${prev.slug}`} className="text-sm text-primary">
+          <Link href={`/${category}/${prev.slug}`} className="flex min-h-tap items-center text-sm text-primary">
             ← {prev.title}
           </Link>
         ) : (
           <span />
         )}
         {next && (
-          <Link href={`/${category}/${next.slug}`} className="text-right text-sm text-primary">
+          <Link href={`/${category}/${next.slug}`} className="flex min-h-tap items-center justify-end text-right text-sm text-primary">
             {next.title} →
           </Link>
         )}

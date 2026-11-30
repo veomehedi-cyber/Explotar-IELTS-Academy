@@ -17,10 +17,10 @@ const charClass: Record<CharState, string> = {
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-      <p className="mt-1 text-3xl font-bold text-slate-900">{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
+    <div className="rounded-2xl border border-slate-200 bg-white p-3 text-center shadow-sm sm:p-4">
+      <p className="text-xs font-semibold uppercase text-slate-600 sm:tracking-wider">{label}</p>
+      <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900 sm:text-3xl">{value}</p>
+      {hint && <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">{hint}</p>}
     </div>
   );
 }
@@ -33,6 +33,8 @@ export function TypingTest() {
   const [elapsed, setElapsed] = useState(0);
   const startRef = useRef(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const passageRef = useRef<HTMLDivElement>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
 
   const passage = passages.find((p) => p.id === passageId) ?? passages[0];
   const target = passage.text;
@@ -59,7 +61,27 @@ export function TypingTest() {
     setStatus("idle");
     setTyped("");
     setElapsed(0);
-    inputRef.current?.focus();
+    if (passageRef.current) passageRef.current.scrollTop = 0;
+    // On touch screens, don't pop the keyboard open just because a setting changed.
+    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
+  }
+
+  // Keep the line being typed visible inside the (scrollable) passage box.
+  useEffect(() => {
+    const box = passageRef.current;
+    const ch = box?.querySelector<HTMLElement>(`[data-i="${typed.length}"]`);
+    if (!box || !ch) return;
+    const top = ch.offsetTop - box.offsetTop;
+    if (top < box.scrollTop + 8 || top > box.scrollTop + box.clientHeight - 48) {
+      box.scrollTo({ top: Math.max(0, top - 16), behavior: "smooth" });
+    }
+  }, [typed.length]);
+
+  // When the phone keyboard opens, bring the passage + typing box into view above it.
+  function onFocus() {
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      window.setTimeout(() => areaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+    }
   }
 
   function onChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
@@ -87,7 +109,7 @@ export function TypingTest() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end gap-4">
+      <div className="grid gap-4 sm:flex sm:flex-wrap sm:items-end">
         <div>
           <label htmlFor="passage" className="mb-2 block text-sm font-semibold">
             Passage
@@ -96,7 +118,7 @@ export function TypingTest() {
             id="passage"
             value={passageId}
             onChange={(e) => reset({ passageId: e.target.value })}
-            className="rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-primary"
+            className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 outline-none focus:border-primary sm:w-auto"
           >
             {passages.map((p) => (
               <option key={p.id} value={p.id}>
@@ -114,7 +136,7 @@ export function TypingTest() {
                 type="button"
                 aria-pressed={duration === d}
                 onClick={() => reset({ duration: d })}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                className={`min-h-tap rounded-full px-4 text-sm font-semibold transition ${
                   duration === d ? "bg-primary text-white shadow-sm" : "text-slate-600 hover:text-primary"
                 }`}
               >
@@ -126,29 +148,31 @@ export function TypingTest() {
         <button
           type="button"
           onClick={() => reset()}
-          className="ml-auto inline-flex items-center gap-2 rounded-full border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:border-primary hover:text-primary"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-300 px-5 text-sm font-semibold sm:ml-auto text-slate-700 hover:border-primary hover:text-primary"
         >
           <RotateCcw size={16} /> Restart
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-4 gap-2 sm:gap-3">
         <Stat label="Time left" value={formatClock(timeLeft)} />
         <Stat label="WPM" value={showLive ? String(stats.wpm) : "–"} hint="correct words / min" />
         <Stat label="Accuracy" value={status === "idle" ? "–" : `${stats.accuracy}%`} />
         <Stat label="Errors" value={String(stats.incorrect)} hint="characters" />
       </div>
 
+      <div ref={areaRef} className="scroll-mt-20 space-y-3">
       <div
+        ref={passageRef}
         onClick={() => inputRef.current?.focus()}
-        className={`cursor-text rounded-2xl border bg-white p-6 text-xl leading-9 shadow-sm sm:p-8 sm:text-2xl sm:leading-10 ${
+        className={`max-h-[32vh] cursor-text overflow-y-auto overscroll-contain rounded-2xl border bg-white p-4 text-lg leading-8 shadow-sm sm:max-h-none sm:overflow-visible sm:p-8 sm:text-2xl sm:leading-10 ${
           status === "running" ? "border-primary" : "border-slate-200"
         }`}
         aria-label="Passage to type"
       >
         <p className="select-none font-mono break-words" aria-hidden>
           {Array.from(target).map((ch, i) => (
-            <span key={i} className={charClass[states[i]]}>
+            <span key={i} data-i={i} className={charClass[states[i]]}>
               {ch}
             </span>
           ))}
@@ -166,6 +190,9 @@ export function TypingTest() {
           value={typed}
           onChange={onChange}
           onPaste={(e) => e.preventDefault()}
+          onFocus={onFocus}
+          inputMode="text"
+          enterKeyHint="done"
           onDrop={(e) => e.preventDefault()}
           readOnly={status === "done"}
           rows={3}
@@ -175,17 +202,18 @@ export function TypingTest() {
           autoCorrect="off"
           autoCapitalize="off"
           placeholder="Start typing the passage above…"
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono text-lg outline-none transition focus:border-primary focus:ring-2 focus:ring-rose-100 read-only:bg-slate-50"
+          className="w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono text-lg outline-none transition focus:border-primary focus:ring-2 focus:ring-rose-100 read-only:bg-slate-50"
         />
-        <p className="mt-2 text-sm text-slate-500">Pasting is turned off. Backspace works, and mistakes stay highlighted in red.</p>
+        <p className="mt-2 text-sm text-slate-600">Pasting is turned off. Backspace works, and mistakes stay highlighted in red.</p>
+      </div>
       </div>
 
       {status === "done" && (
-        <section role="status" className="rounded-3xl bg-slate-950 p-7 text-white">
+        <section role="status" className="rounded-3xl bg-slate-950 p-6 text-white sm:p-7">
           <p className="text-sm font-semibold uppercase tracking-[.18em] text-rose-300">
             {finishedEarly ? "Passage completed" : "Time is up"}
           </p>
-          <div className="mt-4 grid gap-6 sm:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-6 sm:grid-cols-4">
             <div>
               <p className="text-5xl font-bold">{stats.wpm}</p>
               <p className="mt-1 text-sm text-slate-300">Net WPM</p>
@@ -208,7 +236,7 @@ export function TypingTest() {
           <button
             type="button"
             onClick={() => reset()}
-            className="mt-6 rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-rose-700"
+            className="mt-6 inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-semibold text-white hover:bg-rose-700"
           >
             Try again
           </button>

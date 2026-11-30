@@ -85,7 +85,7 @@ export default function BritishCouncilVenuePage() {
         </Link>
       </PageHero>
 
-      <section className="container-page grid gap-6 py-16 lg:grid-cols-2">
+      <section className="container-page grid gap-6 py-10 sm:py-16 lg:grid-cols-2">
         <article className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
           <h2 className="font-bangla text-2xl font-bold">Before you book</h2>
           <ul className="mt-5 space-y-3">
@@ -110,7 +110,7 @@ export default function BritishCouncilVenuePage() {
         </article>
       </section>
 
-      <section className="bg-slate-50 py-16">
+      <section className="bg-slate-50 py-10 sm:py-16">
         <div className="container-page max-w-3xl">
           <SectionHeading eyebrow="FAQ" title="Common questions" />
           <div className="space-y-3">

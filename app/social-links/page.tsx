@@ -41,15 +41,15 @@ function Row({ item }: { item: LinkItem }) {
     "group flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/10 px-5 py-4 backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/20";
   const inner = (
     <>
-      <span className="flex items-center gap-4">
+      <span className="flex min-w-0 items-center gap-4">
         {item.Icon && (
-          <span className="rounded-xl bg-white/15 p-2.5">
+          <span className="shrink-0 rounded-xl bg-white/15 p-2.5">
             <item.Icon size={20} />
           </span>
         )}
-        <span>
+        <span className="min-w-0">
           <span className="block font-semibold">{item.label}</span>
-          <span className="block text-sm text-white/70">{item.sub}</span>
+          <span className="block truncate text-sm text-white/80">{item.sub}</span>
         </span>
       </span>
       <ArrowRight size={18} className="shrink-0 transition group-hover:translate-x-1" />
@@ -81,13 +81,13 @@ export default function SocialLinksPage() {
         <div className="mt-8 grid grid-cols-2 gap-3">
           <a
             href={`tel:${site.phoneIntl}`}
-            className="flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-primary hover:bg-rose-50"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-primary hover:bg-rose-50"
           >
             <Phone size={16} /> Call
           </a>
           <a
             href={`mailto:${site.email}`}
-            className="flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-primary hover:bg-rose-50"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-primary hover:bg-rose-50"
           >
             <Mail size={16} /> Email
           </a>
