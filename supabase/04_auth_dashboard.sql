@@ -171,18 +171,36 @@ create policy "Enrolled students read their classes"
   using (public.is_enrolled_in_batch(batch_id));
 
 -- A student keeps seeing their own batch and course even after it is archived/unpublished.
+-- These checks go through security definer helpers: a plain subquery would make the
+-- batches <-> courses policies reference each other and Postgres would report
+-- "infinite recursion detected in policy".
+create or replace function public.has_enrollment_in_batch(p_batch_id uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.enrollments e
+                 where e.batch_id = p_batch_id and e.user_id = (select auth.uid()));
+$$;
+
+create or replace function public.has_enrollment_in_course(p_course_id uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.enrollments e
+                 join public.batches b on b.id = e.batch_id
+                 where b.course_id = p_course_id and e.user_id = (select auth.uid()));
+$$;
+
+revoke execute on function public.has_enrollment_in_batch(uuid)  from public, anon, authenticated;
+revoke execute on function public.has_enrollment_in_course(uuid) from public, anon, authenticated;
+grant execute on function public.has_enrollment_in_batch(uuid)  to authenticated;
+grant execute on function public.has_enrollment_in_course(uuid) to authenticated;
+
 drop policy if exists "Students read batches they are enrolled in" on public.batches;
 create policy "Students read batches they are enrolled in"
   on public.batches for select to authenticated
-  using (exists (select 1 from public.enrollments e
-                 where e.batch_id = batches.id and e.user_id = (select auth.uid())));
+  using (public.has_enrollment_in_batch(id));
 
 drop policy if exists "Students read courses they are enrolled in" on public.courses;
 create policy "Students read courses they are enrolled in"
   on public.courses for select to authenticated
-  using (exists (select 1 from public.enrollments e
-                 join public.batches b on b.id = e.batch_id
-                 where b.course_id = courses.id and e.user_id = (select auth.uid())));
+  using (public.has_enrollment_in_course(id));
 
 -- ---------------------------------------------------------------------
 -- 5. Progress per enrollment = classes already held / all non-cancelled classes
