@@ -5,7 +5,7 @@ import { PageHero, SectionHeading } from "@/components/page-hero";
 import { CtaBanner } from "@/components/cta-banner";
 
 export const metadata = buildMetadata({
-  title: "British Council IELTS Test Venue Guide for Bangladesh | Explotar IELTS Academy",
+  title: "British Council IELTS Test Venue Guide | Explotar IELTS Academy",
   description:
     "A practical guide to booking your IELTS test with the British Council in Bangladesh: before you book, what to bring on test day and common questions answered.",
   path: "/british-council-test-venue",

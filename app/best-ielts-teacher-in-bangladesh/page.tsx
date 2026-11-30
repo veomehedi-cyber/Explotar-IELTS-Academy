@@ -8,7 +8,7 @@ import { PageHero, SectionHeading } from "@/components/page-hero";
 import { CtaBanner } from "@/components/cta-banner";
 
 export const metadata = buildMetadata({
-  title: "Best IELTS Teacher in Bangladesh | Meet Our Instructor | Explotar IELTS Academy",
+  title: "Best IELTS Teacher in Bangladesh | Explotar IELTS Academy",
   description:
     "Meet the IELTS instructor at Explotar IELTS Academy. Learn the teaching approach, specialities and how to join an online or offline IELTS course in Bangladesh.",
   path: "/best-ielts-teacher-in-bangladesh",
