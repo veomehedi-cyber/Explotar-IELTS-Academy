@@ -1,35 +1,27 @@
-import { deleteRow, setStatus } from "@/app/admin/actions";
+// Shared styles and small pieces for the admin panel.
+export const field =
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-rose-100 disabled:bg-slate-50";
+export const btn = "inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60";
+export const btnGhost = "inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50";
 
-export const field = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-primary";
-export const btn = "rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700";
+const STATUS_COLORS: Record<string, string> = {
+  published: "bg-emerald-100 text-emerald-800",
+  enrolled: "bg-emerald-100 text-emerald-800",
+  active: "bg-emerald-100 text-emerald-800",
+  draft: "bg-amber-100 text-amber-800",
+  new: "bg-sky-100 text-sky-800",
+  contacted: "bg-violet-100 text-violet-800",
+  qualified: "bg-indigo-100 text-indigo-800",
+  pending: "bg-amber-100 text-amber-800",
+  archived: "bg-slate-100 text-slate-600",
+  closed: "bg-slate-100 text-slate-600",
+};
 
 export function StatusBadge({ status }: { status: string }) {
-  const color =
-    status === "published" || status === "enrolled" ? "bg-emerald-100 text-emerald-800" : status === "draft" || status === "new" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700";
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${color}`}>{status}</span>;
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${STATUS_COLORS[status] ?? "bg-slate-100 text-slate-700"}`}>{status}</span>;
 }
 
-/** Publish / unpublish / delete buttons for one row. */
-export function RowActions({ table, id, status }: { table: string; id: string; status: string }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <form action={setStatus}>
-        <input type="hidden" name="table" value={table} />
-        <input type="hidden" name="id" value={id} />
-        <input type="hidden" name="status" value={status === "published" ? "draft" : "published"} />
-        <button className="rounded-full border px-3 py-1 text-xs font-semibold hover:bg-slate-50">{status === "published" ? "Unpublish" : "Publish"}</button>
-      </form>
-      <DeleteButton table={table} id={id} />
-    </div>
-  );
-}
-
-export function DeleteButton({ table, id }: { table: string; id: string }) {
-  return (
-    <form action={deleteRow}>
-      <input type="hidden" name="table" value={table} />
-      <input type="hidden" name="id" value={id} />
-      <button className="rounded-full border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50">Delete</button>
-    </form>
-  );
+export function Notice({ children, tone = "ok" }: { children: React.ReactNode; tone?: "ok" | "error" | "info" }) {
+  const c = tone === "ok" ? "bg-emerald-50 text-emerald-800" : tone === "error" ? "bg-rose-50 text-rose-800" : "bg-slate-50 text-slate-700";
+  return <p role={tone === "error" ? "alert" : "status"} className={`rounded-xl px-4 py-3 text-sm font-medium ${c}`}>{children}</p>;
 }

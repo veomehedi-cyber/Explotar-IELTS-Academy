@@ -32,3 +32,10 @@ export function getSupabaseEnv(): SupabaseEnv {
   }
   return { url, key };
 }
+
+/**
+ * Show "Continue with Google" only after the Google provider is enabled in Supabase
+ * (Authentication > Sign In / Providers > Google). Set NEXT_PUBLIC_ENABLE_GOOGLE_LOGIN=true
+ * in Vercel, then redeploy. Until then the button is hidden instead of leading to an error page.
+ */
+export const googleLoginEnabled = process.env.NEXT_PUBLIC_ENABLE_GOOGLE_LOGIN === "true";

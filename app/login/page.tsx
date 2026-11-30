@@ -1,25 +1,38 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { AuthForm } from "@/components/auth/auth-form";
+import { LoginForm } from "@/components/auth/login-form";
+import { AuthShell, TextLink, type FormMessage } from "@/components/auth/shared";
 import { getSessionUser, safeNext } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Login | Explotar IELTS Academy",
-  description: "Sign in or create a student account to take mock tests and track your results.",
+  description: "Sign in to your Explotar student dashboard: courses, classes and mock test results.",
   robots: { index: false },
 };
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage({ searchParams }: { searchParams: { next?: string; error?: string } }) {
+const ERRORS: Record<string, string> = {
+  confirm: "That link is invalid or has expired. Please sign in, or request a new link.",
+  oauth: "Google sign-in was cancelled or failed. Please try again.",
+};
+
+export default async function LoginPage({ searchParams }: { searchParams: { next?: string; error?: string; reset?: string } }) {
   const next = safeNext(searchParams.next);
   if (await getSessionUser()) redirect(next);
+
+  const initial: FormMessage = searchParams.error && ERRORS[searchParams.error]
+    ? { type: "error", text: ERRORS[searchParams.error] }
+    : null;
+
   return (
-    <section className="container-page max-w-md py-14 sm:py-20">
-      <p className="text-sm font-bold uppercase tracking-[.18em] text-primary">Student account</p>
-      <h1 className="mt-3 font-bangla text-3xl font-bold text-slate-950">Welcome to Explotar</h1>
-      <p className="mt-3 mb-8 text-slate-600">Sign in to take mock tests and see your past results.</p>
-      <AuthForm next={next} initialError={searchParams.error === "confirm" ? "That confirmation link is invalid or expired. Please sign in or try again." : undefined} />
-    </section>
+    <AuthShell
+      eyebrow="Student account"
+      title="Welcome back"
+      subtitle="Sign in to see your courses, upcoming classes and mock test scores."
+      footer={<>New to Explotar? <TextLink href={`/register${searchParams.next ? `?next=${encodeURIComponent(next)}` : ""}`}>Create an account</TextLink></>}
+    >
+      <LoginForm next={next} initialMessage={initial} />
+    </AuthShell>
   );
 }

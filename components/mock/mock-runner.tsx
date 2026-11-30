@@ -43,9 +43,15 @@ export function MockRunner({ testId, userId, minutes, questions, attempt }: { te
     setCurrent(data as Attempt);
   }
 
-  async function save(next: Record<string, string>) {
+  // Saves run one after another, so an older save can never land after a newer one
+  // (or after the final save on submit) and overwrite the student's latest answers.
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
+  function save(next: Record<string, string>) {
     if (!current) return;
-    await createClient().from("mock_attempts").update({ answers: next }).eq("id", current.id);
+    const id = current.id;
+    saveQueue.current = saveQueue.current
+      .catch(() => undefined)
+      .then(() => createClient().from("mock_attempts").update({ answers: next }).eq("id", id));
   }
 
   function setAnswer(id: string, value: string) {
@@ -59,6 +65,7 @@ export function MockRunner({ testId, userId, minutes, questions, attempt }: { te
     setBusy(true);
     setError("");
     const supabase = createClient();
+    await saveQueue.current.catch(() => undefined); // let pending answer saves finish first
     const saved = await supabase.from("mock_attempts").update({ answers }).eq("id", current.id);
     if (saved.error) {
       setBusy(false);

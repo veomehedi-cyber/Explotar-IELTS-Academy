@@ -1,0 +1,285 @@
+// Which tables the admin panel manages, their form fields and how their lists look.
+// Adding a column to the panel = adding one line here.
+import type { Field } from "./fields";
+
+type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+export type Column = { label: string; value: (r: Row) => string | number | null | undefined; strong?: boolean };
+
+export type Entity = {
+  key: EntityKey;
+  table: string;
+  label: string;          // plural, e.g. "Courses"
+  singular: string;       // e.g. "course"
+  description?: string;
+  fields: Field[];
+  /** Columns for the list query (may embed related tables). */
+  select: string;
+  columns: Column[];
+  order: { column: string; ascending: boolean };
+  /** Text columns searched by the list's search box. */
+  search: string[];
+  hasStatus: boolean;
+  /** Public page for a row, for the "View" link. */
+  publicHref?: (r: Row) => string | null;
+};
+
+export type EntityKey =
+  | "courses" | "batches" | "class_sessions" | "enrollments" | "resources"
+  | "blog_posts" | "success_stories" | "reviews" | "mock_tests";
+
+const STATUS: Field = {
+  name: "status", label: "Status", kind: "select", required: true, defaultValue: "draft",
+  options: [["draft", "Draft (hidden)"], ["published", "Published (live)"], ["archived", "Archived"]],
+  help: "Only published items appear on the website.",
+};
+const SORT: Field = { name: "sort_order", label: "Sort order", kind: "int", defaultValue: "0", help: "Lower numbers appear first." };
+
+const date = (v: unknown) =>
+  v ? new Date(String(v).length === 10 ? `${v}T00:00:00+06:00` : String(v)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" }) : "—";
+const dateTime = (v: unknown) =>
+  v ? new Date(String(v)).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Dhaka" }) : "—";
+const cap = (v: unknown) => (v ? String(v).charAt(0).toUpperCase() + String(v).slice(1).replace(/_/g, " ") : "—");
+
+export const ENTITIES: Record<EntityKey, Entity> = {
+  courses: {
+    key: "courses", table: "courses", label: "Courses", singular: "course",
+    fields: [
+      { name: "title", label: "Course title", kind: "text", required: true },
+      { name: "slug", label: "URL name", kind: "slug", from: "title", help: "Leave empty to create it from the title, e.g. ielts-focus." },
+      { name: "mode", label: "Mode", kind: "select", required: true, options: [["offline", "Offline (branch)"], ["online", "Online"]] },
+      { name: "city", label: "Branch city", kind: "text", placeholder: "sylhet", help: "Required for offline courses. Lowercase, one word (it becomes part of the URL)." },
+      { name: "price_bdt", label: "Price (BDT)", kind: "int", min: 0 },
+      { name: "duration", label: "Duration", kind: "text", placeholder: "10 Weeks" },
+      { name: "class_count", label: "Number of classes", kind: "text", placeholder: "40 Classes" },
+      { name: "schedule", label: "Schedule", kind: "text", placeholder: "Sat, Mon, Wed · 6 PM" },
+      { name: "description", label: "Short description", kind: "textarea", rows: 3, wide: true },
+      { name: "learning", label: "What students will learn", kind: "lines", rows: 5, wide: true, help: "One point per line." },
+      { name: "syllabus", label: "Syllabus", kind: "syllabus", rows: 6, wide: true, help: "One module per line:  Module name: topic one; topic two; topic three" },
+      { name: "instructors", label: "Instructors", kind: "people", rows: 3, wide: true, help: "One per line:  Name | Role | Short bio" },
+      { name: "faqs", label: "FAQs", kind: "faqs", rows: 8, wide: true, help: "Q: question  (new line)  A: answer — leave a blank line between FAQs." },
+      STATUS, SORT,
+    ],
+    select: "id, title, slug, mode, city, price_bdt, status, sort_order",
+    columns: [
+      { label: "Course", value: (r) => r.title, strong: true },
+      { label: "Mode", value: (r) => [cap(r.mode), r.city && cap(r.city)].filter(Boolean).join(" · ") },
+      { label: "Price", value: (r) => (r.price_bdt == null ? "—" : `৳${Number(r.price_bdt).toLocaleString("en-US")}`) },
+    ],
+    order: { column: "sort_order", ascending: true },
+    search: ["title", "city"],
+    hasStatus: true,
+    publicHref: (r) => (r.mode === "offline" && r.city ? `/${r.city}/${r.slug}` : `/${r.slug}`),
+  },
+
+  batches: {
+    key: "batches", table: "batches", label: "Batches", singular: "batch",
+    description: "A batch is one running group of a course, with its own dates and seats.",
+    fields: [
+      { name: "course_id", label: "Course", kind: "relation", relation: "courses", required: true },
+      { name: "name", label: "Batch name", kind: "text", required: true, placeholder: "January Morning Batch" },
+      { name: "starts_on", label: "Start date", kind: "date" },
+      { name: "ends_on", label: "End date", kind: "date" },
+      { name: "schedule", label: "Schedule", kind: "text", placeholder: "Sat & Mon, 6:00 PM" },
+      { name: "seats_total", label: "Total seats", kind: "int", min: 1 },
+      STATUS,
+    ],
+    select: "id, name, starts_on, status, courses(title, city)",
+    columns: [
+      { label: "Batch", value: (r) => r.name, strong: true },
+      { label: "Course", value: (r) => [r.courses?.title, r.courses?.city && cap(r.courses.city)].filter(Boolean).join(" · ") },
+      { label: "Starts", value: (r) => date(r.starts_on) },
+    ],
+    order: { column: "starts_on", ascending: false },
+    search: ["name"],
+    hasStatus: true,
+  },
+
+  class_sessions: {
+    key: "class_sessions", table: "class_sessions", label: "Classes", singular: "class",
+    description: "Scheduled classes. Enrolled students see these on their dashboard, with the join link.",
+    fields: [
+      { name: "batch_id", label: "Batch", kind: "relation", relation: "batches", required: true },
+      { name: "title", label: "Class title", kind: "text", required: true, placeholder: "Writing Task 2: Opinion essays" },
+      { name: "starts_at", label: "Starts (Bangladesh time)", kind: "datetime", required: true },
+      { name: "ends_at", label: "Ends (Bangladesh time)", kind: "datetime" },
+      { name: "topic", label: "Topic / notes for students", kind: "textarea", rows: 2, wide: true },
+      { name: "location", label: "Room / branch", kind: "text", placeholder: "Sylhet branch, Room 2" },
+      { name: "meeting_url", label: "Online class link", kind: "url", placeholder: "https://meet.google.com/..." },
+      { name: "is_cancelled", label: "Class is cancelled", kind: "bool" },
+    ],
+    select: "id, title, starts_at, is_cancelled, batches(name, courses(title))",
+    columns: [
+      { label: "Class", value: (r) => (r.is_cancelled ? `${r.title} (cancelled)` : r.title), strong: true },
+      { label: "Batch", value: (r) => [r.batches?.courses?.title, r.batches?.name].filter(Boolean).join(" · ") },
+      { label: "When", value: (r) => dateTime(r.starts_at) },
+    ],
+    order: { column: "starts_at", ascending: false },
+    search: ["title"],
+    hasStatus: false,
+  },
+
+  enrollments: {
+    key: "enrollments", table: "enrollments", label: "Enrollments", singular: "enrollment",
+    description: "Put a registered student into a batch. Set status to Active so they see the course and classes on their dashboard.",
+    fields: [
+      { name: "user_id", label: "Student", kind: "relation", relation: "students", required: true, help: "The student must have registered on the website first." },
+      { name: "batch_id", label: "Batch", kind: "relation", relation: "batches", required: true },
+      { name: "status", label: "Status", kind: "select", required: true, defaultValue: "active",
+        options: [["pending", "Pending"], ["active", "Active"], ["completed", "Completed"], ["cancelled", "Cancelled"]] },
+      { name: "payment_status", label: "Payment", kind: "select", required: true, defaultValue: "unpaid",
+        options: [["unpaid", "Unpaid"], ["partial", "Partly paid"], ["paid", "Paid"], ["refunded", "Refunded"]] },
+      { name: "amount_paid_bdt", label: "Amount paid (BDT)", kind: "int", min: 0, defaultValue: "0" },
+      { name: "notes", label: "Private notes", kind: "textarea", rows: 2, wide: true },
+    ],
+    select: "id, status, payment_status, amount_paid_bdt, created_at, profiles(full_name, email), batches(name, courses(title))",
+    columns: [
+      { label: "Student", value: (r) => r.profiles?.full_name || r.profiles?.email || "—", strong: true },
+      { label: "Batch", value: (r) => [r.batches?.courses?.title, r.batches?.name].filter(Boolean).join(" · ") },
+      { label: "Status", value: (r) => cap(r.status) },
+      { label: "Payment", value: (r) => `${cap(r.payment_status)}${r.amount_paid_bdt ? ` · ৳${Number(r.amount_paid_bdt).toLocaleString("en-US")}` : ""}` },
+    ],
+    order: { column: "created_at", ascending: false },
+    search: [],
+    hasStatus: false,
+  },
+
+  resources: {
+    key: "resources", table: "resources", label: "Resources", singular: "resource",
+    fields: [
+      { name: "title", label: "Title", kind: "text", required: true },
+      { name: "slug", label: "URL name", kind: "slug", from: "title", help: "Leave empty to create it from the title." },
+      { name: "category", label: "Section", kind: "select", required: true,
+        options: [["reading", "Reading"], ["listening", "Listening"], ["writing", "Writing"], ["speaking", "Speaking"], ["others", "Others"]] },
+      { name: "difficulty", label: "Level", kind: "select", required: true, defaultValue: "beginner",
+        options: [["beginner", "Beginner"], ["intermediate", "Intermediate"], ["advanced", "Advanced"]] },
+      { name: "filter_label", label: "Filter label", kind: "text", placeholder: "Academic, Task 1, Part 2..." },
+      { name: "tags", label: "Tags", kind: "tags", placeholder: "vocabulary, band 7", help: "Separate with commas." },
+      { name: "description", label: "Short description", kind: "textarea", rows: 2, wide: true },
+      { name: "content", label: "Practice guide", kind: "paragraphs", rows: 10, wide: true, help: "Leave a blank line between paragraphs." },
+      { name: "pdf_url", label: "PDF download", kind: "pdf", wide: true },
+      STATUS,
+    ],
+    select: "id, title, slug, category, difficulty, status, created_at",
+    columns: [
+      { label: "Resource", value: (r) => r.title, strong: true },
+      { label: "Section", value: (r) => cap(r.category) },
+      { label: "Level", value: (r) => cap(r.difficulty) },
+    ],
+    order: { column: "created_at", ascending: false },
+    search: ["title"],
+    hasStatus: true,
+    publicHref: (r) => `/${r.category}/${r.slug}`,
+  },
+
+  blog_posts: {
+    key: "blog_posts", table: "blog_posts", label: "Blog posts", singular: "blog post",
+    fields: [
+      { name: "title", label: "Title", kind: "text", required: true, wide: true },
+      { name: "slug", label: "URL name", kind: "slug", from: "title", help: "Leave empty to create it from the title." },
+      { name: "tags", label: "Tags", kind: "tags", placeholder: "writing, task 2", help: "Separate with commas." },
+      { name: "excerpt", label: "Summary", kind: "textarea", rows: 2, wide: true, help: "Shown on the blog list and in Google results." },
+      { name: "cover_image_url", label: "Cover image", kind: "image", wide: true },
+      { name: "content", label: "Article", kind: "richtext", required: true, wide: true },
+      { name: "author_name", label: "Author name", kind: "text", help: "Leave empty to use your profile name." },
+      STATUS,
+    ],
+    select: "id, title, slug, status, published_at, created_at",
+    columns: [
+      { label: "Title", value: (r) => r.title, strong: true },
+      { label: "Published", value: (r) => date(r.published_at) },
+    ],
+    order: { column: "created_at", ascending: false },
+    search: ["title"],
+    hasStatus: true,
+    publicHref: (r) => `/blog/${r.slug}`,
+  },
+
+  success_stories: {
+    key: "success_stories", table: "success_stories", label: "Success stories", singular: "success story",
+    fields: [
+      { name: "student_name", label: "Student name", kind: "text", required: true },
+      { name: "band_score", label: "Overall band", kind: "decimal", required: true, min: 0, max: 9, step: 0.5 },
+      { name: "test_type", label: "Test type", kind: "select", defaultValue: "academic", options: [["academic", "Academic"], ["general", "General Training"]] },
+      { name: "test_date", label: "Test date", kind: "date" },
+      { name: "photo_url", label: "Photo", kind: "image", wide: true, help: "A clear photo or result card. JPG/PNG/WebP, up to 10 MB." },
+      { name: "detail", label: "Detail line", kind: "text", wide: true, placeholder: "L 8.5 · R 8.0 · W 7.0 · S 7.5" },
+      { name: "is_featured", label: "Feature on the home page", kind: "bool" },
+      STATUS, SORT,
+    ],
+    select: "id, student_name, band_score, test_type, is_featured, photo_url, status",
+    columns: [
+      { label: "Student", value: (r) => `${r.student_name}${r.is_featured ? " ★" : ""}`, strong: true },
+      { label: "Band", value: (r) => Number(r.band_score).toFixed(1) },
+      { label: "Type", value: (r) => cap(r.test_type) },
+    ],
+    order: { column: "sort_order", ascending: true },
+    search: ["student_name"],
+    hasStatus: true,
+  },
+
+  reviews: {
+    key: "reviews", table: "reviews", label: "Reviews", singular: "review",
+    fields: [
+      { name: "author_name", label: "Student name", kind: "text", required: true },
+      { name: "rating", label: "Rating", kind: "select", required: true, defaultValue: "5",
+        options: [["5", "★★★★★ 5"], ["4", "★★★★ 4"], ["3", "★★★ 3"], ["2", "★★ 2"], ["1", "★ 1"]] },
+      { name: "course_id", label: "Course (optional)", kind: "relation", relation: "courses", help: "Shows the review on that course's page." },
+      { name: "body", label: "Review", kind: "textarea", required: true, rows: 4, wide: true },
+      STATUS,
+    ],
+    select: "id, author_name, rating, status, courses(title)",
+    columns: [
+      { label: "Student", value: (r) => r.author_name, strong: true },
+      { label: "Rating", value: (r) => "★".repeat(r.rating) },
+      { label: "Course", value: (r) => r.courses?.title ?? "—" },
+    ],
+    order: { column: "created_at", ascending: false },
+    search: ["author_name", "body"],
+    hasStatus: true,
+  },
+
+  mock_tests: {
+    key: "mock_tests", table: "mock_tests", label: "Mock tests", singular: "mock test",
+    description: "Save the test first, then add its questions and answers below the form.",
+    fields: [
+      { name: "title", label: "Title", kind: "text", required: true },
+      { name: "slug", label: "URL name", kind: "slug", from: "title", help: "Leave empty to create it from the title." },
+      { name: "module", label: "Module", kind: "select", required: true,
+        options: [["reading", "Reading"], ["listening", "Listening"], ["writing", "Writing"], ["speaking", "Speaking"], ["full", "Full test"]] },
+      { name: "duration_minutes", label: "Time limit (minutes)", kind: "int", required: true, min: 1, defaultValue: "20" },
+      { name: "description", label: "Description", kind: "textarea", rows: 2, wide: true },
+      { name: "is_free", label: "Free test", kind: "bool", defaultValue: "on" },
+      STATUS,
+    ],
+    select: "id, title, slug, module, duration_minutes, status, mock_questions(count)",
+    columns: [
+      { label: "Test", value: (r) => r.title, strong: true },
+      { label: "Module", value: (r) => cap(r.module) },
+      { label: "Questions", value: (r) => r.mock_questions?.[0]?.count ?? 0 },
+      { label: "Time", value: (r) => `${r.duration_minutes} min` },
+    ],
+    order: { column: "created_at", ascending: false },
+    search: ["title"],
+    hasStatus: true,
+    publicHref: (r) => `/mock-test/${r.slug}`,
+  },
+};
+
+export const ENTITY_KEYS = Object.keys(ENTITIES) as EntityKey[];
+export const getEntity = (key: string): Entity | null => (ENTITY_KEYS as string[]).includes(key) ? ENTITIES[key as EntityKey] : null;
+
+/** Admin navigation, in order. */
+export const ADMIN_NAV: [string, string][] = [
+  ["/admin", "Overview"],
+  ["/admin/leads", "Leads"],
+  ["/admin/courses", "Courses"],
+  ["/admin/batches", "Batches"],
+  ["/admin/class_sessions", "Classes"],
+  ["/admin/enrollments", "Enrollments"],
+  ["/admin/resources", "Resources"],
+  ["/admin/blog_posts", "Blog"],
+  ["/admin/success_stories", "Success stories"],
+  ["/admin/reviews", "Reviews"],
+  ["/admin/mock_tests", "Mock tests"],
+];

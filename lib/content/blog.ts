@@ -1,4 +1,6 @@
 // Blog posts, loaded from Supabase.
+import { looksLikeHtml } from "@/lib/admin/fields";
+import { sanitizeRichText } from "@/lib/sanitize";
 import { formatDate, load } from "./db";
 
 export type BlogPost = {
@@ -9,7 +11,9 @@ export type BlogPost = {
   date: string;
   readingTime: number;
   tags: string[];
-  content: string[]; // paragraphs
+  content: string[]; // paragraphs (older plain-text posts)
+  html: string | null; // posts written in the admin rich text editor (already sanitized)
+  coverImage: string | null;
 };
 
 type Row = {
@@ -21,13 +25,15 @@ type Row = {
   tags: string[] | null;
   reading_minutes: number | null;
   published_at: string | null;
+  cover_image_url: string | null;
 };
 
-const COLUMNS = "slug, title, excerpt, content, author_name, tags, reading_minutes, published_at";
+const COLUMNS = "slug, title, excerpt, content, author_name, tags, reading_minutes, published_at, cover_image_url";
 
 function toPost(r: Row): BlogPost {
-  const paragraphs = r.content.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-  const words = r.content.split(/\s+/).filter(Boolean).length;
+  const isHtml = looksLikeHtml(r.content);
+  const paragraphs = isHtml ? [] : r.content.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  const words = r.content.replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length;
   return {
     slug: r.slug,
     title: r.title,
@@ -37,6 +43,9 @@ function toPost(r: Row): BlogPost {
     readingTime: r.reading_minutes ?? Math.max(1, Math.round(words / 200)),
     tags: r.tags ?? [],
     content: paragraphs,
+    // Sanitized again on read, so even rows edited directly in Supabase cannot inject scripts.
+    html: isHtml ? sanitizeRichText(r.content) : null,
+    coverImage: r.cover_image_url,
   };
 }
 
