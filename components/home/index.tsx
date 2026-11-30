@@ -17,7 +17,7 @@ const btnOutline = "inline-flex min-h-12 items-center justify-center gap-2 round
 function SectionTitle({ eyebrow, title, desc, dark }: { eyebrow: string; title: string; desc?: string; dark?: boolean }) {
   return (
     <div className="reveal mx-auto mb-8 max-w-2xl text-center sm:mb-10">
-      <p className="text-sm font-bold uppercase tracking-[.16em] text-primary">{eyebrow}</p>
+      <p className={`text-sm font-bold uppercase tracking-[.16em] ${dark ? "text-rose-300" : "text-primary"}`}>{eyebrow}</p>
       <h2 className={`mt-3 font-bangla text-3xl font-bold tracking-tight sm:text-4xl ${dark ? "text-white" : "text-slate-950"}`}>{title}</h2>
       {desc && <p className={`mt-3 leading-7 ${dark ? "text-slate-300" : "text-slate-600"}`}>{desc}</p>}
     </div>
