@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import type { Story } from "@/data/success-stories";
+import type { Story } from "@/lib/content/success-stories";
 
 type Band = { id: string; label: string; test: (score: number) => boolean };
 
@@ -131,11 +131,6 @@ export function SuccessGrid({ stories }: { stories: Story[] }) {
                   <span className="absolute right-3 top-3 rounded-full bg-primary px-3.5 py-1.5 text-sm font-bold text-white shadow">
                     {story.score.toFixed(1)}
                   </span>
-                  {story.sample && (
-                    <span className="absolute left-3 top-3 rounded-full bg-slate-900/80 px-3 py-1 text-xs font-medium text-white">
-                      Example
-                    </span>
-                  )}
                 </div>
                 <div className="p-5">
                   <h3 className="font-bold text-slate-900">{story.name}</h3>

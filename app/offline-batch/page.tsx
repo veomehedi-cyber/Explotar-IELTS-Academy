@@ -1,4 +1,25 @@
-import type {Metadata} from "next";import Link from "next/link";import {offlineCourses} from "@/data/courses";import {CourseCard} from "@/components/courses/course-detail";
-export const metadata:Metadata={title:"Offline IELTS Courses | Explotar IELTS Academy",description:"Explore offline IELTS preparation courses by city."};
-type Props={searchParams:{city?:string}};
-export default function OfflineBatchPage({searchParams}:Props){const active=searchParams.city;const courses=active?offlineCourses.filter(course=>course.city===active):offlineCourses;return <section className="container-page py-14"><p className="font-semibold text-primary">Offline learning</p><h1 className="mt-2 text-4xl font-bold">Offline Courses</h1><p className="mt-3 text-slate-600">Choose a city to explore available classroom batches.</p><nav className="mt-8 flex flex-wrap gap-3"><Link className={`rounded-full px-5 py-2 ${!active?"bg-primary text-white":"border"}`} href="/offline-batch">All Cities</Link>{["dhaka","chittagong","sylhet"].map(city=><Link key={city} className={`rounded-full px-5 py-2 capitalize ${active===city?"bg-primary text-white":"border"}`} href={`/offline-batch?city=${city}`}>{city==="chittagong"?"Chittagong":city[0].toUpperCase()+city.slice(1)}</Link>)}</nav><div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">{courses.map(course=><CourseCard key={course.city+"-"+course.slug} course={course}/>)}</div>{courses.length===0&&<p className="mt-8 text-slate-600">No courses are listed for this city yet.</p>}</section>}
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { OfflineBatchBrowser } from "@/components/courses/offline-batch-browser";
+import { getOfflineCourses } from "@/lib/content/courses";
+
+export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: "Offline IELTS Courses | Explotar IELTS Academy",
+  description: "Explore offline IELTS preparation courses by city.",
+};
+
+export default async function OfflineBatchPage() {
+  const courses = await getOfflineCourses();
+  return (
+    <section className="container-page py-14">
+      <p className="font-semibold text-primary">Offline learning</p>
+      <h1 className="mt-2 text-4xl font-bold">Offline Courses</h1>
+      <p className="mt-3 text-slate-600">Choose a city to explore available classroom batches.</p>
+      <Suspense fallback={null}>
+        <OfflineBatchBrowser courses={courses} />
+      </Suspense>
+    </section>
+  );
+}

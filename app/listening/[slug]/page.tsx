@@ -1,4 +1,23 @@
-import Link from "next/link";import {notFound} from "next/navigation";import {resources} from "@/data/resources";
-const category="listening";
-export function generateStaticParams(){return resources.filter(x=>x.category===category).map(x=>({slug:x.slug}));}
-export default function Detail({params}:{params:{slug:string}}){const list=resources.filter(x=>x.category===category);const item=list.find(x=>x.slug===params.slug);if(!item)notFound();const i=list.findIndex(x=>x.slug===params.slug),prev=list[i-1],next=list[i+1];return <article className="container-page max-w-4xl py-12 sm:py-16"><Link href={`/${category}`} className="text-sm font-semibold text-primary">← All {category} resources</Link><div className="mt-6 flex gap-2"><span className="rounded-full bg-rose-50 px-3 py-1 text-xs text-rose-700">{item.filter}</span><span className="rounded-full bg-slate-100 px-3 py-1 text-xs">{item.difficulty}</span></div><h1 className="mt-4 text-3xl font-bold">{item.title}</h1><p className="mt-4 text-lg text-slate-600">{item.description}</p><section className="mt-8 rounded-2xl bg-slate-50 p-6"><h2 className="text-xl font-bold">Practice guide</h2>{item.content.map((p,n)=><p key={n} className="mt-4 leading-7">{n+1}. {p}</p>)}</section><a href={item.pdfUrl} download className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 font-semibold text-white">Download PDF</a><nav className="mt-10 flex justify-between border-t pt-6">{prev?<Link href={`/${category}/${prev.slug}`} className="text-sm text-primary">← {prev.title}</Link>:<span/>}{next&&<Link href={`/${category}/${next.slug}`} className="text-right text-sm text-primary">{next.title} →</Link>}</nav></article>}
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { ResourceDetail } from "@/components/resources/resource-detail";
+import { getResource, getResources } from "@/lib/content/resources";
+
+export const revalidate = 300;
+
+const category = "listening";
+
+export async function generateStaticParams() {
+  return (await getResources(category)).map((x) => ({ slug: x.slug }));
+}
+
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const found = await getResource(category, params.slug);
+  return found ? { title: `${found.item.title} | Explotar IELTS Academy`, description: found.item.description } : {};
+}
+
+export default async function Detail({ params }: { params: { slug: string } }) {
+  const found = await getResource(category, params.slug);
+  if (!found) notFound();
+  return <ResourceDetail category={category} {...found} />;
+}
