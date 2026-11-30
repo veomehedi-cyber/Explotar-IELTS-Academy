@@ -2,10 +2,21 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export type Profile = { id: string; full_name: string | null; phone: string | null; role: "student" | "admin" };
+export type Profile = {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  phone: string | null;
+  avatar_url: string | null;
+  target_band: number | null;
+  exam_date: string | null;
+  role: "student" | "admin";
+};
+
+const PROFILE_COLUMNS = "id, email, full_name, phone, avatar_url, target_band, exam_date, role";
 
 /** Only allow same-site relative paths in ?next=, so a login link cannot redirect to another website. */
-export function safeNext(value: string | null | undefined, fallback = "/account"): string {
+export function safeNext(value: string | null | undefined, fallback = "/dashboard"): string {
   return value && value.startsWith("/") && !value.startsWith("//") && !value.includes("\\") ? value : fallback;
 }
 
@@ -13,7 +24,7 @@ export async function getSessionUser() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) return null;
-  const { data: profile } = await supabase.from("profiles").select("id, full_name, phone, role").eq("id", data.user.id).maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select(PROFILE_COLUMNS).eq("id", data.user.id).maybeSingle();
   return { supabase, user: data.user, profile: (profile as Profile | null) ?? null };
 }
 
@@ -27,6 +38,6 @@ export async function requireUser(next: string) {
 /** For /admin: only users whose profiles.role is 'admin'. Everyone else is sent away. */
 export async function requireAdmin(next = "/admin") {
   const session = await requireUser(next);
-  if (session.profile?.role !== "admin") redirect("/account?notice=not-admin");
+  if (session.profile?.role !== "admin") redirect("/dashboard?notice=not-admin");
   return session;
 }
