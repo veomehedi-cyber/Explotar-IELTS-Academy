@@ -44,13 +44,21 @@ export default async function BlogDetail({ params }: { params: { slug: string } 
           </span>
         ))}
       </div>
-      <div className="mt-8">
-        {post.content.map((p, i) => (
-          <p key={i} className="my-5 text-base leading-8 text-slate-700">
-            {p}
-          </p>
-        ))}
-      </div>
+      {post.coverImage && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={post.coverImage} alt="" className="mt-8 aspect-[16/9] w-full rounded-2xl object-cover" />
+      )}
+      {post.html ? (
+        <div className="rich-content mt-8 text-base leading-8 text-slate-700" dangerouslySetInnerHTML={{ __html: post.html }} />
+      ) : (
+        <div className="mt-8">
+          {post.content.map((p, i) => (
+            <p key={i} className="my-5 text-base leading-8 text-slate-700">
+              {p}
+            </p>
+          ))}
+        </div>
+      )}
       <div className="mt-8 flex flex-wrap gap-3 border-t pt-6">
         <span className="font-semibold">Share:</span>
         <a target="_blank" rel="noreferrer" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} className="text-primary">

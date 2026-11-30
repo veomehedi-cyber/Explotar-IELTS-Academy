@@ -1,0 +1,55 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ExternalLink } from "lucide-react";
+import { EntityForm } from "@/components/admin/entity-form";
+import { QuestionManager, type AdminQuestion } from "@/components/admin/question-manager";
+import { btnGhost, Notice } from "@/components/admin/ui";
+import { getEntity } from "@/lib/admin/entities";
+import { encode } from "@/lib/admin/fields";
+import { loadRelations } from "@/lib/admin/relations";
+import { requireAdmin } from "@/lib/auth/session";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function EditEntity({ params, searchParams }: { params: { entity: string; id: string }; searchParams: { saved?: string } }) {
+  const entity = getEntity(params.entity);
+  if (!entity || !UUID.test(params.id)) notFound();
+  const { supabase } = await requireAdmin(`/admin/${entity.key}/${params.id}`);
+
+  const [{ data: row }, relations] = await Promise.all([
+    supabase.from(entity.table).select("*").eq("id", params.id).maybeSingle(),
+    loadRelations(supabase, entity.fields),
+  ]);
+  if (!row) notFound();
+  const values = Object.fromEntries(entity.fields.map((f) => [f.name, encode(f, row[f.name])]));
+
+  let questions: AdminQuestion[] = [];
+  if (entity.key === "mock_tests") {
+    const { data } = await supabase
+      .from("mock_questions")
+      .select("id, position, type, context, prompt, options, mock_answer_keys(accepted_answers, explanation)")
+      .eq("test_id", params.id)
+      .order("position");
+    questions = ((data ?? []) as unknown as (Omit<AdminQuestion, "accepted_answers" | "explanation"> & {
+      mock_answer_keys: { accepted_answers: string[]; explanation: string | null } | null;
+    })[]).map(({ mock_answer_keys: k, ...q }) => ({ ...q, accepted_answers: k?.accepted_answers ?? [], explanation: k?.explanation ?? null }));
+  }
+
+  const href = entity.publicHref?.(row);
+  const title = row.title ?? row.name ?? row.student_name ?? row.author_name ?? `Edit ${entity.singular}`;
+
+  return (
+    <>
+      <Link href={`/admin/${entity.key}`} className="text-sm font-semibold text-primary">← {entity.label}</Link>
+      <div className="mb-6 mt-2 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{title}</h1>
+        {href && row.status === "published" && (
+          <a href={href} target="_blank" rel="noreferrer" className={btnGhost}><ExternalLink size={13} aria-hidden /> View on website</a>
+        )}
+      </div>
+      {searchParams.saved && <div className="mb-6"><Notice>Saved. {entity.key === "mock_tests" ? "Now add the questions below." : ""}</Notice></div>}
+      <EntityForm entity={entity.key} id={params.id} fields={entity.fields} values={values} relations={relations} cancelHref={`/admin/${entity.key}`} />
+      {entity.key === "mock_tests" && <QuestionManager testId={params.id} questions={questions} />}
+    </>
+  );
+}

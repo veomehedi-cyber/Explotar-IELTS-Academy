@@ -8,6 +8,8 @@ Run these in **Supabase Dashboard > SQL Editor**, in order, once each:
 4. `04_auth_dashboard.sql`: profile auto-create trigger (email + Google), extra profile fields,
    `class_sessions` (upcoming classes), the `student_course_progress` view and dashboard RLS.
    Safe to re-run.
+5. `05_admin_storage.sql`: public `media` storage bucket for uploads (photos, blog images, PDFs).
+   Anyone can view a file by its link; only admins can upload or delete.
 
 ## Auth settings (Supabase Dashboard)
 
@@ -42,7 +44,9 @@ when the link is opened in a different browser.
 | `/reset-password` | Opened from the reset email; sets a new password. |
 | `/dashboard/*` | Protected by `middleware.ts` (redirects to `/login?next=...`) and by `requireUser()` in the layout. |
 
-Then sign up once on the site and make yourself an admin (SQL Editor):
+Then sign up once on the site and make yourself an admin (SQL Editor). The admin panel is at `/admin`.
+It manages courses, batches, classes, enrollments, resources, blog posts, success stories, reviews,
+mock tests (with questions and answers) and leads (search, status, notes, CSV export).
 
 ```sql
 update public.profiles
