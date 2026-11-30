@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PageHero } from "@/components/page-hero";
+import { load } from "@/lib/content/db";
+import { buildMetadata } from "@/lib/seo";
+
+export const revalidate = 300;
+export const metadata: Metadata = buildMetadata({
+  title: "Free IELTS Mock Tests Online",
+  description: "Practise with timed IELTS mock tests and get your score instantly. Free account required.",
+  path: "/mock-test",
+});
+
+type Test = { slug: string; title: string; description: string | null; module: string; duration_minutes: number; is_free: boolean };
+
+export default async function MockTestsPage() {
+  const tests = await load<Test[]>("mock_tests", (db) => db.from("mock_tests").select("slug, title, description, module, duration_minutes, is_free").eq("status", "published").order("created_at"), []);
+  return (
+    <>
+      <PageHero eyebrow="Practice" title="IELTS Mock Tests" crumb="Mock tests" description="Timed practice with instant scoring. Create a free account to save your results." />
+      <section className="container-page py-12">
+        {tests.length === 0 ? (
+          <p className="rounded-2xl border border-dashed p-10 text-center text-slate-500">Mock tests are coming soon.</p>
+        ) : (
+          <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {tests.map((t) => (
+              <li key={t.slug} className="rounded-2xl border bg-white p-6 shadow-soft">
+                <p className="text-xs font-bold uppercase tracking-wide text-primary">{t.module} · {t.duration_minutes} min</p>
+                <h2 className="mt-2 text-lg font-bold">{t.title}</h2>
+                {t.description && <p className="mt-2 text-sm text-slate-600">{t.description}</p>}
+                <Link href={`/mock-test/${t.slug}`} className="mt-4 inline-block rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white">Start test</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  );
+}
