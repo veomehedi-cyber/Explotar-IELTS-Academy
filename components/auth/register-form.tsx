@@ -1,12 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { googleLoginEnabled } from "@/lib/supabase/env";
 import { Divider, Field, friendlyAuthError, GoogleButton, isEmail, Message, SubmitButton, type FormMessage } from "./shared";
 
 export function RegisterForm({ next }: { next: string }) {
-  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const [message, setMessage] = useState<FormMessage>(null);
@@ -45,8 +44,7 @@ export function RegisterForm({ next }: { next: string }) {
     }
     if (res.session) {
       // Email confirmation is turned off in Supabase: the user is signed in right away.
-      router.replace(next);
-      router.refresh();
+      window.location.assign(next);
       return;
     }
     setDone(email);
@@ -66,8 +64,12 @@ export function RegisterForm({ next }: { next: string }) {
 
   return (
     <>
-      <GoogleButton next={next} onError={setMessage} />
-      <Divider />
+      {googleLoginEnabled && (
+        <>
+          <GoogleButton next={next} onError={setMessage} />
+          <Divider />
+        </>
+      )}
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <Field id="full_name" label="Full name" autoComplete="name" maxLength={100} disabled={pending} />
         <Field id="email" label="Email" type="email" autoComplete="email" disabled={pending} />

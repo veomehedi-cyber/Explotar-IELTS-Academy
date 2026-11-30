@@ -35,7 +35,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
           <DashboardNav isAdmin={profile?.role === "admin"} />
         </aside>
-        <main className="min-w-0">{children}</main>
+        <div className="min-w-0" data-dashboard-content>{children}</div>
       </div>
     </div>
   );

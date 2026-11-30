@@ -1,13 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Field, friendlyAuthError, Message, SubmitButton, type FormMessage } from "./shared";
 
 /** Sets a new password for the signed-in user. Used by /reset-password and /dashboard/profile. */
 export function PasswordForm({ redirectTo, submitLabel = "Update password" }: { redirectTo?: string; submitLabel?: string }) {
-  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<FormMessage>(null);
 
@@ -29,8 +27,7 @@ export function PasswordForm({ redirectTo, submitLabel = "Update password" }: { 
 
     form.reset();
     if (redirectTo) {
-      router.replace(redirectTo);
-      router.refresh();
+      window.location.assign(redirectTo);
     } else {
       setMessage({ type: "ok", text: "Password updated." });
     }

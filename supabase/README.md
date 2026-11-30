@@ -13,8 +13,8 @@ Run these in **Supabase Dashboard > SQL Editor**, in order, once each:
 
 **Authentication > URL Configuration**
 
-- Site URL: `https://explotarielts.com`
-- Redirect URLs: `https://explotarielts.com/auth/callback`, `http://localhost:3000/auth/callback`
+- Site URL: `https://www.explotarielts.com` (the apex domain redirects to `www`)
+- Redirect URLs: `https://www.explotarielts.com/auth/callback`, `https://explotarielts.com/auth/callback`, `http://localhost:3000/auth/callback`
   (add your Vercel preview URL pattern too, e.g. `https://*-yourteam.vercel.app/auth/callback`)
 
 **Authentication > Sign In / Providers > Google**
@@ -22,6 +22,12 @@ Run these in **Supabase Dashboard > SQL Editor**, in order, once each:
 1. In Google Cloud Console > APIs & Services > Credentials, create an *OAuth client ID* (Web application).
 2. Authorised redirect URI: `https://<PROJECT_REF>.supabase.co/auth/v1/callback`
 3. Paste the Client ID and Client Secret into Supabase and enable the provider.
+4. In Vercel, add the env var `NEXT_PUBLIC_ENABLE_GOOGLE_LOGIN=true` and redeploy. The
+   "Continue with Google" button stays hidden until then, so it never leads to an error page.
+
+**Authentication > Emails > SMTP Settings**: Supabase's built-in sender only delivers to your own
+team's addresses and is heavily rate-limited. Before real students sign up, add a custom SMTP provider
+(e.g. Resend, Brevo, Gmail SMTP), or students will never receive the confirmation / reset emails.
 
 **Authentication > Emails**: the default templates work (they redirect to `/auth/callback?code=...`).
 If you write custom templates, link to

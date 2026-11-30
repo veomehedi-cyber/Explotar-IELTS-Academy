@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { googleLoginEnabled } from "@/lib/supabase/env";
 import { Divider, Field, friendlyAuthError, GoogleButton, isEmail, Message, SubmitButton, type FormMessage } from "./shared";
 
 export function LoginForm({ next, initialMessage }: { next: string; initialMessage?: FormMessage }) {
-  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<FormMessage>(initialMessage ?? null);
 
@@ -29,14 +28,19 @@ export function LoginForm({ next, initialMessage }: { next: string; initialMessa
       setPending(false);
       return;
     }
-    router.replace(next);
-    router.refresh();
+    // Full page load (not router.replace) so the server reads the new session cookie and no
+    // prefetched "signed-out" redirect from the router cache is reused.
+    window.location.assign(next);
   }
 
   return (
     <>
-      <GoogleButton next={next} onError={setMessage} />
-      <Divider />
+      {googleLoginEnabled && (
+        <>
+          <GoogleButton next={next} onError={setMessage} />
+          <Divider />
+        </>
+      )}
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <Field id="email" label="Email" type="email" autoComplete="email" disabled={pending} />
         <Field
