@@ -108,12 +108,12 @@ export async function getCourseDetail(city: string | null, slug: string): Promis
 
   const today = new Date().toISOString().slice(0, 10);
   const [batches, reviewRows] = await Promise.all([
-    load<{ name: string; starts_on: string | null; schedule: string | null; seats_total: number | null }[]>(
+    load<{ name: string; starts_on: string | null; schedule: string | null; class_time: string | null; seats_total: number | null }[]>(
       `batches:${row.id}`,
       (db) =>
         db
           .from("batches")
-          .select("name, starts_on, schedule, seats_total")
+          .select("name, starts_on, schedule, class_time, seats_total")
           .eq("course_id", row.id)
           .eq("status", "published")
           .or(`starts_on.gte.${today},starts_on.is.null`)
@@ -154,7 +154,7 @@ export async function getCourseDetail(city: string | null, slug: string): Promis
     faqs: asObjectArray(row.faqs).map((f) => ({ question: str(f.question), answer: str(f.answer) })),
     batchDates: batches.length
       ? batches.map((b) =>
-          [b.name, b.starts_on ? `starts ${formatDate(b.starts_on)}` : null, b.schedule, b.seats_total ? `${b.seats_total} seats` : null]
+          [b.name, b.starts_on ? `starts ${formatDate(b.starts_on)}` : null, b.schedule, b.class_time, b.seats_total ? `${b.seats_total} seats` : null]
             .filter(Boolean)
             .join(" · ")
         )
@@ -162,4 +162,42 @@ export async function getCourseDetail(city: string | null, slug: string): Promis
     reviews,
     related,
   };
+}
+
+export type HomeBatch = { id: string; name: string; startsOn: string; schedule: string | null; time: string | null; mode: "offline" | "online"; href: string };
+
+/** Upcoming batches marked "show on home", soonest first. */
+export async function getHomeBatches(limit = 3): Promise<HomeBatch[]> {
+  const today = new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 10); // Asia/Dhaka date
+  type Row = { id: string; name: string; starts_on: string | null; schedule: string | null; class_time: string | null; courses: { slug: string; mode: "offline" | "online"; city: string | null; status: string } | null };
+  const rows = await load<Row[]>(
+    "batches:home",
+    (db) =>
+      db
+        .from("batches")
+        .select("id, name, starts_on, schedule, class_time, courses!inner(slug, mode, city, status)")
+        .eq("status", "published")
+        .eq("show_on_home", true)
+        .eq("courses.status", "published")
+        .gte("starts_on", today)
+        .order("starts_on", { ascending: true })
+        .limit(limit)
+        .returns<Row[]>(),
+    []
+  );
+  return rows
+    .filter((r) => r.courses && r.starts_on)
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      startsOn: formatLongDate(r.starts_on!),
+      schedule: r.schedule,
+      time: r.class_time,
+      mode: r.courses!.mode,
+      href: courseHref({ slug: r.courses!.slug, category: r.courses!.mode, city: r.courses!.city }),
+    }));
+}
+
+function formatLongDate(iso: string) {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
