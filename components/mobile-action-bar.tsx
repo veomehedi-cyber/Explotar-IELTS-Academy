@@ -25,7 +25,7 @@ export function MobileActionBar() {
     { href: "/", label: "Home", Icon: Home, active: path === "/" },
     { href: "/courses", label: "Courses", Icon: BookOpen, active: path.startsWith("/courses") || path.startsWith("/offline-batch") || path.startsWith("/online") },
     { href: "/tools", label: "Tools", Icon: Wrench, active: path.startsWith("/tools") },
-    { href: signedIn ? "/dashboard" : "/login", label: signedIn ? "Dashboard" : "Profile", Icon: UserRound, active: false },
+    { href: signedIn ? "/dashboard" : "/login", label: "Profile", Icon: UserRound, active: false },
   ];
   return (
     <div className="mobile-action-bar lg:hidden">

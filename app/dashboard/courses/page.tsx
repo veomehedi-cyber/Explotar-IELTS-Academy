@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Badge, Card, ClassItem, Empty, PageTitle, ProgressBar } from "@/components/dashboard/ui";
 import { requireUser } from "@/lib/auth/session";
 import { fmtDate, getMyCourses, getUpcomingClasses } from "@/lib/dashboard/data";
+import { getCourses } from "@/lib/content/courses";
+import { courseHref } from "@/lib/course-href";
 
 export const metadata: Metadata = { title: "My courses" };
 
@@ -10,14 +12,17 @@ const PAYMENT_LABEL: Record<string, string> = { unpaid: "Unpaid", partial: "Part
 
 export default async function MyCoursesPage() {
   const { supabase } = await requireUser("/dashboard/courses");
-  const courses = await getMyCourses(supabase);
+  const [courses, allCourses] = await Promise.all([getMyCourses(supabase), getCourses()]);
+  const offline = allCourses.filter((c) => c.category === "offline");
+  const online = allCourses.filter((c) => c.category === "online");
   const schedules = await Promise.all(
     courses.map((c) => (c.status === "active" ? getUpcomingClasses(supabase, 6, c.batchId) : Promise.resolve([])))
   );
 
   return (
     <>
-      <PageTitle title="My courses" subtitle="Your batches, progress and class schedule." />
+      <PageTitle title="My courses" subtitle="Your active courses, and every course you can join." />
+      <h2 className="mb-3 text-lg font-bold text-slate-950">My active courses</h2>
 
       {courses.length === 0 ? (
         <Empty>
@@ -76,6 +81,27 @@ export default async function MyCoursesPage() {
           ))}
         </div>
       )}
+
+      <h2 className="mb-3 mt-10 text-lg font-bold text-slate-950">All courses</h2>
+      {[["Offline (classroom, Sreemangal)", offline], ["Online", online]].map(([label, list]) =>
+        (list as typeof allCourses).length ? (
+          <div key={label as string} className="mb-6">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-primary">{label as string}</p>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {(list as typeof allCourses).map((c) => (
+                <li key={c.id}>
+                  <Link href={courseHref(c)} className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 hover:border-primary hover:shadow-sm">
+                    <span className="font-bold text-slate-950">{c.title}</span>
+                    <span className="mt-1 text-sm text-slate-500">{[c.duration, c.classCount].filter(Boolean).join(" · ") || "Details inside"}</span>
+                    <span className="mt-3 text-sm font-semibold text-primary">View course →</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null
+      )}
+      <Link href="/admission" className="inline-flex min-h-tap items-center rounded-full bg-primary px-6 text-sm font-semibold text-white hover:bg-rose-700">Apply for admission</Link>
     </>
   );
 }
