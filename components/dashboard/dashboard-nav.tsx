@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ClipboardCheck, LayoutDashboard, LogOut, Shield, UserRound } from "lucide-react";
+import { BookOpen, ClipboardCheck, Home, LayoutDashboard, LogOut, Shield, UserRound } from "lucide-react";
 
 const LINKS = [
-  { href: "/dashboard", label: "Overview", short: "Home", Icon: LayoutDashboard },
+  { href: "/dashboard", label: "My dashboard", short: "Profile", Icon: LayoutDashboard },
   { href: "/dashboard/courses", label: "My courses", short: "Courses", Icon: BookOpen },
   { href: "/dashboard/mock-tests", label: "Mock tests", short: "Tests", Icon: ClipboardCheck },
-  { href: "/dashboard/profile", label: "Profile", short: "Profile", Icon: UserRound },
+  { href: "/dashboard/profile", label: "Edit profile", short: "Edit", Icon: UserRound },
 ];
 
 function useActive() {
@@ -45,16 +45,24 @@ export function DashboardNav({ isAdmin }: { isAdmin: boolean }) {
   );
 }
 
+/** Phone tab bar: Home is the website, Profile is this dashboard. */
+const TABS = [
+  { href: "/", short: "Home", Icon: Home, match: [] as string[] },
+  { href: "/dashboard/courses", short: "Courses", Icon: BookOpen, match: ["/dashboard/courses"] },
+  { href: "/dashboard/mock-tests", short: "Tests", Icon: ClipboardCheck, match: ["/dashboard/mock-tests"] },
+  { href: "/dashboard", short: "Profile", Icon: UserRound, match: ["/dashboard", "/dashboard/profile"] },
+];
+
 /** Phones and tablets: app-style tab bar fixed to the bottom of the screen. */
 export function DashboardTabs() {
-  const isActive = useActive();
+  const pathname = usePathname();
   return (
     <>
       <div aria-hidden className="h-[calc(64px+env(safe-area-inset-bottom))] lg:hidden" />
       <nav aria-label="Dashboard" className="hide-on-keyboard fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-safe-b backdrop-blur lg:hidden">
         <ul className="mx-auto grid h-16 max-w-xl grid-cols-4">
-          {LINKS.map(({ href, short, Icon }) => {
-            const active = isActive(href);
+          {TABS.map(({ href, short, Icon, match }) => {
+            const active = match.includes(pathname);
             return (
               <li key={href}>
                 <Link href={href} aria-current={active ? "page" : undefined}

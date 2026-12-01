@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MapPin, Pencil, Phone } from "lucide-react";
 import { AttemptRow, Card, CardLink, ClassItem, CourseRow, Empty, PageTitle, Stat } from "@/components/dashboard/ui";
 import { requireUser } from "@/lib/auth/session";
 import { fmtDate, getAttempts, getMyCourses, getUpcomingClasses } from "@/lib/dashboard/data";
@@ -38,6 +39,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: { 
         subtitle="Here is where you stand today."
         action={<Link href="/mock-test" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Take a mock test</Link>}
       />
+
+      <section aria-label="My profile" className="mb-6 flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-rose-50 to-white p-5">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-2xl font-bold text-white" aria-hidden>
+          {(profile?.full_name || user.email || "S").charAt(0).toUpperCase()}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-lg font-bold text-slate-950">{profile?.full_name || firstName}</p>
+          <p className="truncate text-sm text-slate-600">{user.email}</p>
+          <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
+            {profile?.phone && <span className="inline-flex items-center gap-1"><Phone size={14} aria-hidden /> {profile.phone}</span>}
+            {profile?.district && <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden /> {[profile.upazila, profile.district].filter(Boolean).join(", ")}</span>}
+          </p>
+        </div>
+        <Link href="/dashboard/profile" className="inline-flex min-h-tap items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:border-primary hover:text-primary">
+          <Pencil size={15} aria-hidden /> Edit profile
+        </Link>
+      </section>
 
       <div className="mb-8 grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Stat label="Active courses" value={activeCourses.length} hint={`${courses.length} enrolment${courses.length === 1 ? "" : "s"} in total`} />
