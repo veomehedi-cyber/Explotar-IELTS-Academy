@@ -45,7 +45,7 @@ export function organizationSchema() {
     name: site.name,
     alternateName: ["Explotar IELTS", "Explotar"],
     url: site.url,
-    logo: `${site.url}/brand/explotar-logo.png`,
+    logo: `${site.url}/icons/icon-512.png`,
     image: `${site.url}/og.png`,
     description: "IELTS and Spoken English coaching in Sreemangal, Moulvibazar (Sylhet), with online classes across Bangladesh, free mock tests and study resources.",
     telephone: site.phoneIntl,
