@@ -11,6 +11,7 @@ import type { Review, Story } from "@/lib/content/success-stories";
 import type { Testimonial } from "@/lib/content/testimonials";
 import { VideoCard } from "@/components/testimonials/video-card";
 import { BLUR_PLACEHOLDER } from "@/lib/image";
+import founderPhoto from "@/public/brand/founder.webp";
 import { site } from "@/lib/site";
 
 const btnPrimary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 font-semibold text-white shadow-soft hover:bg-rose-700";
@@ -244,28 +245,42 @@ export function Awards() {
 export function Founder() {
   return (
     <section className="bg-rose-50/70 py-12 sm:py-16">
-      <div className="container-page grid items-center gap-8 md:grid-cols-[.8fr_1.2fr] md:gap-10">
-        <div className="reveal mx-auto w-full max-w-sm overflow-hidden rounded-3xl bg-white p-3 shadow-soft">
-          <div className="relative h-72 overflow-hidden rounded-2xl sm:h-80">
+      <div className="container-page grid items-start gap-8 md:grid-cols-[.8fr_1.2fr] md:gap-12">
+        <div className="reveal mx-auto w-full max-w-sm overflow-hidden rounded-3xl bg-white p-3 shadow-soft md:sticky md:top-28">
+          <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white">
             <Image
-              src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80"
+              src={founderPhoto}
               alt="Founder of Explotar IELTS Academy"
               fill
               sizes="(min-width: 768px) 360px, 90vw"
               placeholder="blur"
-              blurDataURL={BLUR_PLACEHOLDER}
-              className="object-cover"
+              className="object-cover object-top"
             />
           </div>
           <p className="p-4 text-center font-semibold text-slate-900">Founder, Explotar IELTS Academy</p>
         </div>
         <div className="reveal">
           <p className="text-sm font-bold uppercase tracking-widest text-primary">A message from our founder</p>
-          <h2 className="mt-3 font-bangla text-3xl font-bold text-slate-950">আপনার স্বপ্নের যাত্রায় আমরা পাশে আছি</h2>
-          <blockquote className="mt-5 border-l-4 border-primary pl-5 font-bangla text-lg leading-8 text-slate-700">
-            “প্রতিটি শিক্ষার্থীর স্বপ্ন আলাদা। আমাদের লক্ষ্য হলো সঠিক দিকনির্দেশনা, আন্তরিক সহযোগিতা ও মানসম্মত প্রস্তুতির মাধ্যমে সেই স্বপ্নের পথে এগিয়ে যেতে সাহায্য করা।”
+          <h2 lang="bn" className="mt-3 font-bangla text-3xl font-bold text-slate-950">লেগে থাকার মাঝেই কামিয়াবি!</h2>
+          <blockquote lang="bn" className="mt-5 space-y-4 border-l-4 border-primary pl-5 font-bangla text-lg leading-8 text-slate-700">
+            <p>
+              আমি বিশ্বাস করি, যারা ধৈর্য হারায় না, যারা একই লক্ষ্যের পেছনে নিরলসভাবে চেষ্টা চালিয়ে যায় এবং শেখার প্রতি বিরক্ত হয় না,
+              দিনশেষে সফলতা তাদের কাছেই ধরা দেয়।
+            </p>
+            <p>
+              প্রস্তুতিতে ধারাবাহিকতা থাকলে বিরক্ত হওয়ার সুযোগ থাকে না। কারণ, প্রতিদিনের ছোট ছোট প্রচেষ্টা একসময় বড় অর্জনে রূপ নেয়।
+            </p>
+            <p>
+              আরেকটি বিষয় আমি গভীরভাবে বিশ্বাস করি—কম বোঝার কারণে যতটা সমস্যা হয়, অনেক সময় অতিরিক্ত বুঝতে যাওয়া কিংবা অতিরিক্ত বিশ্লেষণ
+              করার কারণে তার চেয়েও বেশি জটিলতা তৈরি হয়। তাই সবকিছুকে জটিল না করে, সঠিক বিষয়টি বুঝে নিয়মিত কাজ করে যাওয়াই বুদ্ধিমানের কাজ।
+            </p>
+            <p>
+              আমার কাছে সফলতা মানে শুধু একটি কাঙ্ক্ষিত ফলাফল অর্জন নয়; বরং ধৈর্য, শৃঙ্খলা, আত্মবিশ্বাস এবং ধারাবাহিক প্রচেষ্টার মাধ্যমে
+              প্রতিদিন নিজেকে আগের দিনের চেয়ে একটু ভালো করে গড়ে তোলা।
+            </p>
+            <p className="font-semibold text-slate-900">স্বপ্ন দেখুন, প্রস্তুতি নিন, লেগে থাকুন। সফলতা একদিন আপনার প্রচেষ্টার গল্প বলবে।</p>
           </blockquote>
-          <p className="mt-5 font-semibold text-slate-900">Founder</p>
+          <p className="mt-6 font-semibold text-slate-900">Founder</p>
           <p className="text-sm text-slate-600">Explotar IELTS Academy</p>
         </div>
       </div>
