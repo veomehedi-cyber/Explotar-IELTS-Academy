@@ -6,7 +6,7 @@ import { ArrowRight, BookOpen, Check, Globe2, Mail, MapPin, MessageCircle, Phone
 import { studyDestinations } from "@/data/home";
 import { CounselingForm } from "@/components/forms/counseling-form";
 import { SwipeCarousel } from "@/components/ui/swipe-carousel";
-import { courseHref, type CourseSummary } from "@/lib/content/courses";
+import { courseHref, type CourseSummary, type HomeBatch } from "@/lib/content/courses";
 import type { Review, Story } from "@/lib/content/success-stories";
 import type { Testimonial } from "@/lib/content/testimonials";
 import { VideoCard } from "@/components/testimonials/video-card";
@@ -99,21 +99,41 @@ export function Hero() {
   );
 }
 
-export function OfferBanner() {
+export function BatchSchedule({ batches }: { batches: HomeBatch[] }) {
+  if (!batches.length) return null;
   return (
-    <section className="container-page py-8 sm:py-12">
-      <div className="reveal relative flex flex-col gap-5 overflow-hidden rounded-3xl bg-primary p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-10">
-        <div className="max-w-2xl">
-          <span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-extrabold text-primary sm:absolute sm:right-6 sm:top-6 sm:px-4 sm:py-2 sm:text-sm">
-            SPECIAL OFFER · 20% OFF
+    <section className="container-page py-8 sm:py-12" aria-labelledby="batch-schedule-title">
+      <div className="reveal overflow-hidden rounded-3xl bg-primary p-5 text-white shadow-soft sm:p-8 lg:p-10">
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-xs font-extrabold uppercase tracking-[.14em] sm:text-sm">Upcoming batch schedule</p>
+          <span className="shrink-0 rounded-full bg-emerald-400 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-emerald-950 sm:text-xs">
+            Admission open
           </span>
-          <p className="mt-4 text-sm font-bold uppercase tracking-widest text-white sm:mt-0">Featured book & offer</p>
-          <h2 className="mt-2 font-bangla text-2xl font-bold sm:text-3xl">IELTS প্রস্তুতি শুরু হোক সঠিক বই ও সঠিক গাইডলাইনে</h2>
-          <p className="mt-2 text-white">Get our featured preparation bundle at a special introductory price.</p>
         </div>
-        <Link href="/admission" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 font-bold text-primary sm:self-end">
-          Get the offer <ArrowRight size={17} aria-hidden />
+        <h2 id="batch-schedule-title" className="mt-3 font-bangla text-2xl font-bold sm:text-4xl">নতুন ব্যাচে ভর্তি চলছে!</h2>
+        <p className="mt-1.5 text-sm text-rose-50 sm:text-base">Choose Your Batch. Start Your Journey. Build Your Future.</p>
+
+        <ul className="mt-5 divide-y divide-slate-200 rounded-2xl bg-white text-slate-700 sm:mt-7 lg:grid lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+          {batches.map((b) => (
+            <li key={b.id} className="p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-3">
+                <Link href={b.href} className="font-bold leading-snug text-slate-900 hover:text-primary">{b.name}</Link>
+                <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">Enrolling</span>
+              </div>
+              <dl className="mt-2.5 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-sm">
+                <dt className="text-slate-500">Starting:</dt><dd className="font-semibold text-slate-800">{b.startsOn}</dd>
+                {b.schedule && <><dt className="text-slate-500">Schedule:</dt><dd>{b.schedule}</dd></>}
+                {b.time && <><dt className="text-slate-500">Time:</dt><dd>{b.time}</dd></>}
+                <dt className="text-slate-500">Mode:</dt><dd>{b.mode === "online" ? "Online" : "Offline"}</dd>
+              </dl>
+            </li>
+          ))}
+        </ul>
+
+        <Link href="/admission" className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-extrabold uppercase tracking-wide text-primary hover:bg-rose-50 sm:mx-auto sm:mt-7 sm:max-w-md">
+          View all batches &amp; enroll <ArrowRight size={17} aria-hidden />
         </Link>
+        <p className="mt-3 text-center text-xs text-rose-50 sm:text-sm">Special Admission Offers Available for Selected Batches!</p>
       </div>
     </section>
   );
@@ -458,11 +478,11 @@ export function AppPromo() {
   );
 }
 
-export default function HomeSections({ stories, offlineCourses, reviews, rating, videos = [] }: { stories: Story[]; offlineCourses: CourseSummary[]; reviews: Review[]; rating: number | null; videos?: Testimonial[] }) {
+export default function HomeSections({ stories, offlineCourses, reviews, rating, videos = [], batches = [] }: { stories: Story[]; offlineCourses: CourseSummary[]; reviews: Review[]; rating: number | null; videos?: Testimonial[]; batches?: HomeBatch[] }) {
   return (
     <>
       <Hero />
-      <OfferBanner />
+      <BatchSchedule batches={batches} />
       <OnlineBatch />
       <SuccessStories stories={stories} />
       <VideoReviews videos={videos} />
