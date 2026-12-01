@@ -11,7 +11,11 @@ export function CourseCard({ course }: { course: CourseSummary }) {
       <p className="mt-2 text-sm text-slate-600">
         {course.duration} · {course.classCount}
       </p>
-      <p className="mt-4 text-lg font-bold">{course.price}</p>
+      {course.price === "Contact us" ? (
+        <p className="mt-4 text-sm font-semibold text-slate-600">Course fee: contact us</p>
+      ) : (
+        <p className="mt-4 text-lg font-bold">{course.price}</p>
+      )}
       <Link
         href={courseHref(course)}
         className="mt-5 inline-flex min-h-tap items-center rounded-full bg-primary px-5 text-sm font-semibold text-white"
@@ -31,7 +35,11 @@ export function CourseDetail({ course }: { course: CourseDetailData }) {
             <p className="text-sm font-semibold text-rose-300">{course.cityLabel || "Online course"}</p>
             <h1 className="mt-3 text-3xl font-bold sm:text-5xl">{course.title}</h1>
             <p className="mt-4 max-w-2xl text-slate-300">{course.description}</p>
-            <p className="mt-6 text-3xl font-bold">{course.price}</p>
+            {course.price === "Contact us" ? (
+              <p className="mt-6 text-lg font-semibold text-rose-200">Course fee: call or WhatsApp us for details</p>
+            ) : (
+              <p className="mt-6 text-3xl font-bold">{course.price}</p>
+            )}
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {[
                 ["Duration", course.duration],
@@ -47,7 +55,7 @@ export function CourseDetail({ course }: { course: CourseDetailData }) {
           </section>
           {course.learning.length > 0 && (
             <section className="mt-10">
-              <h2 className="text-2xl font-bold">What you’ll learn</h2>
+              <h2 className="text-2xl font-bold">What’s included</h2>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                 {course.learning.map((item) => (
                   <li key={item} className="rounded-xl border p-4 text-slate-700">
@@ -60,7 +68,7 @@ export function CourseDetail({ course }: { course: CourseDetailData }) {
           )}
           {course.syllabus.length > 0 && (
             <section className="mt-10">
-              <h2 className="text-2xl font-bold">Syllabus</h2>
+              <h2 className="text-2xl font-bold">Modules &amp; classes</h2>
               <div className="mt-4 space-y-3">
                 {course.syllabus.map((unit, i) => (
                   <details key={unit.title} className="rounded-xl border px-4 py-1.5" open={i === 0}>
