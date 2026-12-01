@@ -2,7 +2,7 @@
 // carousel and the counseling form ship JavaScript to the browser.
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, BookOpen, Check, Globe2, Mail, MapPin, MessageCircle, Phone, Plane, Play, Smartphone, Star } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, GraduationCap, Zap, Globe2, Mail, MapPin, MessageCircle, Phone, Play, Smartphone, Star } from "lucide-react";
 import { studyDestinations } from "@/data/home";
 import { CounselingForm } from "@/components/forms/counseling-form";
 import { SwipeCarousel } from "@/components/ui/swipe-carousel";
@@ -130,47 +130,35 @@ export function BatchSchedule({ batches }: { batches: HomeBatch[] }) {
   );
 }
 
-export function OnlineBatch() {
+const IELTS_COURSES = [
+  { title: "Comprehensive IELTS Course", desc: "Complete IELTS preparation from Basic to Advanced.", href: "/sreemangal/comprehensive-ielts", Icon: GraduationCap },
+  { title: "Standard IELTS Course", desc: "Systematic preparation covering all four IELTS modules.", href: "/sreemangal/standard-ielts", Icon: BookOpen },
+  { title: "IELTS Crash Course", desc: "Focused preparation for candidates with limited time.", href: "/sreemangal/ielts-crash-course", Icon: Zap },
+  { title: "IELTS Professional Course", desc: "Flexible IELTS preparation for busy professionals.", href: "/sreemangal/ielts-professionals", Icon: Briefcase },
+];
+
+export function IeltsCourses() {
   return (
     <section className="container-page py-12 sm:py-16">
-      <SectionTitle eyebrow="Online private batch" title="আপনার সুবিধামতো IELTS প্রস্তুতি" desc="Small-group guidance, focused practice and expert feedback—wherever you are." />
-      <div className="reveal mx-auto max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft">
-        <div className="grid md:grid-cols-[1fr_1.4fr]">
-          <div className="bg-slate-950 p-6 text-white sm:p-9">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold tracking-widest text-rose-300">BOARDING PASS</span>
-              <Plane className="text-rose-300" aria-hidden />
-            </div>
-            <h3 className="mt-6 font-bangla text-3xl font-bold">Online Private Batch</h3>
-            <p className="mt-2 text-sm text-slate-300">Your next destination: IELTS success</p>
-            <dl className="mt-6 grid grid-cols-2 gap-4">
-              {[["DURATION", "8 Weeks"], ["PLATFORM", "Live Online"], ["BATCH MONTH", "December 2026"], ["SEATS", "Limited"]].map(([k, v]) => (
-                <div key={k}>
-                  <dt className="text-xs text-slate-400">{k}</dt>
-                  <dd className="font-bold">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="p-6 sm:p-9">
-            <p className="font-semibold text-slate-900">Batch features</p>
-            <ul className="mt-4 space-y-3 text-slate-600">
-              {["Live interactive classes", "Personalized instructor feedback", "Practice materials and weekly mock tests", "Small batch for individual attention"].map((x) => (
-                <li key={x} className="flex gap-2">
-                  <Check size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden />
-                  {x}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 flex flex-col gap-3 border-t border-dashed pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-sm text-slate-600">Reserve your seat today</span>
-              <Link href="/online-private-batch" className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 font-bold text-white">
-                Book Seat
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
+      <SectionTitle eyebrow="Explotar IELTS Academy" title="আমাদের IELTS কোর্সসমূহ" desc="Find the right course for your IELTS goals. Structured learning, expert guidance and personalized support to help you achieve your target band." />
+      <ul className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2">
+        {IELTS_COURSES.map(({ title, desc, href, Icon }) => (
+          <li key={title} className="reveal">
+            <Link href={href} className="group flex h-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-rose-200 hover:shadow-soft sm:p-6">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-primary transition group-hover:bg-primary group-hover:text-white">
+                <Icon size={24} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-bold uppercase tracking-wide text-slate-950">{title}</span>
+                <span className="mt-1 block text-sm leading-6 text-slate-600">{desc}</span>
+                <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200 transition group-hover:bg-emerald-600 group-hover:text-white group-hover:ring-emerald-600">
+                  Explore Course <ArrowRight size={15} aria-hidden />
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -484,7 +472,7 @@ export default function HomeSections({ stories, offlineCourses, reviews, rating,
     <>
       <Hero />
       <BatchSchedule batches={batches} />
-      <OnlineBatch />
+      <IeltsCourses />
       <SuccessStories stories={stories} />
       <VideoReviews videos={videos} />
       <Awards />
