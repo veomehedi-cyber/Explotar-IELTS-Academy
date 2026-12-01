@@ -141,3 +141,25 @@ input, select, textarea { scroll-margin-top: 96px; scroll-margin-bottom: 140px; 
 /* Brand crimson (#DC143C) is kept for buttons and backgrounds. As small text on light grey/pink
    backgrounds it falls just under the 4.5:1 contrast minimum, so text uses a slightly deeper shade. */
 .text-primary { color: #c8102e; }
+
+/* ---------- Home hero: entrance animation and background ---------- */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(15 23 42 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 23 42 / 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 40%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 40%, #000 30%, transparent 100%);
+}
+.hero-sweep { background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in { animation: hero-in .9s cubic-bezier(.2,.7,.2,1) both; }
+  .hero-glow { animation: hero-float 14s ease-in-out infinite alternate; }
+  .hero-glow-2 { animation-duration: 18s; animation-direction: alternate-reverse; }
+  .hero-sweep { animation: hero-sweep 9s ease-in-out 1.2s infinite; }
+  .hero-shine { background-size: 200% auto; animation: hero-in .9s cubic-bezier(.2,.7,.2,1) both, hero-shine 6s linear 1.5s infinite; }
+}
+@keyframes hero-in { from { opacity: 0; transform: translateY(28px) scale(.98); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes hero-float { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(40px,30px,0) scale(1.08); } }
+@keyframes hero-sweep { 0% { transform: translateX(0); } 60%, 100% { transform: translateX(320%); } }
+@keyframes hero-shine { to { background-position: 200% center; } }

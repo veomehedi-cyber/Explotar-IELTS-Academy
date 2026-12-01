@@ -37,7 +37,8 @@ export async function requireUser(next: string) {
 
 /** For /admin: only users whose profiles.role is 'admin'. Everyone else is sent away. */
 export async function requireAdmin(next = "/admin") {
-  const session = await requireUser(next);
-  if (session.profile?.role !== "admin") redirect("/dashboard?notice=not-admin");
+  const session = await getSessionUser();
+  if (!session) redirect(`/admin/login?next=${encodeURIComponent(next)}`);
+  if (session.profile?.role !== "admin") redirect("/admin/login?error=not-admin");
   return session;
 }

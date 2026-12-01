@@ -7,6 +7,20 @@ import { ChevronDown, Facebook, Instagram, Menu, MessageCircle, Phone, X, Youtub
 import { navigation, type NavItem } from "@/data/navigation";
 import { site } from "@/lib/site";
 import { BrandLogo } from "@/components/brand-logo";
+import { createClient } from "@/lib/supabase/client";
+
+/** True once the browser has a signed-in Supabase session (pages are static, so this is checked client-side). */
+function useSignedIn() {
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    if (!document.cookie.includes("sb-")) return;
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(Boolean(session)));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return signedIn;
+}
 
 const socials = [
   { href: "https://www.facebook.com/Explotar23", label: "Facebook", Icon: Facebook },
@@ -100,6 +114,7 @@ function TopBar() {
 
 /** Desktop menu: dropdowns open on hover, click/tap and keyboard focus (not hover only). */
 function DesktopNav({ pathname }: { pathname: string }) {
+  const signedIn = useSignedIn();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -162,8 +177,8 @@ function DesktopNav({ pathname }: { pathname: string }) {
           </Link>
         )
       )}
-      <Link href="/dashboard" className="ml-2 flex min-h-tap items-center rounded-lg px-2.5 text-sm font-semibold">
-        Login
+      <Link href={signedIn ? "/dashboard" : "/login"} className="ml-2 flex min-h-tap items-center rounded-lg px-2.5 text-sm font-semibold">
+        {signedIn ? "Dashboard" : "Login"}
       </Link>
       <Link href="/admission" className="ml-1 inline-flex min-h-tap items-center rounded-full bg-primary px-5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700">
         Admission
@@ -174,6 +189,7 @@ function DesktopNav({ pathname }: { pathname: string }) {
 
 /** Full-height slide-in menu for phones and tablets. */
 function MobileDrawer({ open, pathname, onClose }: { open: boolean; pathname: string; onClose: () => void }) {
+  const signedIn = useSignedIn();
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   // Start with the section that contains the current page expanded.
@@ -248,8 +264,8 @@ function MobileDrawer({ open, pathname, onClose }: { open: boolean; pathname: st
 
         <div className="shrink-0 space-y-3 border-t border-slate-100 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <div className="grid grid-cols-2 gap-3" onClick={(e) => (e.target as HTMLElement).closest("a") && onClose()}>
-            <Link href="/dashboard" className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 font-semibold">
-              Login
+            <Link href={signedIn ? "/dashboard" : "/login"} className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 font-semibold">
+              {signedIn ? "Dashboard" : "Login"}
             </Link>
             <Link href="/admission" className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary font-semibold text-white">
               Admission

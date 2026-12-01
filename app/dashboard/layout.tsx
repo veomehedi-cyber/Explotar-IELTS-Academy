@@ -32,9 +32,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <p className="truncate font-semibold text-slate-950">{name}</p>
               <p className="truncate text-sm text-slate-600">{user.email}</p>
             </div>
-            <DashboardQuickActions isAdmin={profile?.role === "admin"} />
+            <DashboardQuickActions isAdmin={false} />
           </div>
-          <DashboardNav isAdmin={profile?.role === "admin"} />
+          <DashboardNav isAdmin={false} />
         </aside>
         <div className="min-w-0" data-dashboard-content>{children}</div>
       </div>

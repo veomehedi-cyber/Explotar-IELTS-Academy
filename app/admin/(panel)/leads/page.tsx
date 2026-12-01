@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Download, Search } from "lucide-react";
-import { deleteLead, updateLead } from "../actions";
+import { deleteLead, updateLead } from "@/app/admin/actions";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { LeadStatusSelect } from "@/components/admin/lead-status-select";
 import { btnGhost, field } from "@/components/admin/ui";
