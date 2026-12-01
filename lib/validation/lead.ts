@@ -16,7 +16,13 @@ export const contactInterests = [
   "Something else",
 ] as const;
 
-export const counselingInterests = ["Online IELTS", "Offline IELTS", "Mock Test", "Study Abroad"] as const;
+export const counselingInterests = [
+  "IELTS Online Course",
+  "IELTS Offline Course",
+  "Spoken English Online Course",
+  "Spoken English Offline Course",
+  "Kids' English Course",
+] as const;
 
 const emptyToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 

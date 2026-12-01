@@ -6,10 +6,10 @@ export const navigation: NavItem[] = [
   {
     label: "Free Resources",
     items: [
-      { label: "Reading", href: "/reading" },
-      { label: "Listening", href: "/listening" },
-      { label: "Writing", href: "/writing" },
-      { label: "Speaking", href: "/speaking" },
+      { label: "IELTS Speaking", href: "/speaking" },
+      { label: "IELTS Listening", href: "/listening" },
+      { label: "IELTS Reading", href: "/reading" },
+      { label: "IELTS Writing", href: "/writing" },
       { label: "Others", href: "/others" },
     ],
   },
@@ -62,10 +62,10 @@ export const footerGroups = [
   {
     title: "Free Resources",
     links: [
-      { label: "Reading", href: "/reading" },
-      { label: "Listening", href: "/listening" },
-      { label: "Writing", href: "/writing" },
-      { label: "Speaking", href: "/speaking" },
+      { label: "IELTS Speaking", href: "/speaking" },
+      { label: "IELTS Listening", href: "/listening" },
+      { label: "IELTS Reading", href: "/reading" },
+      { label: "IELTS Writing", href: "/writing" },
       { label: "Others", href: "/others" },
     ],
   },
