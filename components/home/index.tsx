@@ -409,7 +409,7 @@ export function Counseling() {
             </a>
             <p className="flex gap-3 py-2 font-bangla">
               <MapPin className="shrink-0 text-rose-300" aria-hidden />
-              ইলিয়াস কমপ্লেক্স (৩য় তলা), গুহ রোড, শ্রীমঙ্গল, মৌলভীবাজার
+              {site.addressBn}
             </p>
           </div>
           <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noreferrer" className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 font-semibold text-white hover:bg-emerald-800 sm:w-auto">

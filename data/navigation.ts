@@ -48,7 +48,7 @@ export const navigation: NavItem[] = [
 ];
 
 export const footerGroups = [
-  { title: "Branches", links: [{ label: "Offline Courses", href: "/offline-batch" }, { label: "Contact & directions", href: "/contact" }] },
+  { title: "Our location", links: [{ label: "Offline Courses", href: "/offline-batch" }, { label: "Contact & directions", href: "/contact" }] },
   {
     title: "Courses",
     links: [
