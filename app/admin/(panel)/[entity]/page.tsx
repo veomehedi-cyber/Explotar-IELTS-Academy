@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink, Plus, Search } from "lucide-react";
-import { deleteEntity, setEntityStatus } from "../actions";
+import { deleteEntity, setEntityStatus } from "@/app/admin/actions";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { btn, btnGhost, field, Notice, StatusBadge } from "@/components/admin/ui";
 import { getEntity } from "@/lib/admin/entities";

@@ -311,4 +311,5 @@ export const ADMIN_NAV: [string, string][] = [
   ["/admin/testimonials", "Video reviews"],
   ["/admin/reviews", "Reviews"],
   ["/admin/mock_tests", "Mock tests"],
+  ["/admin/admins", "Admins"],
 ];

@@ -27,8 +27,8 @@ export default async function LoginPage({ searchParams }: { searchParams: { next
 
   return (
     <AuthShell
-      eyebrow="Student account"
-      title="Welcome back"
+      eyebrow="Student login"
+      title="Login to your dashboard"
       subtitle="Sign in to see your courses, upcoming classes and mock test scores."
       footer={<>New to Explotar? <TextLink href={`/register${searchParams.next ? `?next=${encodeURIComponent(next)}` : ""}`}>Create an account</TextLink></>}
     >

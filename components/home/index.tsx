@@ -29,70 +29,52 @@ function SectionTitle({ eyebrow, title, desc, dark }: { eyebrow: string; title: 
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-rose-50 via-white to-white">
-      <div className="container-page grid items-center gap-10 py-10 sm:py-14 lg:min-h-[590px] lg:grid-cols-2 lg:gap-12 lg:py-16">
-        <div className="motion-safe:animate-fade-up">
-          <p className="inline-flex max-w-xl items-start gap-2 rounded-2xl bg-rose-100 px-4 py-2 text-sm font-semibold leading-6 text-rose-800">
-            <span aria-hidden className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" />
-            A Trusted &amp; Stress-Free Platform for Online &amp; Offline English Learning
-          </p>
-          <h1 lang="bn" className="mt-6 font-bangla text-4xl font-bold tracking-tight text-slate-950 [text-wrap:balance] sm:text-5xl lg:leading-[1.3]">
-            অপেক্ষা নয়, প্রস্তুতি নিন।
-            <br />
-            <span className="text-primary">আপনার স্বপ্নের পথে এগিয়ে যান!</span>
-          </h1>
-          <p lang="bn" className="mt-5 max-w-xl font-bangla text-lg leading-8 text-slate-600">
-            সঠিক গাইডলাইন, অভিজ্ঞ প্রশিক্ষক ও পরিকল্পিত অনুশীলনে গড়ে তুলুন নিজের ইংরেজি দক্ষতা ও আত্মবিশ্বাস।
-          </p>
-          <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
-            <Link href="/admission" className={btnPrimary}>
-              Admission Open <ArrowRight size={17} aria-hidden />
-            </Link>
-            <Link href="/mock-test" className={btnOutline}>
-              <Play size={16} aria-hidden /> Free Mock Test
-            </Link>
-          </div>
-          <div className="mt-7 flex items-center gap-3 text-sm text-slate-600">
-            <span className="flex -space-x-2" aria-hidden>
-              {[1, 2, 3].map((n) => (
-                <span key={n} className="h-8 w-8 rounded-full border-2 border-white bg-rose-200" />
-              ))}
-            </span>
-            <span>
-              <b className="text-slate-900">Join aspiring students</b>
-              <br />
-              Online & classroom learning
-            </span>
-          </div>
+    <section className="hero-stage relative isolate overflow-hidden bg-white">
+      {/* Background: soft colour glows, a fine grid that fades out at the edges, and a light sweep. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="hero-glow absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-rose-200/60 blur-3xl" />
+        <div className="hero-glow hero-glow-2 absolute -right-32 top-10 h-[30rem] w-[30rem] rounded-full bg-sky-100/80 blur-3xl" />
+        <div className="hero-glow absolute bottom-[-12rem] left-1/3 h-[26rem] w-[26rem] rounded-full bg-amber-100/60 blur-3xl" />
+        <div className="hero-grid absolute inset-0" />
+        <div className="hero-sweep absolute inset-y-0 -left-1/2 w-1/2" />
+      </div>
+
+      <div className="container-page flex flex-col items-center py-14 text-center sm:py-20 lg:min-h-[600px] lg:justify-center lg:py-24">
+        <p className="hero-in inline-flex max-w-xl items-start gap-2 rounded-full border border-rose-200 bg-white/80 px-4 py-2 text-sm font-semibold leading-6 text-rose-800 shadow-sm backdrop-blur" style={{ animationDelay: "60ms" }}>
+          <span aria-hidden className="relative mt-2 flex h-2 w-2 shrink-0">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
+            <span className="relative h-2 w-2 rounded-full bg-primary" />
+          </span>
+          A Trusted &amp; Stress-Free Platform for Online &amp; Offline English Learning
+        </p>
+        <h1 lang="bn" className="mt-7 font-bangla text-4xl font-bold tracking-tight text-slate-950 [text-wrap:balance] sm:text-6xl lg:leading-[1.25]">
+          <span className="hero-in block" style={{ animationDelay: "220ms" }}>অপেক্ষা নয়, প্রস্তুতি নিন।</span>
+          <span className="hero-in hero-shine mt-1 block bg-gradient-to-r from-primary via-rose-500 to-primary bg-clip-text text-transparent" style={{ animationDelay: "420ms" }}>
+            আপনার স্বপ্নের পথে এগিয়ে&nbsp;যান!
+          </span>
+        </h1>
+        <p lang="bn" className="hero-in mt-6 max-w-2xl font-bangla text-lg leading-8 text-slate-600 sm:text-xl" style={{ animationDelay: "620ms" }}>
+          সঠিক গাইডলাইন, অভিজ্ঞ প্রশিক্ষক ও পরিকল্পিত অনুশীলনে গড়ে তুলুন নিজের ইংরেজি দক্ষতা ও আত্মবিশ্বাস।
+        </p>
+        <div className="hero-in mt-8 grid w-full max-w-sm gap-3 sm:flex sm:max-w-none sm:justify-center" style={{ animationDelay: "800ms" }}>
+          <Link href="/admission" className={btnPrimary}>
+            Admission Open <ArrowRight size={17} aria-hidden />
+          </Link>
+          <Link href="/mock-test" className={btnOutline}>
+            <Play size={16} aria-hidden /> Free Mock Test
+          </Link>
         </div>
-        <div className="relative mx-auto hidden w-full max-w-lg sm:block motion-safe:animate-fade-up">
-          <div aria-hidden className="absolute -inset-5 rounded-[2.5rem] bg-rose-100/70 blur-2xl" />
-          <div className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-7 text-white shadow-2xl">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold tracking-widest text-rose-200">YOUR IELTS JOURNEY</span>
-              <Globe2 className="text-rose-300" aria-hidden />
-            </div>
-            <div className="mt-10 font-bangla text-3xl font-bold leading-snug">
-              লক্ষ্য হোক
-              <br />
-              <span className="text-rose-300">স্বপ্নের ব্যান্ড স্কোর</span>
-            </div>
-            <div className="mt-8 grid grid-cols-2 gap-3">
-              {["Reading", "Listening", "Writing", "Speaking"].map((s, i) => (
-                <div key={s} className="rounded-xl border border-white/10 bg-white/5 p-4">
-                  <span className="text-xs text-rose-200">0{i + 1}</span>
-                  <p className="mt-2 font-semibold">{s}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-6 flex items-center justify-between rounded-xl bg-white p-4 text-slate-900">
-              <div>
-                <p className="text-xs text-slate-500">Personalized preparation</p>
-                <p className="font-bold">Start your success story</p>
-              </div>
-              <ArrowRight className="text-primary" aria-hidden />
-            </div>
-          </div>
+        <div className="hero-in mt-8 flex items-center gap-3 text-left text-sm text-slate-600" style={{ animationDelay: "960ms" }}>
+          <span className="flex -space-x-2" aria-hidden>
+            {["bg-rose-300", "bg-amber-200", "bg-sky-200"].map((c) => (
+              <span key={c} className={`h-8 w-8 rounded-full border-2 border-white ${c}`} />
+            ))}
+          </span>
+          <span>
+            <b className="text-slate-900">Join aspiring students</b>
+            <br />
+            Online &amp; classroom learning
+          </span>
         </div>
       </div>
     </section>

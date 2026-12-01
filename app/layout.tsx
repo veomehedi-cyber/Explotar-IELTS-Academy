@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MobileActionBar } from "@/components/mobile-action-bar";
+import { FloatingWhatsApp } from "@/components/floating-whatsapp";
 
 // Only the weights the site actually uses are downloaded; both fonts swap in without blocking text.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <SiteFooter />
         <MobileActionBar />
+        <FloatingWhatsApp />
       </body>
     </html>
   );

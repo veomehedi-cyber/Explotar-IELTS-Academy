@@ -9,6 +9,22 @@ import { Divider, Field, friendlyAuthError, GoogleButton, isEmail, Message, Subm
 export function LoginForm({ next, initialMessage }: { next: string; initialMessage?: FormMessage }) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<FormMessage>(initialMessage ?? null);
+  const [linkMode, setLinkMode] = useState(false);
+
+  async function sendLink(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (pending) return;
+    const email = String(new FormData(e.currentTarget).get("email") || "").trim();
+    if (!isEmail(email)) return setMessage({ type: "error", text: "Enter a valid email address." });
+    setPending(true);
+    setMessage(null);
+    const { error } = await createClient().auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+    });
+    setPending(false);
+    setMessage(error ? { type: "error", text: friendlyAuthError(error) } : { type: "ok", text: `Check ${email}: we sent you a login link. Open it on this device to sign in.` });
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -41,6 +57,16 @@ export function LoginForm({ next, initialMessage }: { next: string; initialMessa
           <Divider />
         </>
       )}
+      {linkMode ? (
+        <form onSubmit={sendLink} noValidate className="space-y-5">
+          <Field id="email" label="Email (Gmail or any email)" type="email" autoComplete="email" disabled={pending} />
+          <Message message={message} />
+          <SubmitButton pending={pending}>Email me a login link</SubmitButton>
+          <button type="button" onClick={() => { setLinkMode(false); setMessage(null); }} className="w-full text-center text-sm font-semibold text-primary hover:underline">
+            Sign in with a password instead
+          </button>
+        </form>
+      ) : (
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <Field id="email" label="Email" type="email" autoComplete="email" disabled={pending} />
         <Field
@@ -53,7 +79,11 @@ export function LoginForm({ next, initialMessage }: { next: string; initialMessa
         />
         <Message message={message} />
         <SubmitButton pending={pending}>Sign in</SubmitButton>
+        <button type="button" onClick={() => { setLinkMode(true); setMessage(null); }} className="w-full text-center text-sm font-semibold text-primary hover:underline">
+          No password? Email me a login link
+        </button>
       </form>
+      )}
     </>
   );
 }
