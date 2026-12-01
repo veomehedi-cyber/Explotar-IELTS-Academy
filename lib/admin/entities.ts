@@ -27,7 +27,7 @@ export type Entity = {
 
 export type EntityKey =
   | "courses" | "batches" | "class_sessions" | "enrollments" | "resources"
-  | "blog_posts" | "success_stories" | "reviews" | "mock_tests";
+  | "blog_posts" | "success_stories" | "testimonials" | "reviews" | "mock_tests";
 
 const STATUS: Field = {
   name: "status", label: "Status", kind: "select", required: true, defaultValue: "draft",
@@ -219,6 +219,31 @@ export const ENTITIES: Record<EntityKey, Entity> = {
     hasStatus: true,
   },
 
+  testimonials: {
+    key: "testimonials", table: "testimonials", label: "Video & photo reviews", singular: "video or photo review",
+    description: "Review videos and screenshots. Videos play on the website (they load only when tapped). Featured ones also appear on the home page.",
+    fields: [
+      { name: "kind", label: "Type", kind: "select", required: true, defaultValue: "video", options: [["video", "Video"], ["image", "Photo / screenshot"]] },
+      { name: "student_name", label: "Student name (optional)", kind: "text" },
+      { name: "media_url", label: "Video or photo", kind: "media", required: true, wide: true, help: "Upload an MP4 video (up to 50 MB) or an image. You can also paste a Facebook video link; it will open on Facebook." },
+      { name: "poster_url", label: "Video thumbnail", kind: "image", wide: true, help: "For videos: the picture shown before the video plays." },
+      { name: "caption", label: "Caption", kind: "textarea", rows: 2, wide: true },
+      { name: "facebook_url", label: "Facebook post link (optional)", kind: "url" },
+      { name: "course_id", label: "Course (optional)", kind: "relation", relation: "courses" },
+      { name: "is_featured", label: "Show on the home page", kind: "bool" },
+      STATUS, SORT,
+    ],
+    select: "id, kind, student_name, caption, is_featured, status, sort_order",
+    columns: [
+      { label: "Review", value: (r) => `${r.student_name || (r.caption ?? "").slice(0, 50) || "Review"}${r.is_featured ? " ★" : ""}`, strong: true },
+      { label: "Type", value: (r) => cap(r.kind) },
+    ],
+    order: { column: "sort_order", ascending: true },
+    search: ["student_name", "caption"],
+    hasStatus: true,
+    publicHref: () => "/success-stories#reviews",
+  },
+
   reviews: {
     key: "reviews", table: "reviews", label: "Reviews", singular: "review",
     fields: [
@@ -281,6 +306,7 @@ export const ADMIN_NAV: [string, string][] = [
   ["/admin/resources", "Resources"],
   ["/admin/blog_posts", "Blog"],
   ["/admin/success_stories", "Success stories"],
+  ["/admin/testimonials", "Video reviews"],
   ["/admin/reviews", "Reviews"],
   ["/admin/mock_tests", "Mock tests"],
 ];

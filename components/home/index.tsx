@@ -8,6 +8,8 @@ import { CounselingForm } from "@/components/forms/counseling-form";
 import { SwipeCarousel } from "@/components/ui/swipe-carousel";
 import { courseHref, type CourseSummary } from "@/lib/content/courses";
 import type { Review, Story } from "@/lib/content/success-stories";
+import type { Testimonial } from "@/lib/content/testimonials";
+import { VideoCard } from "@/components/testimonials/video-card";
 import { BLUR_PLACEHOLDER } from "@/lib/image";
 import { site } from "@/lib/site";
 
@@ -198,6 +200,23 @@ export function SuccessStories({ stories }: { stories: Story[] }) {
             See all results <ArrowRight size={16} aria-hidden />
           </Link>
         </div>
+      </div>
+    </section>
+  );
+}
+
+export function VideoReviews({ videos }: { videos: Testimonial[] }) {
+  if (!videos.length) return null;
+  return (
+    <section className="container-page py-12 sm:py-16">
+      <SectionTitle eyebrow="Video reviews" title="শিক্ষার্থীদের মুখেই শুনুন" desc="Real students share their IELTS and Spoken English journey with Explotar." />
+      <SwipeCarousel label="Student video reviews" itemClassName="w-[72%] sm:w-[45%]" gridClassName="md:grid md:grid-cols-4 md:gap-5">
+        {videos.map((t) => <VideoCard key={t.id} t={t} />)}
+      </SwipeCarousel>
+      <div className="mt-6 text-center">
+        <Link href="/success-stories#reviews" className="inline-flex min-h-tap items-center gap-2 font-semibold text-primary">
+          See all reviews <ArrowRight size={16} aria-hidden />
+        </Link>
       </div>
     </section>
   );
@@ -424,13 +443,14 @@ export function AppPromo() {
   );
 }
 
-export default function HomeSections({ stories, offlineCourses, reviews, rating }: { stories: Story[]; offlineCourses: CourseSummary[]; reviews: Review[]; rating: number | null }) {
+export default function HomeSections({ stories, offlineCourses, reviews, rating, videos = [] }: { stories: Story[]; offlineCourses: CourseSummary[]; reviews: Review[]; rating: number | null; videos?: Testimonial[] }) {
   return (
     <>
       <Hero />
       <OfferBanner />
       <OnlineBatch />
       <SuccessStories stories={stories} />
+      <VideoReviews videos={videos} />
       <Awards />
       <Founder />
       <OfflineCourses courses={offlineCourses} />

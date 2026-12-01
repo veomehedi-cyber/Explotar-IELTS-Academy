@@ -9,7 +9,7 @@ export type FieldKind =
   | "date" | "datetime"
   | "lines" | "tags" | "paragraphs"
   | "syllabus" | "people" | "faqs"
-  | "image" | "pdf" | "richtext";
+  | "image" | "pdf" | "media" | "richtext";
 
 export type Field = {
   name: string;
@@ -167,6 +167,7 @@ export function decode(field: Field, raw: FormDataEntryValue | null): unknown {
     }
     case "image":
     case "pdf":
+    case "media":
       if (!/^https:\/\/\S+$/i.test(text)) throw new FieldError(field.name, "Upload a file or paste a full https:// link.");
       return text;
     default:
