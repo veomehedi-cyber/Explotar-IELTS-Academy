@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#DC143C"/>
-  <path d="M150 170 Q205 92 300 112 L268 148 316 142 262 196 180 196Z" fill="#ffffff" opacity=".92"/>
-  <text x="256" y="392" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-style="italic" font-weight="900" font-size="250" fill="#ffffff">E</text>
-</svg>

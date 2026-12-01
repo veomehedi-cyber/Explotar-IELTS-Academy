@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, Facebook, Instagram, Menu, MessageCircle, Phone, X, Youtube, Mail, MapPin } from "lucide-react";
 import { navigation, type NavItem } from "@/data/navigation";
 import { site } from "@/lib/site";
+import { BrandLogo } from "@/components/brand-logo";
 
 const socials = [
   { href: "https://www.facebook.com/Explotar23", label: "Facebook", Icon: Facebook },
@@ -30,8 +30,8 @@ export function SiteHeader() {
       <TopBar />
       <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 pt-safe-t backdrop-blur supports-[backdrop-filter]:bg-white/85">
         <nav aria-label="Main" className="container-page flex h-16 items-center justify-between gap-4 lg:h-[76px]">
-          <Link href="/" className="-ml-1 flex min-h-tap items-center rounded-lg px-1" aria-label="Explotar IELTS Academy, home">
-            <Image src="/explotar-logo.svg" alt="" width={210} height={63} priority className="h-auto w-[140px] sm:w-[180px]" />
+          <Link href="/" className="flex shrink-0 items-center rounded-lg py-1" title="Explotar IELTS Academy – Home">
+            <BrandLogo priority sizes="(min-width: 1024px) 156px, 140px" className="h-12 w-auto sm:h-[50px] lg:h-[54px]" />
           </Link>
 
           <DesktopNav pathname={pathname} />

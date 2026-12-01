@@ -1,8 +1,8 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { footerGroups } from "@/data/navigation";
 import { site } from "@/lib/site";
+import { BrandLogo } from "@/components/brand-logo";
 
 const socials: [string, string][] = [
   ["Facebook", "https://www.facebook.com/Explotar23"],
@@ -19,8 +19,8 @@ export function SiteFooter() {
     <footer className="mt-16 bg-slate-950 text-slate-300 sm:mt-20">
       <div className="container-page grid gap-8 py-12 lg:grid-cols-[1.1fr_3fr] lg:gap-10 lg:py-14">
         <div>
-          <Link href="/" aria-label="Explotar IELTS Academy home" className="inline-block">
-            <Image src="/explotar-logo.svg" alt="" width={210} height={63} className="h-auto w-[180px] rounded bg-white p-1" />
+          <Link href="/" className="inline-block" title="Explotar IELTS Academy – Home">
+            <BrandLogo variant="light" sizes="200px" className="h-16 w-auto" />
           </Link>
           <p className="mt-4 font-bangla text-base leading-7">IELTS প্রস্তুতিতে আপনার বিশ্বস্ত learning partner.</p>
           <div className="mt-4 flex flex-col items-start">
