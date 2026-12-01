@@ -45,7 +45,7 @@ export default async function CoursesPage() {
             <h2 className="mt-1 text-3xl font-bold">Offline Courses</h2>
           </div>
           <Link href="/offline-batch" className="inline-flex min-h-tap items-center font-semibold text-primary">
-            Browse by city →
+            See classroom courses →
           </Link>
         </div>
         <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">

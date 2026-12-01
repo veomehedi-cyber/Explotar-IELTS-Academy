@@ -7,9 +7,9 @@ import { ContactForm } from "@/components/contact/contact-form";
 import { BranchMap } from "@/components/contact/branch-map";
 
 export const metadata = buildMetadata({
-  title: "Contact Explotar IELTS Academy | Call, WhatsApp, Email & Branches",
+  title: "Contact Explotar IELTS Academy | Call, WhatsApp, Email & Location",
   description:
-    "Contact Explotar IELTS Academy for IELTS course admission and guidance. Send a message, call us, or find your nearest branch on the map.",
+    "Contact Explotar IELTS Academy for IELTS course admission and guidance. Send a message, call us, or find our Sreemangal campus on the map.",
   path: "/contact",
   keywords: ["contact Explotar IELTS Academy", "IELTS academy address", "IELTS admission contact"],
 });
@@ -45,7 +45,7 @@ export default function ContactPage() {
           {[
             { Icon: Phone, label: "Call us", value: site.phone, href: `tel:${site.phoneIntl}` },
             { Icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
-            { Icon: MapPin, label: "Head office", value: site.address, href: undefined },
+            { Icon: MapPin, label: "Our campus (online & offline)", value: site.address, href: undefined },
           ].map(({ Icon, label, value, href }) => {
             const body = (
               <>
@@ -81,8 +81,8 @@ export default function ContactPage() {
 
       <section className="bg-slate-50 py-10 sm:py-16">
         <div className="container-page">
-          <SectionHeading eyebrow="Branches" title="Find us" description="Select a branch to see it on the map." />
-          <BranchMap branches={branches} />
+          <SectionHeading eyebrow="Our location" title="Find us" description="All our online and offline classes are run from our campus in Sreemangal." />
+          <BranchMap branch={branches[0]} />
         </div>
       </section>
     </>

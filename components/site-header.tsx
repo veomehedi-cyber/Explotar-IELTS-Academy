@@ -74,7 +74,7 @@ function TopBar() {
             <Mail size={14} aria-hidden /> {site.email}
           </a>
           <span className="hidden min-w-0 items-center gap-1.5 truncate font-bangla xl:inline-flex">
-            <MapPin size={14} aria-hidden className="shrink-0" /> ইলিয়াস কমপ্লেক্স (৩য় তলা), গুহ রোড, শ্রীমঙ্গল
+            <MapPin size={14} aria-hidden className="shrink-0" /> {site.addressBn}
           </span>
         </div>
         <div className="flex items-center gap-1">

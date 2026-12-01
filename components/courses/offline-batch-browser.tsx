@@ -13,7 +13,7 @@ export function OfflineBatchBrowser({ courses }: { courses: CourseSummary[] }) {
 
   return (
     <>
-      <nav className="mt-8 flex flex-wrap gap-3" aria-label="Filter by city">
+      {cities.length > 1 && <nav className="mt-8 flex flex-wrap gap-3" aria-label="Filter by city">
         <Link className={`rounded-full px-5 py-2 ${!active ? "bg-primary text-white" : "border"}`} href="/offline-batch">
           All Cities
         </Link>
@@ -22,7 +22,7 @@ export function OfflineBatchBrowser({ courses }: { courses: CourseSummary[] }) {
             {label}
           </Link>
         ))}
-      </nav>
+      </nav>}
       <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {visible.map((course) => (
           <CourseCard key={course.id} course={course} />
