@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { googleLoginEnabled } from "@/lib/supabase/env";
 import { Divider, Field, friendlyAuthError, GoogleButton, isEmail, Message, SubmitButton, type FormMessage } from "./shared";
 
-export function RegisterForm({ next }: { next: string }) {
+export function RegisterForm({ next, google = false }: { next: string; google?: boolean }) {
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const [message, setMessage] = useState<FormMessage>(null);
@@ -64,7 +63,7 @@ export function RegisterForm({ next }: { next: string }) {
 
   return (
     <>
-      {googleLoginEnabled && (
+      {google && (
         <>
           <GoogleButton next={next} onError={setMessage} />
           <Divider />
