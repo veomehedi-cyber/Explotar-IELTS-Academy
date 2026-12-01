@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import { ArrowRight, Facebook, Instagram, Mail, Phone, Send, Youtube } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -71,8 +71,8 @@ export default function SocialLinksPage() {
     <section className="bg-gradient-to-b from-rose-700 via-primary to-slate-950 py-14 text-white sm:py-20">
       <div className="mx-auto w-full max-w-md px-4">
         <div className="text-center">
-          <div className="mx-auto inline-block rounded-2xl bg-white p-3 shadow-soft">
-            <Image src="/explotar-logo.svg" alt={site.name} width={190} height={57} className="h-auto w-[170px]" priority />
+          <div className="mx-auto inline-block rounded-3xl bg-white px-5 py-4 shadow-soft">
+            <BrandLogo priority sizes="220px" className="h-16 w-auto sm:h-20" />
           </div>
           <h1 className="mt-6 font-bangla text-2xl font-bold">{site.name}</h1>
           <p className="mt-2 text-white/80">IELTS প্রস্তুতিতে আপনার বিশ্বস্ত learning partner</p>
