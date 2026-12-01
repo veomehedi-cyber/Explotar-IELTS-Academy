@@ -1,4 +1,5 @@
 // Courses, batches and course reviews, loaded from Supabase.
+import { courseHref } from "@/lib/course-href";
 import { asObjectArray, asStringArray, formatDate, load, str } from "./db";
 
 export type CourseFAQ = { question: string; answer: string };
@@ -46,9 +47,7 @@ type CourseRow = {
 
 const capitalize = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
-export function courseHref(c: Pick<CourseSummary, "category" | "city" | "slug">): string {
-  return c.category === "offline" && c.city ? `/${c.city}/${c.slug}` : `/${c.slug}`;
-}
+export { courseHref };
 
 function formatPrice(v: number | null): string {
   return v == null ? "Contact us" : `৳${v.toLocaleString("en-US")}`;

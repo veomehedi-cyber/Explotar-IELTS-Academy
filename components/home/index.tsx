@@ -263,10 +263,11 @@ export function OfflineCourses({ courses }: { courses: CourseSummary[] }) {
         {courses.map((c) => (
           <Link key={courseHref(c)} href={courseHref(c)} className="reveal group block rounded-2xl border border-slate-100 bg-white p-6 shadow-soft transition hover:border-primary">
             <div className="flex items-center justify-between gap-3">
-              <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-primary">{c.title}</span>
-              <MapPin className="text-primary" aria-hidden />
+              <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-800">
+                <MapPin size={13} aria-hidden /> {c.cityLabel}
+              </span>
             </div>
-            <h3 className="mt-4 text-2xl font-bold">{c.cityLabel}</h3>
+            <h3 className="mt-4 text-xl font-bold leading-snug">{c.title}</h3>
             <div className="mt-3 flex flex-wrap gap-2 text-sm text-slate-600">
               <span className="rounded-lg bg-slate-50 px-3 py-1.5">{c.duration}</span>
               <span className="rounded-lg bg-slate-50 px-3 py-1.5">{c.classCount}</span>

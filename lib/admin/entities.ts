@@ -1,6 +1,7 @@
 // Which tables the admin panel manages, their form fields and how their lists look.
 // Adding a column to the panel = adding one line here.
 import type { Field } from "./fields";
+import { courseHref } from "@/lib/course-href";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -69,7 +70,7 @@ export const ENTITIES: Record<EntityKey, Entity> = {
     order: { column: "sort_order", ascending: true },
     search: ["title", "city"],
     hasStatus: true,
-    publicHref: (r) => (r.mode === "offline" && r.city ? `/${r.city}/${r.slug}` : `/${r.slug}`),
+    publicHref: (r) => courseHref({ category: r.mode, city: r.city ?? undefined, slug: r.slug }),
   },
 
   batches: {
