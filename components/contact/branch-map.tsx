@@ -3,8 +3,8 @@ import type { Branch } from "@/lib/site";
 
 /** Our single campus: address card beside an embedded Google map. */
 export function BranchMap({ branch }: { branch: Branch }) {
-  const embed = `https://www.google.com/maps?q=${encodeURIComponent(branch.mapQuery)}&output=embed`;
-  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(branch.mapQuery)}`;
+  const embed = `https://maps.google.com/maps?q=${encodeURIComponent(`Explotar IELTS Academy@${branch.geo.lat},${branch.geo.lng}`)}&z=17&output=embed`;
+  const directions = branch.mapUrl;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">

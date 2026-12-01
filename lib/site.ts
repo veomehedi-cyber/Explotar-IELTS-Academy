@@ -10,7 +10,7 @@ export const site = {
   phoneIntl: "+8801782064876",
   whatsapp: "8801782064876",
   email: "explotar1@gmail.com",
-  address: "Ilias Complex (3rd Floor), Guha Road, Sreemangal, Moulvibazar, Sylhet, Bangladesh",
+  address: "Ilias Complex (3rd Floor), Guho Road, Sreemangal, Moulvibazar, Sylhet, Bangladesh",
   addressBn: "ইলিয়াস কমপ্লেক্স (৩য় তলা), গুহ রোড, শ্রীমঙ্গল, মৌলভীবাজার, সিলেট",
   socials: [
     { label: "Facebook", href: "https://www.facebook.com/Explotar23" },
@@ -33,6 +33,10 @@ export type Branch = {
   hours: string;
   // Used for the Google Maps embed and the "Get directions" link.
   mapQuery: string;
+  /** The academy's own Google Maps listing. */
+  mapUrl: string;
+  /** Pin position for the embedded map. */
+  geo: { lat: number; lng: number };
 };
 
 // The academy has a single campus; both online and offline classes are run from here.
@@ -41,9 +45,11 @@ export const branches: Branch[] = [
     id: "sreemangal",
     name: "Sreemangal",
     label: "Our campus",
-    address: "Ilias Complex (3rd Floor), Guha Road, Sreemangal, Moulvibazar, Sylhet, Bangladesh",
+    address: "Ilias Complex (3rd Floor), Guho Road, Sreemangal, Moulvibazar, Sylhet, Bangladesh",
     phone: site.phone,
     hours: "Sat – Thu · 9:00 AM – 8:00 PM",
-    mapQuery: "Ilias Complex, Guha Road, Sreemangal, Moulvibazar, Bangladesh",
+    mapQuery: "Explotar IELTS Academy, Guho Road, Sreemangal",
+    mapUrl: "https://www.google.com/maps/place/Explotar+IELTS+Academy/@24.3097827,91.7330297,378m/data=!3m1!1e3!4m6!3m5!1s0x375175b6d72be56b:0xd1ca050d9b9bad8f!8m2!3d24.3097055!4d91.7343349!16s%2Fg%2F11xrz7rvf_",
+    geo: { lat: 24.3097055, lng: 91.7343349 },
   },
 ];

@@ -261,14 +261,19 @@ export function Founder() {
           <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white">
             <Image
               src={founderPhoto}
-              alt="Founder of Explotar IELTS Academy"
+              alt="Ashadur Rahman Ahsan, founder of Explotar IELTS Academy"
               fill
               sizes="(min-width: 768px) 360px, 90vw"
               placeholder="blur"
               className="object-cover object-top"
             />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+              <span className="inline-block rounded-full bg-primary px-3 py-1 text-[11px] font-bold uppercase tracking-[.16em]">Founder</span>
+              <p className="mt-2 text-2xl font-bold leading-tight tracking-tight drop-shadow">Ashadur Rahman Ahsan</p>
+              <p className="text-sm text-white/85">Explotar IELTS Academy</p>
+            </div>
           </div>
-          <p className="p-4 text-center font-semibold text-slate-900">Founder, Explotar IELTS Academy</p>
         </div>
         <div className="reveal">
           <p className="text-sm font-bold uppercase tracking-widest text-primary">A message from our founder</p>
@@ -291,8 +296,13 @@ export function Founder() {
             </p>
             <p className="font-semibold text-slate-900">স্বপ্ন দেখুন, প্রস্তুতি নিন, লেগে থাকুন। সফলতা একদিন আপনার প্রচেষ্টার গল্প বলবে।</p>
           </blockquote>
-          <p className="mt-6 font-semibold text-slate-900">Founder</p>
-          <p className="text-sm text-slate-600">Explotar IELTS Academy</p>
+          <div className="mt-6 flex items-center gap-3">
+            <span aria-hidden className="h-px w-10 bg-primary" />
+            <div>
+              <p className="text-lg font-bold text-slate-900">Ashadur Rahman Ahsan</p>
+              <p className="text-sm text-slate-600">Founder, Explotar IELTS Academy</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

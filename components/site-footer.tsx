@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { footerGroups } from "@/data/navigation";
-import { site } from "@/lib/site";
+import { branches, site } from "@/lib/site";
 import { BrandLogo } from "@/components/brand-logo";
 
 const socials: [string, string][] = [
@@ -33,9 +33,9 @@ export function SiteFooter() {
             <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-tap items-center gap-2 text-emerald-300 hover:text-emerald-200">
               <MessageCircle size={16} aria-hidden /> WhatsApp
             </a>
-            <Link href="/contact" className="mt-1 inline-flex items-start gap-2 py-1 leading-6 hover:text-white">
+            <a href={branches[0].mapUrl} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-start gap-2 py-1 leading-6 hover:text-white">
               <MapPin size={16} aria-hidden className="mt-1 shrink-0" /> {site.address}
-            </Link>
+            </a>
           </div>
         </div>
 
