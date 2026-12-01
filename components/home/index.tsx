@@ -29,16 +29,17 @@ export function Hero() {
     <section className="relative overflow-hidden bg-gradient-to-br from-rose-50 via-white to-white">
       <div className="container-page grid items-center gap-10 py-10 sm:py-14 lg:min-h-[590px] lg:grid-cols-2 lg:gap-12 lg:py-16">
         <div className="motion-safe:animate-fade-up">
-          <span className="inline-block rounded-full bg-rose-100 px-4 py-2 font-bangla text-sm font-semibold text-rose-800">
-            IELTS প্রস্তুতির নির্ভরযোগ্য ঠিকানা
-          </span>
-          <h1 className="mt-6 font-bangla text-5xl font-bold tracking-tight text-slate-950 lg:text-6xl">
-            যে IELTS দেয়,
+          <p className="inline-flex max-w-xl items-start gap-2 rounded-2xl bg-rose-100 px-4 py-2 text-sm font-semibold leading-6 text-rose-800">
+            <span aria-hidden className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" />
+            A Trusted &amp; Stress-Free Platform for Online &amp; Offline English Learning
+          </p>
+          <h1 lang="bn" className="mt-6 font-bangla text-4xl font-bold tracking-tight text-slate-950 [text-wrap:balance] sm:text-5xl lg:leading-[1.3]">
+            অপেক্ষা নয়, প্রস্তুতি নিন।
             <br />
-            <span className="text-primary">সে বিদেশ যায়</span>
+            <span className="text-primary">আপনার স্বপ্নের পথে এগিয়ে যান!</span>
           </h1>
-          <p className="mt-5 max-w-xl font-bangla text-lg leading-8 text-slate-600">
-            সঠিক গাইডলাইন, অভিজ্ঞ প্রশিক্ষক ও পরিকল্পিত অনুশীলনে এগিয়ে যান আপনার স্বপ্নের স্কোরের পথে।
+          <p lang="bn" className="mt-5 max-w-xl font-bangla text-lg leading-8 text-slate-600">
+            সঠিক গাইডলাইন, অভিজ্ঞ প্রশিক্ষক ও পরিকল্পিত অনুশীলনে গড়ে তুলুন নিজের ইংরেজি দক্ষতা ও আত্মবিশ্বাস।
           </p>
           <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
             <Link href="/admission" className={btnPrimary}>
