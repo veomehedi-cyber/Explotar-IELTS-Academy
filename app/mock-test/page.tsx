@@ -6,8 +6,9 @@ import { buildMetadata } from "@/lib/seo";
 
 export const revalidate = 300;
 export const metadata: Metadata = buildMetadata({
-  title: "Free IELTS Mock Tests Online",
-  description: "Practise with timed IELTS mock tests and get your score instantly. Free account required.",
+  title: "Free IELTS Mock Test Online (Reading, Listening, Writing) with Instant Score",
+  description: "Take a free IELTS mock test online: timed Reading and Listening practice with instant band scores, plus Writing tasks. Practise like the real exam with Explotar IELTS Academy.",
+  keywords: ["free IELTS mock test", "IELTS mock test online", "IELTS practice test", "IELTS reading test", "IELTS listening test", "IELTS mock test Bangladesh"],
   path: "/mock-test",
 });
 

@@ -1,7 +1,16 @@
+import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { getPosts } from "@/lib/content/blog";
 
 export const revalidate = 300;
+
+export const metadata: Metadata = buildMetadata({
+  title: "IELTS Tips & Guides Blog (Bangla & English)",
+  description: "IELTS tips, band 7+ strategies, Writing Task 2 ideas, Speaking practice and exam guides in Bangla and English from Explotar IELTS Academy teachers.",
+  path: "/blog",
+  keywords: ["IELTS tips Bangla", "IELTS blog", "IELTS writing tips", "IELTS speaking tips"],
+});
 
 export default async function BlogPage() {
   const blogs = await getPosts();

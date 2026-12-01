@@ -7,6 +7,11 @@ const nextConfig = {
       { source: "/free-resources", destination: "/speaking", permanent: true },
       ...["reading", "listening", "writing", "speaking", "others"].map((s) => ({ source: `/free-resources/${s}`, destination: `/${s}`, permanent: true })),
       { source: "/courses/online", destination: "/courses", permanent: true },
+      // Older online courses that were removed: send visitors (and Google) to the current ones.
+      { source: "/online-private-batch", destination: "/online/comprehensive-ielts", permanent: true },
+      { source: "/online-spoken", destination: "/online/spoken-english", permanent: true },
+      { source: "/online-grammar", destination: "/online/spoken-english", permanent: true },
+      { source: "/online-pte", destination: "/courses", permanent: true },
     ];
   },
   images: {

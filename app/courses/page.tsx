@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CourseCard } from "@/components/courses/course-detail";
 import { getCourses } from "@/lib/content/courses";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Courses | Explotar IELTS Academy",
-  description: "Explore online and offline courses at Explotar IELTS Academy.",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "IELTS & Spoken English Courses (Online and Sreemangal)",
+  description: "All IELTS and Spoken English courses at Explotar IELTS Academy: Comprehensive, Standard, Crash and Professional IELTS, online or in class at our Sreemangal campus.",
+  path: "/courses",
+  keywords: ["IELTS course fee", "IELTS course Sreemangal", "online IELTS course", "Spoken English course"],
+});
 
 export default async function CoursesPage() {
   const courses = await getCourses();
@@ -27,7 +30,7 @@ export default async function CoursesPage() {
             <p className="font-semibold text-primary">Learn from anywhere</p>
             <h2 className="mt-1 text-3xl font-bold">Online Courses</h2>
           </div>
-          <Link href="/online-private-batch" className="inline-flex min-h-tap items-center font-semibold text-primary">
+          <Link href="/online/comprehensive-ielts" className="inline-flex min-h-tap items-center font-semibold text-primary">
             Explore online options →
           </Link>
         </div>

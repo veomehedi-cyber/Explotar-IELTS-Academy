@@ -4,8 +4,8 @@
 export const site = {
   name: "Explotar IELTS Academy",
   tagline: "IELTS preparation, courses, mock tests and free learning resources",
-  // Set NEXT_PUBLIC_SITE_URL in Vercel (e.g. https://yourdomain.com) once you add a custom domain.
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://explotarielts.com",
+  // The primary domain (explotarielts.com redirects here). Used for canonical URLs, sitemap and schema.
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.explotarielts.com",
   phone: "01782-064876",
   phoneIntl: "+8801782064876",
   whatsapp: "8801782064876",

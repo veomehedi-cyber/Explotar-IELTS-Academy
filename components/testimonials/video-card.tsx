@@ -31,7 +31,7 @@ export function VideoCard({ t }: { t: Testimonial }) {
   const poster = (
     <>
       {t.posterUrl ? (
-        <Image src={t.posterUrl} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 72vw" placeholder="blur" blurDataURL={BLUR_PLACEHOLDER} className="object-cover" />
+        <Image src={t.posterUrl} alt={label} fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 72vw" placeholder="blur" blurDataURL={BLUR_PLACEHOLDER} className="object-cover" />
       ) : (
         <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-950" />
       )}

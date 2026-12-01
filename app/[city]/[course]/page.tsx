@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CourseSchemas, courseMetadata } from "@/components/courses/course-seo";
 import { notFound } from "next/navigation";
 import { CourseDetail } from "@/components/courses/course-detail";
 import { courseHref, getCourseDetail, getCourses } from "@/lib/content/courses";
@@ -21,15 +22,16 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = await getCourseDetail(cityOf(params.city), params.course);
   if (!course) return {};
-  return {
-    title: `${course.title}${course.cityLabel ? ` in ${course.cityLabel}` : ""} | Explotar IELTS Academy`,
-    description: course.description,
-    alternates: { canonical: courseHref(course) },
-  };
+  return courseMetadata(course);
 }
 
 export default async function CoursePage({ params }: Props) {
   const course = await getCourseDetail(cityOf(params.city), params.course);
   if (!course) notFound();
-  return <CourseDetail course={course} />;
+  return (
+    <>
+      <CourseSchemas course={course} />
+      <CourseDetail course={course} />
+    </>
+  );
 }
