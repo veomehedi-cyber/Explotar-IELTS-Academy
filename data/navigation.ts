@@ -48,15 +48,15 @@ export const navigation: NavItem[] = [
 ];
 
 export const footerGroups = [
-  { title: "Our location", links: [{ label: "Offline Courses", href: "/offline-batch" }, { label: "Contact & directions", href: "/contact" }] },
+  { title: "Our location", links: [{ label: "IELTS Coaching in Sreemangal", href: "/ielts-coaching-sreemangal" }, { label: "Offline Courses", href: "/offline-batch" }, { label: "Contact & directions", href: "/contact" }] },
   {
     title: "Courses",
     links: [
       { label: "All Courses", href: "/courses" },
-      { label: "Online Private Batch", href: "/online-private-batch" },
-      { label: "Online PTE", href: "/online-pte" },
-      { label: "Online Spoken English", href: "/online-spoken" },
-      { label: "Online Grammar", href: "/online-grammar" },
+      { label: "Comprehensive IELTS Course", href: "/sreemangal/comprehensive-ielts" },
+      { label: "IELTS Crash Course", href: "/sreemangal/ielts-crash-course" },
+      { label: "Online IELTS Course", href: "/online/comprehensive-ielts" },
+      { label: "Spoken English Course", href: "/sreemangal/spoken-english" },
     ],
   },
   {

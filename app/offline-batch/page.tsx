@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { OfflineBatchBrowser } from "@/components/courses/offline-batch-browser";
 import { getOfflineCourses } from "@/lib/content/courses";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Offline IELTS Courses | Explotar IELTS Academy",
-  description: "Classroom IELTS and Spoken English courses at our Sreemangal campus.",
-};
+export const metadata: Metadata = buildMetadata({
+  title: "Offline IELTS Coaching in Sreemangal (Classroom Courses)",
+  description: "Classroom IELTS and Spoken English courses at Explotar IELTS Academy, Ilias Complex, Guho Road, Sreemangal, Moulvibazar. Small batches, expert teachers, admission open.",
+  path: "/offline-batch",
+  keywords: ["offline IELTS coaching Sreemangal", "IELTS classroom course Moulvibazar", "IELTS center Sylhet"],
+});
 
 export default async function OfflineBatchPage() {
   const courses = await getOfflineCourses();
