@@ -40,7 +40,16 @@ export function Hero() {
       </div>
 
       <div className="container-page flex flex-col items-center py-14 text-center sm:py-20 lg:min-h-[600px] lg:justify-center lg:py-24">
-        <p className="hero-in inline-flex max-w-xl items-start gap-2 rounded-full border border-rose-200 bg-white/80 px-4 py-2 text-sm font-semibold leading-6 text-rose-800 shadow-sm backdrop-blur" style={{ animationDelay: "60ms" }}>
+        {/* Phones: slim tagline without a box. */}
+        <div className="hero-in flex w-full max-w-xs flex-col items-center sm:hidden" style={{ animationDelay: "60ms" }}>
+          <p className="flex w-full items-center gap-3 text-[11px] font-bold uppercase tracking-[.22em] text-primary">
+            <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-transparent to-rose-300" />
+            Trusted &amp; Stress-Free
+            <span aria-hidden className="h-px flex-1 bg-gradient-to-l from-transparent to-rose-300" />
+          </p>
+          <p className="mt-1.5 text-sm font-medium text-slate-600">Online &amp; Offline English Learning</p>
+        </div>
+        <p className="hero-in hidden max-w-xl items-start gap-2 rounded-full border sm:inline-flex border-rose-200 bg-white/80 px-4 py-2 text-sm font-semibold leading-6 text-rose-800 shadow-sm backdrop-blur" style={{ animationDelay: "60ms" }}>
           <span aria-hidden className="relative mt-2 flex h-2 w-2 shrink-0">
             <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60 motion-safe:animate-ping" />
             <span className="relative h-2 w-2 rounded-full bg-primary" />
