@@ -11,9 +11,14 @@ export type Profile = {
   target_band: number | null;
   exam_date: string | null;
   role: "student" | "admin";
+  district: string | null;
+  upazila: string | null;
 };
 
-const PROFILE_COLUMNS = "id, email, full_name, phone, avatar_url, target_band, exam_date, role";
+/** Phone, district and upazila are required before a student can use the dashboard. */
+export const profileComplete = (p: Profile | null) => Boolean(p?.phone && p?.district && p?.upazila);
+
+const PROFILE_COLUMNS = "id, email, full_name, phone, avatar_url, target_band, exam_date, role, district, upazila";
 
 /** Only allow same-site relative paths in ?next=, so a login link cannot redirect to another website. */
 export function safeNext(value: string | null | undefined, fallback = "/dashboard"): string {
