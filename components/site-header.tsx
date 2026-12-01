@@ -7,20 +7,7 @@ import { ChevronDown, Facebook, Instagram, Menu, MessageCircle, Phone, X, Youtub
 import { navigation, type NavItem } from "@/data/navigation";
 import { site } from "@/lib/site";
 import { BrandLogo } from "@/components/brand-logo";
-import { createClient } from "@/lib/supabase/client";
-
-/** True once the browser has a signed-in Supabase session (pages are static, so this is checked client-side). */
-function useSignedIn() {
-  const [signedIn, setSignedIn] = useState(false);
-  useEffect(() => {
-    if (!document.cookie.includes("sb-")) return;
-    const supabase = createClient();
-    supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(Boolean(session)));
-    return () => data.subscription.unsubscribe();
-  }, []);
-  return signedIn;
-}
+import { useSignedIn } from "@/lib/hooks/use-signed-in";
 
 const socials = [
   { href: "https://www.facebook.com/Explotar23", label: "Facebook", Icon: Facebook },
