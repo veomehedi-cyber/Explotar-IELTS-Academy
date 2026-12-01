@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isGoogleLoginEnabled } from "@/lib/auth/providers";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/login-form";
 import { AuthShell, TextLink, type FormMessage } from "@/components/auth/shared";
@@ -32,7 +33,7 @@ export default async function LoginPage({ searchParams }: { searchParams: { next
       subtitle="Sign in to see your courses, upcoming classes and mock test scores."
       footer={<>New to Explotar? <TextLink href={`/register${searchParams.next ? `?next=${encodeURIComponent(next)}` : ""}`}>Create an account</TextLink></>}
     >
-      <LoginForm next={next} initialMessage={initial} />
+      <LoginForm next={next} initialMessage={initial} google={await isGoogleLoginEnabled()} />
     </AuthShell>
   );
 }
