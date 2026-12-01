@@ -16,7 +16,7 @@ export default async function OfflineBatchPage() {
     <section className="container-page py-10 sm:py-14">
       <p className="font-semibold text-primary">Offline learning</p>
       <h1 className="mt-2 text-4xl font-bold">Offline Courses</h1>
-      <p className="mt-3 text-slate-600">Classroom courses at our campus: Ilias Complex (3rd Floor), Guha Road, Sreemangal.</p>
+      <p className="mt-3 text-slate-600">Classroom courses at our campus: Ilias Complex (3rd Floor), Guho Road, Sreemangal.</p>
       <Suspense fallback={null}>
         <OfflineBatchBrowser courses={courses} />
       </Suspense>

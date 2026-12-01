@@ -45,7 +45,7 @@ export default function ContactPage() {
           {[
             { Icon: Phone, label: "Call us", value: site.phone, href: `tel:${site.phoneIntl}` },
             { Icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
-            { Icon: MapPin, label: "Our campus (online & offline)", value: site.address, href: undefined },
+            { Icon: MapPin, label: "Our campus (online & offline)", value: site.address, href: branches[0].mapUrl },
           ].map(({ Icon, label, value, href }) => {
             const body = (
               <>
@@ -59,7 +59,7 @@ export default function ContactPage() {
               </>
             );
             return href ? (
-              <a key={label} href={href} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-primary">
+              <a key={label} href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-primary">
                 {body}
               </a>
             ) : (
