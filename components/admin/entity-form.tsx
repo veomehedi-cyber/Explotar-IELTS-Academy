@@ -122,6 +122,7 @@ function Input({ f, value, options, invalid, entity }: { f: Field; value: string
       return <input {...common} type="url" inputMode="url" />;
     case "image":
     case "pdf":
+    case "media":
       return <MediaUpload name={f.name} kind={f.kind} defaultValue={value} folder={entity} invalid={invalid} />;
     case "richtext":
       return <RichTextEditor name={f.name} defaultValue={value} invalid={invalid} />;

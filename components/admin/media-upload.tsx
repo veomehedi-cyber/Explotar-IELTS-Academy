@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { field as fieldClass } from "./ui";
 
 const BUCKET = "media";
-const MAX_MB = 10;
+const MAX_MB = 50;
 
 /** Uploads a file to the public "media" bucket and returns its public URL. */
 export async function uploadToMedia(file: File, folder: string): Promise<string> {
@@ -18,14 +18,14 @@ export async function uploadToMedia(file: File, folder: string): Promise<string>
   const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, cacheControl: "31536000", upsert: false });
   if (error) {
     if (/row-level security|unauthorized|403/i.test(error.message)) throw new Error("Upload refused: only admins can upload files.");
-    if (/mime|type/i.test(error.message)) throw new Error("This file type is not allowed. Use JPG, PNG, WebP, GIF or PDF.");
+    if (/mime|type/i.test(error.message)) throw new Error("This file type is not allowed. Use JPG, PNG, WebP, GIF, PDF or MP4.");
     throw new Error(error.message);
   }
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
 /** Form field: upload an image or PDF, or paste a link. Submits the URL under `name`. */
-export function MediaUpload({ name, kind, defaultValue, folder, invalid }: { name: string; kind: "image" | "pdf"; defaultValue: string; folder: string; invalid?: boolean }) {
+export function MediaUpload({ name, kind, defaultValue, folder, invalid }: { name: string; kind: "image" | "pdf" | "media"; defaultValue: string; folder: string; invalid?: boolean }) {
   const [url, setUrl] = useState(defaultValue);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +50,9 @@ export function MediaUpload({ name, kind, defaultValue, folder, invalid }: { nam
       <input type="hidden" name={name} value={url} />
       {url && (
         <div className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-2">
-          {kind === "image" ? (
+          {kind !== "pdf" && /\.(mp4|webm|mov)(\?|$)/i.test(url) ? (
+            <video src={url} preload="metadata" muted className="h-24 w-24 rounded-md bg-black object-cover" />
+          ) : kind !== "pdf" && !/facebook\.com/i.test(url) ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={url} alt="" className="h-24 w-24 rounded-md object-cover" />
           ) : (
@@ -65,12 +67,12 @@ export function MediaUpload({ name, kind, defaultValue, folder, invalid }: { nam
       <div className="flex flex-wrap items-center gap-2">
         <label className={`inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50 ${busy ? "pointer-events-none opacity-60" : ""}`}>
           {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Upload size={16} aria-hidden />}
-          {busy ? "Uploading…" : url ? `Replace ${kind === "image" ? "image" : "PDF"}` : `Upload ${kind === "image" ? "image" : "PDF"}`}
+          {busy ? "Uploading…" : `${url ? "Replace" : "Upload"} ${kind === "image" ? "image" : kind === "pdf" ? "PDF" : "video or image"}`}
           <input
             ref={input}
             type="file"
             className="sr-only"
-            accept={kind === "image" ? "image/jpeg,image/png,image/webp,image/gif,image/avif" : "application/pdf"}
+            accept={kind === "image" ? "image/jpeg,image/png,image/webp,image/gif,image/avif" : kind === "pdf" ? "application/pdf" : "video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp"}
             onChange={(e) => onFile(e.target.files?.[0])}
           />
         </label>

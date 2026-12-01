@@ -8,6 +8,7 @@ Run these in **Supabase Dashboard > SQL Editor**, in order, once each:
 4. `04_auth_dashboard.sql`: profile auto-create trigger (email + Google), extra profile fields,
    `class_sessions` (upcoming classes), the `student_course_progress` view and dashboard RLS.
    Safe to re-run.
+6. `06_testimonials.sql`: video/photo reviews table, and MP4 uploads (up to 50 MB) in the `media` bucket.
 5. `05_admin_storage.sql`: public `media` storage bucket for uploads (photos, blog images, PDFs).
    Anyone can view a file by its link; only admins can upload or delete.
 
