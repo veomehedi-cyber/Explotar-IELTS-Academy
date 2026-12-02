@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth/session";
 import { fmtDate, getMyCourses, getUpcomingClasses } from "@/lib/dashboard/data";
 import { getCourses } from "@/lib/content/courses";
 import { courseHref } from "@/lib/course-href";
+import { ADMISSION_STATUS } from "@/lib/content/admission";
 
 export const metadata: Metadata = { title: "My courses" };
 
@@ -12,7 +13,11 @@ const PAYMENT_LABEL: Record<string, string> = { unpaid: "Unpaid", partial: "Part
 
 export default async function MyCoursesPage() {
   const { supabase } = await requireUser("/dashboard/courses");
-  const [courses, allCourses] = await Promise.all([getMyCourses(supabase), getCourses()]);
+  const [courses, allCourses, { data: applications }] = await Promise.all([
+    getMyCourses(supabase),
+    getCourses(),
+    supabase.from("admissions").select("id, application_no, course_title, batch_name, status, created_at").order("created_at", { ascending: false }).limit(10),
+  ]);
   const offline = allCourses.filter((c) => c.category === "offline");
   const online = allCourses.filter((c) => c.category === "online");
   const schedules = await Promise.all(
@@ -22,6 +27,22 @@ export default async function MyCoursesPage() {
   return (
     <>
       <PageTitle title="My courses" subtitle="Your active courses, and every course you can join." />
+      {applications && applications.length > 0 && (
+        <div className="mb-8">
+          <h2 className="mb-3 text-lg font-bold text-slate-950">My admission applications</h2>
+          <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+            {applications.map((a) => {
+              const [label, cls] = ADMISSION_STATUS[a.status] ?? [a.status, "bg-slate-100"];
+              return (
+                <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <span><span className="block font-semibold text-slate-900">{a.course_title}</span><span className="text-sm text-slate-500">{a.application_no}{a.batch_name ? ` · ${a.batch_name}` : ""}</span></span>
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ${cls}`}>{label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
       <h2 className="mb-3 text-lg font-bold text-slate-950">My active courses</h2>
 
       {courses.length === 0 ? (
@@ -101,7 +122,7 @@ export default async function MyCoursesPage() {
           </div>
         ) : null
       )}
-      <Link href="/admission" className="inline-flex min-h-tap items-center rounded-full bg-primary px-6 text-sm font-semibold text-white hover:bg-rose-700">Apply for admission</Link>
+      <Link href="/admission" className="inline-flex min-h-tap items-center rounded-full bg-primary px-6 text-sm font-semibold text-white hover:bg-rose-700">Apply online for admission</Link>
     </>
   );
 }

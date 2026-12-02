@@ -9,15 +9,15 @@ export default async function AdminOverview() {
     if (filter) q = q.eq(filter[0], filter[1]);
     return (await q).count ?? 0;
   };
-  const [newLeads, leads, students, enrolled, courses, posts, stories, tests, attempts, recent] = await Promise.all([
-    count("leads", ["status", "new"]), count("leads"), count("profiles", ["role", "student"]), count("enrollments", ["status", "active"]),
+  const [newAdmissions, newLeads, leads, students, enrolled, courses, posts, stories, tests, attempts, recent] = await Promise.all([
+    count("admissions", ["status", "pending"]), count("leads", ["status", "new"]), count("leads"), count("profiles", ["role", "student"]), count("enrollments", ["status", "active"]),
     count("courses", ["status", "published"]), count("blog_posts", ["status", "published"]), count("success_stories", ["status", "published"]),
     count("mock_tests", ["status", "published"]), count("mock_attempts", ["status", "submitted"]),
     supabase.from("leads").select("id, full_name, phone, source, status, created_at").order("created_at", { ascending: false }).limit(6),
   ]);
 
   const cards: [string, number, string][] = [
-    ["New leads", newLeads, "/admin/leads?status=new"], ["All leads", leads, "/admin/leads"],
+    ["New admissions to check", newAdmissions, "/admin/admissions?status=pending"], ["New leads", newLeads, "/admin/leads?status=new"], ["All leads", leads, "/admin/leads"],
     ["Registered students", students, "/admin/enrollments"], ["Active enrollments", enrolled, "/admin/enrollments"],
     ["Published courses", courses, "/admin/courses"], ["Published blog posts", posts, "/admin/blog_posts"],
     ["Published success stories", stories, "/admin/success_stories"], ["Published mock tests", tests, "/admin/mock_tests"],
