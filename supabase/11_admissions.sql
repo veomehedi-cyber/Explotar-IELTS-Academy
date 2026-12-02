@@ -137,3 +137,6 @@ create policy "Admins read payment proofs" on storage.objects for select to auth
 drop policy if exists "Admins delete payment proofs" on storage.objects;
 create policy "Admins delete payment proofs" on storage.objects for delete to authenticated
   using (bucket_id = 'payment-proofs' and (select public.is_admin()));
+
+-- Start with every published course open for admission (admins can untick per course).
+update public.courses set admission_open = true where status = 'published';
