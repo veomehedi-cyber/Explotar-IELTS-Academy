@@ -7,6 +7,7 @@ import { studyDestinations } from "@/data/home";
 import { CounselingForm } from "@/components/forms/counseling-form";
 import { SwipeCarousel } from "@/components/ui/swipe-carousel";
 import { courseHref, type CourseSummary, type HomeBatch } from "@/lib/content/courses";
+import { HOME_BATCH_DEFAULTS, type HomeBatchSection } from "@/lib/content/settings";
 import type { Review, Story } from "@/lib/content/success-stories";
 import type { Testimonial } from "@/lib/content/testimonials";
 import { VideoCard } from "@/components/testimonials/video-card";
@@ -90,26 +91,32 @@ export function Hero() {
   );
 }
 
-export function BatchSchedule({ batches }: { batches: HomeBatch[] }) {
-  if (!batches.length) return null;
+const BATCH_COLS = ["", "lg:grid-cols-1", "lg:grid-cols-2", "lg:grid-cols-3"];
+
+export function BatchSchedule({ batches, settings = HOME_BATCH_DEFAULTS }: { batches: HomeBatch[]; settings?: HomeBatchSection }) {
+  if (!settings.enabled || !batches.length) return null;
   return (
     <section className="container-page py-8 sm:py-12" aria-labelledby="batch-schedule-title">
       <div className="reveal overflow-hidden rounded-3xl bg-primary p-5 text-white shadow-soft sm:p-8 lg:p-10">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-xs font-extrabold uppercase tracking-[.14em] sm:text-sm">Upcoming batch schedule</p>
-          <span className="shrink-0 rounded-full bg-emerald-400 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-emerald-950 sm:text-xs">
-            Admission open
-          </span>
+          {settings.eyebrow && <p className="text-xs font-extrabold uppercase tracking-[.14em] sm:text-sm">{settings.eyebrow}</p>}
+          {settings.badge && (
+            <span className="ml-auto shrink-0 rounded-full bg-emerald-400 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-emerald-950 sm:text-xs">
+              {settings.badge}
+            </span>
+          )}
         </div>
-        <h2 id="batch-schedule-title" className="mt-3 font-bangla text-2xl font-bold sm:text-4xl">নতুন ব্যাচে ভর্তি চলছে!</h2>
-        <p className="mt-1.5 text-sm text-rose-50 sm:text-base">Choose Your Batch. Start Your Journey. Build Your Future.</p>
+        <h2 id="batch-schedule-title" className="mt-3 font-bangla text-2xl font-bold sm:text-4xl">{settings.title}</h2>
+        {settings.subtitle && <p className="mt-1.5 text-sm text-rose-50 sm:text-base">{settings.subtitle}</p>}
 
-        <ul className="mt-5 divide-y divide-slate-200 rounded-2xl bg-white text-slate-700 sm:mt-7 lg:grid lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+        <ul className={`mt-5 divide-y divide-slate-200 rounded-2xl bg-white text-slate-700 sm:mt-7 lg:grid lg:divide-x lg:divide-y-0 ${BATCH_COLS[Math.min(batches.length, 3)]}`}>
           {batches.map((b) => (
             <li key={b.id} className="p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <Link href={b.href} className="font-bold leading-snug text-slate-900 hover:text-primary">{b.name}</Link>
-                <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">Enrolling</span>
+                {settings.statusLabel && (
+                  <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">{settings.statusLabel}</span>
+                )}
               </div>
               <dl className="mt-2.5 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 text-sm">
                 <dt className="text-slate-500">Starting:</dt><dd className="font-semibold text-slate-800">{b.startsOn}</dd>
@@ -121,10 +128,12 @@ export function BatchSchedule({ batches }: { batches: HomeBatch[] }) {
           ))}
         </ul>
 
-        <Link href="/admission" className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-extrabold uppercase tracking-wide text-primary hover:bg-rose-50 sm:mx-auto sm:mt-7 sm:max-w-md">
-          View all batches &amp; enroll <ArrowRight size={17} aria-hidden />
-        </Link>
-        <p className="mt-3 text-center text-xs text-rose-50 sm:text-sm">Special Admission Offers Available for Selected Batches!</p>
+        {settings.buttonText && (
+          <Link href={settings.buttonLink || "/admission"} className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-extrabold uppercase tracking-wide text-primary hover:bg-rose-50 sm:mx-auto sm:mt-7 sm:max-w-md">
+            {settings.buttonText} <ArrowRight size={17} aria-hidden />
+          </Link>
+        )}
+        {settings.footnote && <p className="mt-3 text-center text-xs text-rose-50 sm:text-sm">{settings.footnote}</p>}
       </div>
     </section>
   );
@@ -467,11 +476,11 @@ export function AppPromo() {
   );
 }
 
-export default function HomeSections({ stories, offlineCourses, reviews, rating, videos = [], batches = [] }: { stories: Story[]; offlineCourses: CourseSummary[]; reviews: Review[]; rating: number | null; videos?: Testimonial[]; batches?: HomeBatch[] }) {
+export default function HomeSections({ stories, offlineCourses, reviews, rating, videos = [], batches = [], batchSection }: { stories: Story[]; offlineCourses: CourseSummary[]; reviews: Review[]; rating: number | null; videos?: Testimonial[]; batches?: HomeBatch[]; batchSection?: HomeBatchSection }) {
   return (
     <>
       <Hero />
-      <BatchSchedule batches={batches} />
+      <BatchSchedule batches={batches} settings={batchSection} />
       <IeltsCourses />
       <SuccessStories stories={stories} />
       <VideoReviews videos={videos} />

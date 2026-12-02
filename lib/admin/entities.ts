@@ -303,6 +303,7 @@ export const ADMIN_NAV: [string, string][] = [
   ["/admin/leads", "Leads"],
   ["/admin/courses", "Courses"],
   ["/admin/batches", "Batches"],
+  ["/admin/home-batches", "Home batch section"],
   ["/admin/class_sessions", "Classes"],
   ["/admin/enrollments", "Enrollments"],
   ["/admin/resources", "Resources"],
