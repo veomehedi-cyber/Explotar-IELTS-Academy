@@ -4,361 +4,393 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>বগুড়া পলিটেকনিক ইনস্টিটিউট: প্রস্তাবিত ডিজাইন (নমুনা)</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --navy:#0b2545; --navy2:#13315c; --green:#006a4e; --green-l:#e6f3ee;
-  --accent:#f4a259; --red:#d64545; --bg:#f5f7fa; --card:#fff; --text:#1d2633;
-  --muted:#5b6b7f; --line:#e3e8ef; --radius:14px;
+  /* রং নেওয়া হয়েছে লোগো আর ক্যাম্পাসের স্মৃতিস্তম্ভ থেকে */
+  --green:#0f7a3d; --green-d:#0b3d24; --green-dd:#072818; --green-l:#e8f3ec;
+  --gold:#e9a820; --gold-l:#fdf4dc; --maroon:#7d1f2c; --maroon-l:#f8e9eb;
+  --bg:#faf8f3; --card:#fff; --text:#1c2b22; --muted:#5e6b63; --line:#e7e3d8; --radius:14px;
+  --serif:"Noto Serif Bengali",serif; --sans:"Noto Sans Bengali",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Hind Siliguri",system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.6;font-size:16px}
+body{font-family:var(--sans);color:var(--text);background:var(--bg);line-height:1.7;font-size:16px}
 a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35}
+.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-.sample{background:#fff4e0;color:#7a4a00;text-align:center;font-size:13px;padding:6px}
+.sample{background:var(--gold-l);color:#6b4a00;text-align:center;font-size:13px;padding:5px}
 /* header */
-.top{background:var(--navy);color:#cfd8e6;font-size:13px}
-.top .wrap{display:flex;justify-content:space-between;padding-top:6px;padding-bottom:6px}
-header.main{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-header.main .wrap{display:flex;align-items:center;gap:24px;height:76px}
-.logo{display:flex;align-items:center;gap:12px}
-.logo .mark{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--navy));color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px}
-.logo b{display:block;font-size:19px;color:var(--navy);line-height:1.2}
-.logo small{color:var(--muted);font-size:12px}
-nav{display:flex;gap:18px;margin-left:auto;font-weight:500;font-size:15px}
-nav a{color:var(--navy2)} nav a.on{color:var(--green);border-bottom:2px solid var(--green)}
-.hbtn{display:flex;gap:10px;align-items:center}
-.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:var(--navy)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:10px;font-weight:600;font-size:15px}
-.btn.g{background:var(--green);color:#fff} .btn.o{border:1.5px solid #fff;color:#fff} .btn.l{background:var(--green-l);color:var(--green)}
+.top{background:var(--green-dd);color:#c9dccf;font-size:13px}
+.top .wrap{display:flex;justify-content:space-between;padding-top:7px;padding-bottom:7px}
+.top .r{display:flex;gap:18px} .top .r span{display:flex;align-items:center;gap:6px} .top .ic{width:15px;height:15px}
+header.main{background:#fff;border-bottom:3px solid var(--gold)}
+header.main .wrap{display:flex;align-items:center;gap:24px;height:88px}
+.logo{display:flex;align-items:center;gap:14px}
+.logo img{width:62px;height:62px}
+.logo b{display:block;font-family:var(--serif);font-size:21px;color:var(--green-d);line-height:1.25}
+.logo small{color:var(--muted);font-size:13px;letter-spacing:.3px}
+nav{display:flex;gap:22px;margin-left:auto;font-weight:500;font-size:15.5px}
+nav a{color:var(--green-d);padding:4px 0} nav a.on{color:var(--green);box-shadow:inset 0 -2px 0 var(--gold)}
+.icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:var(--green-d)}
+.icon-btn .ic{width:19px;height:19px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:10px;font-weight:600;font-size:15.5px}
+.btn .ic{width:18px;height:18px}
+.btn.gold{background:var(--gold);color:var(--green-dd)} .btn.line{border:1.5px solid rgba(255,255,255,.8);color:#fff;background:rgba(7,40,24,.45)}
+.btn.soft{background:var(--green-l);color:var(--green)}
 /* hero */
-.hero{position:relative;color:#fff;padding:90px 0 130px;min-height:600px;
-  background:linear-gradient(90deg,rgba(8,26,49,.94) 0%,rgba(11,37,69,.78) 32%,rgba(11,37,69,.2) 58%,rgba(11,37,69,0) 100%),
-  url("campus.webp") 50% 60%/cover no-repeat;}
-.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
-.photo-tag{position:absolute;right:24px;bottom:70px;background:rgba(8,26,49,.75);color:#fff;font-size:13px;padding:6px 14px;border-radius:99px;border:1px dashed rgba(255,255,255,.6)}
-.pill{display:inline-block;background:rgba(244,162,89,.18);color:var(--accent);padding:4px 14px;border-radius:99px;font-size:14px;font-weight:600;margin-bottom:16px}
-.hero h1{font-size:46px;line-height:1.25;font-weight:700}
-.hero h1 span{color:#7fe0bd}
-.hero p{color:#c7d3e3;font-size:18px;margin:16px 0 28px;max-width:540px}
-.hero-cta{display:flex;gap:14px}
-.hero-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:24px;backdrop-filter:blur(6px)}
-.hero-card h4{font-size:15px;color:#9fb3cc;margin-bottom:12px;font-weight:500}
-.hero-card .n{display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.1)}
-.hero-card .d{min-width:52px;text-align:center;background:rgba(255,255,255,.1);border-radius:10px;padding:4px;font-size:12px;line-height:1.3}
-.hero-card .d b{display:block;font-size:20px}
-.hero-card .n p{margin:0;font-size:15px;color:#fff}
-.hero-card .n small{color:#9fb3cc}
-.stats{margin-top:-48px;position:relative}
-.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#fff;border-radius:var(--radius);box-shadow:0 12px 32px rgba(11,37,69,.1);padding:24px 8px}
-.stat{text-align:center;border-right:1px solid var(--line)} .stat:last-child{border:0}
-.stat b{font-size:32px;color:var(--green);display:block} .stat span{color:var(--muted);font-size:15px}
-/* quick */
-section{padding:64px 0}
-.sh{display:flex;justify-content:space-between;align-items:end;margin-bottom:28px}
-.sh h2{font-size:30px;color:var(--navy);line-height:1.3} .sh p{color:var(--muted)}
-.sh .tag{color:var(--green);font-weight:600;font-size:14px;letter-spacing:.5px}
-.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:40px}
-.q{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 14px;text-align:center;font-weight:600;color:var(--navy)}
-.q i{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 10px;border-radius:14px;font-style:normal;font-size:24px}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.hero{position:relative;color:#fff;padding:110px 0 150px;
+  background:linear-gradient(90deg,rgba(7,40,24,.95) 0%,rgba(11,61,36,.82) 34%,rgba(11,61,36,.25) 60%,rgba(11,61,36,0) 100%),
+  url("campus.webp") 50% 60%/cover no-repeat}
+.hero .in{max-width:600px}
+.motto{display:flex;gap:10px;align-items:center;color:var(--gold);font-weight:600;font-size:15px;letter-spacing:.5px;margin-bottom:14px}
+.motto i{width:28px;height:2px;background:var(--gold);display:block}
+.hero h1{font-size:50px;margin-bottom:6px}
+.hero .en{font-size:18px;color:#d5e6db;letter-spacing:1px;margin-bottom:20px}
+.hero p{color:#e3eee7;font-size:18px;margin-bottom:30px}
+.hero .cta{display:flex;gap:14px}
+.photo-tag{position:absolute;right:24px;bottom:96px;background:rgba(7,40,24,.7);color:#fff;font-size:13px;padding:6px 14px;border-radius:99px;display:flex;gap:6px;align-items:center}
+.photo-tag .ic{width:15px;height:15px;color:var(--gold)}
+/* quick links */
+.quick{margin-top:-64px;position:relative}
+.quick .wrap>div{display:grid;grid-template-columns:repeat(6,1fr);background:#fff;border-radius:var(--radius);box-shadow:0 14px 36px rgba(7,40,24,.12);overflow:hidden}
+.q{padding:24px 10px;text-align:center;font-weight:600;color:var(--green-d);border-right:1px solid var(--line);font-size:15.5px}
+.q:last-child{border:0}
+.q span{display:grid;place-items:center;width:50px;height:50px;margin:0 auto 10px;border-radius:50%;background:var(--green-l);color:var(--green)}
+.q:nth-child(even) span{background:var(--gold-l);color:#a36c00}
+/* sections */
+section{padding:72px 0}
+.sh{display:flex;justify-content:space-between;align-items:end;margin-bottom:30px;gap:20px}
+.tag{color:var(--maroon);font-weight:600;font-size:14px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.tag::before{content:"";width:22px;height:2px;background:var(--gold)}
+.sh h2{font-size:32px;color:var(--green-d)} .sh p{color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.grid2{display:grid;grid-template-columns:1.45fr 1fr;gap:24px}
 /* notice */
-.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:24px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.tabs span{padding:6px 16px;border-radius:99px;background:var(--bg);font-size:14px;color:var(--muted);border:1px solid var(--line)}
-.tabs span.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs span{padding:5px 15px;border-radius:99px;font-size:14px;color:var(--muted);border:1px solid var(--line)}
+.tabs span.on{background:var(--green);color:#fff;border-color:var(--green)}
 .notice{display:flex;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
-.notice .d{min-width:58px;text-align:center;border-radius:10px;background:var(--green-l);color:var(--green);font-size:12px;padding:6px 0;line-height:1.2}
-.notice .d b{display:block;font-size:22px}
-.notice .t{flex:1} .notice .t p{font-weight:600;color:var(--navy)} .notice .t small{color:var(--muted)}
-.badge{font-size:11px;padding:2px 8px;border-radius:6px;font-weight:600;margin-left:6px}
-.badge.new{background:#fde8e8;color:var(--red)} .badge.c{background:#eef2f8;color:var(--navy2)}
-.dl{font-size:13px;color:var(--green);font-weight:600;border:1px solid var(--green);padding:4px 12px;border-radius:8px}
-/* syllabus */
-.sel{display:flex;gap:10px;margin:12px 0 16px}
-.sel div{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--navy);display:flex;justify-content:space-between}
+.notice .d{min-width:58px;text-align:center;border-radius:10px;background:var(--green-l);color:var(--green);font-size:12px;padding:6px 0;line-height:1.25}
+.notice .d b{display:block;font-size:21px}
+.notice .t{flex:1} .notice .t p{font-weight:600;color:var(--green-d)} .notice .t small{color:var(--muted)}
+.badge{font-size:11.5px;padding:2px 8px;border-radius:6px;font-weight:600}
+.badge.new{background:var(--maroon-l);color:var(--maroon);margin-left:6px} .badge.c{background:var(--gold-l);color:#7a5200}
+.dl{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--green);font-weight:600;border:1px solid #bfdcc9;padding:4px 11px;border-radius:8px}
+.dl .ic{width:15px;height:15px}
+.sel{display:flex;gap:10px;margin:14px 0 10px}
+.sel div{flex:1;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:15px;color:var(--green-d);display:flex;justify-content:space-between;align-items:center}
 .sel label{display:block;font-size:12px;color:var(--muted)}
 .file{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line);font-size:15px}
-.file .pdf{background:#fde8e8;color:var(--red);font-weight:700;font-size:11px;padding:6px 7px;border-radius:6px}
+.file .pdf{background:var(--maroon-l);color:var(--maroon);font-weight:700;font-size:11px;padding:5px 7px;border-radius:6px}
 .file span{flex:1}
+.chips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.chips span{font-size:13.5px;padding:6px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);color:var(--green-d)}
 /* why */
 .why{background:#fff}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-.feat{padding:24px;border-radius:var(--radius);background:var(--bg)}
-.feat i{font-style:normal;font-size:28px} .feat h3{color:var(--navy);margin:8px 0 4px;font-size:19px} .feat p{color:var(--muted);font-size:15px}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:32px;background:linear-gradient(120deg,var(--green),#0a8a66);border-radius:var(--radius);color:#fff;padding:28px}
-.step{padding:0 18px;border-right:1px dashed rgba(255,255,255,.35)} .step:last-child{border:0}
-.step b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--green);margin-bottom:8px}
-.step h4{font-size:17px} .step p{font-size:14px;color:#d7f0e6}
-/* departments */
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.dept{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;gap:16px}
-.dept i{font-style:normal;font-size:26px;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;flex-shrink:0}
-.dept h3{color:var(--navy);font-size:18px} .dept p{color:var(--muted);font-size:14px}
-.dept .m{font-size:13px;color:var(--green);font-weight:600;margin-top:6px}
+.feat{padding:26px;border-radius:var(--radius);background:var(--bg);border-top:3px solid var(--gold)}
+.feat .ic{width:30px;height:30px;color:var(--green)}
+.feat h3{color:var(--green-d);margin:10px 0 4px;font-size:19px} .feat p{color:var(--muted);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:34px;background:var(--green-d);border-radius:var(--radius);color:#fff;padding:30px}
+.step{padding:0 20px;border-right:1px dashed rgba(255,255,255,.25)} .step:last-child{border:0}
+.step b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--green-dd);margin-bottom:8px}
+.step h4{font-size:17px} .step p{font-size:14.5px;color:#bcd3c4}
+/* technologies */
+.dept{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:.2s}
+.dept span{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:var(--green-l);color:var(--green);margin-bottom:14px}
+.dept:nth-child(3n+2) span{background:var(--gold-l);color:#a36c00}
+.dept:nth-child(3n+3) span{background:var(--maroon-l);color:var(--maroon)}
+.dept h3{color:var(--green-d);font-size:18px} .dept p{color:var(--muted);font-size:14.5px;margin:4px 0 10px}
 /* academic */
+.academic{background:#fff}
 .sems{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:20px}
-.sem{text-align:center;padding:12px 4px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:14px;color:var(--muted)}
-.sem b{display:block;font-size:22px;color:var(--navy)}
-.sem.on{background:var(--navy);border-color:var(--navy);color:#c7d3e3} .sem.on b{color:#fff}
-.sem.ia{background:#fff4e0;border-color:#f6d8a8}
+.sem{text-align:center;padding:12px 4px;border-radius:12px;border:1px solid var(--line);font-size:14px;color:var(--muted)}
+.sem b{display:block;font-family:var(--serif);font-size:21px;color:var(--green-d)}
+.sem.on{background:var(--green);border-color:var(--green);color:#d5e6db} .sem.on b{color:#fff}
+.sem.ia{background:var(--gold-l);border-color:#f0d58f}
 .subj{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.subj div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;font-size:15px}
+.subj div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;font-size:15px}
 .subj small{color:var(--muted)}
 /* teachers */
 .search{display:flex;gap:10px;margin-bottom:20px}
-.search .in{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--muted)}
-.search .f{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--navy)}
-.teach{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;text-align:center}
-.av{width:76px;height:76px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:28px;color:#fff;font-weight:700}
-.teach h4{color:var(--navy);font-size:17px} .teach p{color:var(--muted);font-size:14px}
-.teach .c{display:flex;justify-content:center;gap:8px;margin-top:10px}
-.teach .c span{font-size:12px;background:var(--bg);padding:4px 10px;border-radius:8px;color:var(--navy2)}
+.search .in{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.search .in .ic{width:18px;height:18px}
+.search .f{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--green-d)}
+.teach{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;text-align:center}
+.av{width:78px;height:78px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font-family:var(--serif);font-size:28px;color:#fff;border:3px solid var(--gold-l)}
+.teach h4{color:var(--green-d);font-size:17px} .teach p{color:var(--muted);font-size:14px}
+.teach .c{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.teach .c span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--green-l);color:var(--green)}
+.teach .c .ic{width:16px;height:16px}
 /* career */
-.career{background:var(--navy);color:#fff}
-.career .sh h2{color:#fff} .career .sh p{color:#9fb3cc}
-.cc{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:22px}
-.cc h3{font-size:18px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
-.cc li{list-style:none;padding:6px 0;border-top:1px solid rgba(255,255,255,.08);font-size:15px;color:#d5deea;display:flex;justify-content:space-between}
-.cc li small{color:#7fe0bd}
-.jobs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
-.job{background:#fff;color:var(--navy);border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center}
-.job i{font-style:normal;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:14px;flex-shrink:0}
-.job b{display:block;font-size:15px} .job small{color:var(--muted);font-size:12px}
-.higher{margin-top:20px;background:rgba(127,224,189,.12);border:1px solid rgba(127,224,189,.3);border-radius:var(--radius);padding:18px 22px;display:flex;gap:16px;align-items:center}
+.career{background:var(--green-d);color:#fff}
+.career .sh h2{color:#fff} .career .sh p{color:#a9c4b3} .career .tag{color:var(--gold)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.cc{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:22px}
+.cc h3{font-size:18px;margin-bottom:10px;display:flex;gap:10px;align-items:center} .cc h3 .ic{color:var(--gold)}
+.cc li{list-style:none;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-size:15px;color:#d6e5db;display:flex;justify-content:space-between;gap:8px}
+.cc li small{color:var(--gold);white-space:nowrap}
+.career h3.sub{font-size:21px;margin:36px 0 14px}
+.jobs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.job{background:#fff;color:var(--green-d);border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center}
+.job i{font-style:normal;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0;background:var(--green-l);color:var(--green)}
+.job b{display:block;font-size:15px;line-height:1.4} .job small{color:var(--muted);font-size:12.5px}
+.higher{margin-top:20px;background:rgba(233,168,32,.12);border:1px solid rgba(233,168,32,.35);border-radius:var(--radius);padding:18px 22px;display:flex;gap:16px;align-items:center}
+.higher .ic{width:34px;height:34px;color:var(--gold)} .higher div div{color:#d6e5db;font-size:15px}
 /* hostel */
 .hostel{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.hs{display:flex;gap:16px;margin:14px 0}
-.hs div{flex:1;background:var(--bg);border-radius:10px;padding:10px;text-align:center}
-.hs b{display:block;font-size:22px;color:var(--green)} .hs span{font-size:13px;color:var(--muted)}
-.chk li{list-style:none;padding:4px 0;color:var(--muted);font-size:15px} .chk li::before{content:"✓ ";color:var(--green);font-weight:700}
-/* faq + contact */
-.faq div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px;display:flex;justify-content:space-between;color:var(--navy);font-weight:500}
-.map{border-radius:var(--radius);min-height:260px;position:relative;overflow:hidden;background:
+.hostel h3{color:var(--green-d);display:flex;gap:10px;align-items:center;margin-bottom:12px} .hostel h3 .ic{color:var(--green)}
+.chk li{list-style:none;padding:5px 0;color:var(--muted);font-size:15.5px;display:flex;gap:10px} .chk li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:10px;flex-shrink:0}
+/* contact */
+.contact{background:#fff}
+.map{border-radius:var(--radius);min-height:300px;position:relative;overflow:hidden;background:
  linear-gradient(90deg,transparent 48%,#fff 48%,#fff 52%,transparent 52%) 0 0/120px 120px,
- linear-gradient(0deg,transparent 48%,#fff 48%,#fff 52%,transparent 52%) 0 0/120px 120px,#dfe9e4}
-.pin{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:var(--red);color:#fff;padding:8px 14px;border-radius:10px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+ linear-gradient(0deg,transparent 48%,#fff 48%,#fff 52%,transparent 52%) 0 0/120px 120px,#e3ece5}
+.pin{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:var(--maroon);color:#fff;padding:8px 14px;border-radius:10px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.2);display:flex;gap:6px;align-items:center}
+.pin .ic{width:18px;height:18px}
 .ci{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
-.ci i{font-style:normal;width:40px;height:40px;border-radius:10px;background:var(--green-l);display:grid;place-items:center;flex-shrink:0}
-.ci small{color:var(--muted);display:block;font-size:13px} .ci b{color:var(--navy);font-weight:600}
-footer{background:#081a31;color:#8ea2bd;padding:40px 0 24px;font-size:14px}
-footer .wrap>div{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}
-footer h5{color:#fff;font-size:15px;margin-bottom:8px} footer li{list-style:none;padding:3px 0}
-footer .bt{border-top:1px solid #1c3050;margin-top:28px;padding-top:16px;display:flex;justify-content:space-between}
-.c1{background:#e6f3ee}.c2{background:#e8eefb}.c3{background:#fff1e3}.c4{background:#fde8e8}.c5{background:#efe8fb}.c6{background:#e3f4f8}
+.ci span{width:42px;height:42px;border-radius:10px;background:var(--green-l);color:var(--green);display:grid;place-items:center;flex-shrink:0}
+.ci span .ic{width:20px;height:20px}
+.ci small{color:var(--muted);display:block;font-size:13px} .ci b{color:var(--green-d);font-weight:600}
+.faq div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:13px 18px;margin-bottom:10px;display:flex;justify-content:space-between;color:var(--green-d);font-weight:500}
+footer{background:var(--green-dd);color:#a9c4b3;padding:44px 0 22px;font-size:14.5px;border-top:4px solid var(--gold)}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}
+footer .brand{display:flex;gap:14px;align-items:flex-start} footer .brand img{width:58px;height:58px;background:#fff;border-radius:50%;padding:3px}
+footer h5{color:#fff;font-size:15.5px;margin-bottom:8px;font-family:var(--serif)} footer li{list-style:none;padding:3px 0}
+footer .bt{border-top:1px solid #143d27;margin-top:28px;padding-top:16px;display:flex;justify-content:space-between}
 /* mobile */
 @media (max-width:760px){
   .wrap{padding:0 16px}
-  nav,.top .r,.hbtn .btn{display:none}
-  header.main .wrap{height:64px} .logo b{font-size:16px}
+  nav,.top .r{display:none}
+  header.main .wrap{height:74px} .logo img{width:50px;height:50px} .logo b{font-size:17px} .logo small{font-size:12px}
   .hbtn{margin-left:auto}
-  .hero{padding:40px 0 110px;min-height:600px;background:linear-gradient(180deg,rgba(8,26,49,.93) 0%,rgba(11,37,69,.8) 50%,rgba(11,37,69,.15) 85%),url("campus.webp") 55% 100%/cover no-repeat} .photo-tag{bottom:60px;right:16px} .hero .wrap,.grid2,.hostel{grid-template-columns:1fr}
-  .hero h1{font-size:30px} .hero p{font-size:16px} .hero-card{display:none}
-  .stats .wrap{grid-template-columns:repeat(2,1fr);row-gap:16px} .stat:nth-child(2){border:0}
-  .quick{grid-template-columns:repeat(3,1fr);gap:10px} .q{font-size:14px;padding:14px 6px}
-  section{padding:40px 0} .sh h2{font-size:24px} .sh{display:block}
-  .g4,.g3,.jobs,.subj{grid-template-columns:1fr}
-  .steps{grid-template-columns:1fr 1fr;row-gap:20px}
-  .step:nth-child(2){border:0}
+  .hero{padding:48px 0 130px;background:linear-gradient(180deg,rgba(7,40,24,.94) 0%,rgba(11,61,36,.8) 52%,rgba(11,61,36,.1) 88%),url("campus.webp") 55% 100%/cover no-repeat}
+  .hero h1{font-size:32px} .hero .en{font-size:15px} .hero p{font-size:16px;margin-bottom:22px}
+  .hero .cta{flex-direction:column;align-items:flex-start;gap:10px}
+  .photo-tag{bottom:80px;right:16px}
+  .quick .wrap>div{grid-template-columns:repeat(3,1fr)} .q{border-bottom:1px solid var(--line);padding:16px 6px;font-size:14px}
+  section{padding:44px 0} .sh h2{font-size:25px} .sh{display:block}
+  .grid2,.hostel,.g4,.g3,.jobs,.subj,footer .cols{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr;row-gap:20px} .step:nth-child(2){border:0}
   .sems{grid-template-columns:repeat(4,1fr)}
-  footer .wrap>div{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
-<div class="sample">⚠️ এটা একটা প্রস্তাবিত নমুনা ডিজাইন। এখানকার সব নাম, সংখ্যা আর নোটিশ উদাহরণ, আসল তথ্য নয়।</div>
+<!-- আইকন সেট -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.910a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.850.57 2.810.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></symbol>
+  <!-- টেকনোলজি -->
+  <symbol id="t-civil" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+  <symbol id="t-elec" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="t-mech" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></symbol>
+  <symbol id="t-power" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10"/></symbol>
+  <symbol id="t-etx" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></symbol>
+  <symbol id="t-cmt" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="t-rac" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></symbol>
+  <symbol id="t-mine" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></symbol>
+</svg>
 
-<div class="top"><div class="wrap"><span>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার · কারিগরি শিক্ষা অধিদপ্তর</span><span class="r">📞 ০৫১-XXXXXX &nbsp;·&nbsp; ✉️ info@bogura.polytech.gov.bd &nbsp;·&nbsp; English</span></div></div>
+<div class="sample">প্রস্তাবিত নমুনা ডিজাইন। নাম, নোটিশ, বিষয়ের তালিকা ও যোগাযোগের তথ্য উদাহরণ মাত্র।</div>
 
-<header class="main"><div class="wrap">
-  <a class="logo" href="#"><div class="mark">বপই</div><div><b>বগুড়া পলিটেকনিক ইনস্টিটিউট</b><small>Bogura Polytechnic Institute</small></div></a>
-  <nav>
-    <a class="on" href="#">হোম</a><a href="#notice">নোটিশ</a><a href="#admission">ভর্তি</a><a href="#academic">একাডেমিক</a>
-    <a href="#teachers">শিক্ষক</a><a href="#career">ক্যারিয়ার</a><a href="#hostel">হোস্টেল</a><a href="#contact">যোগাযোগ</a>
-  </nav>
-  <div class="hbtn"><span class="icon-btn">🔍</span><a class="btn g" href="#admission">ভর্তি তথ্য</a></div>
-</div></header>
-
-<div class="hero"><div class="wrap">
-  <div>
-    <span class="pill">🎓 ২০২৬-২৭ শিক্ষাবর্ষে ভর্তি চলছে</span>
-    <h1>দক্ষ হাতে গড়ি<br><span>আগামীর বাংলাদেশ</span></h1>
-    <p>৪ বছর মেয়াদি ডিপ্লোমা-ইন-ইঞ্জিনিয়ারিং। আধুনিক ল্যাব, অভিজ্ঞ শিক্ষক আর হাতে-কলমে প্রশিক্ষণে পাশ করার পর সরকারি ও বেসরকারি খাতে চাকরির বড় সুযোগ।</p>
-    <div class="hero-cta"><a class="btn g" href="#admission">ভর্তির নিয়ম দেখো →</a><a class="btn o" href="#dept">বিভাগসমূহ</a></div>
-  </div>
-  <div></div>
-</div><span class="photo-tag">📍 একাডেমিক ও প্রশাসনিক ভবন</span></div>
-
-<div class="stats"><div class="wrap">
-  <div class="stat"><b>৭+</b><span>টেকনোলজি</span></div>
-  <div class="stat"><b>৮০+</b><span>শিক্ষক</span></div>
-  <div class="stat"><b>৪০০০+</b><span>শিক্ষার্থী</span></div>
-  <div class="stat"><b>২৫+</b><span>ল্যাব ও ওয়ার্কশপ</span></div>
+<div class="top"><div class="wrap">
+  <span>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার · কারিগরি শিক্ষা অধিদপ্তর</span>
+  <div class="r"><span><svg class="ic"><use href="#i-phone"/></svg>০৫১-XXXXXX</span><span><svg class="ic"><use href="#i-mail"/></svg>info@bogura.polytech.gov.bd</span><span>English</span></div>
 </div></div>
 
-<div class="wrap">
-  <div class="quick">
-    <a class="q" href="#notice"><i class="c1">📢</i>নোটিশ বোর্ড</a>
-    <a class="q" href="#syllabus"><i class="c4">📝</i>মিডটার্ম সিলেবাস</a>
-    <a class="q" href="#academic"><i class="c2">📚</i>একাডেমিক</a>
-    <a class="q" href="#teachers"><i class="c5">👩‍🏫</i>শিক্ষক তালিকা</a>
-    <a class="q" href="#career"><i class="c3">💼</i>ক্যারিয়ার ও চাকরি</a>
-    <a class="q" href="#hostel"><i class="c6">🏠</i>হোস্টেল</a>
-  </div>
-</div>
+<header class="main"><div class="wrap">
+  <a class="logo" href="#"><img src="logo.png" alt="বগুড়া পলিটেকনিক ইনস্টিটিউটের লোগো"><div><b>বগুড়া পলিটেকনিক ইনস্টিটিউট</b><small>Bogura Polytechnic Institute</small></div></a>
+  <nav>
+    <a class="on" href="#">প্রথম পাতা</a><a href="#notice">নোটিশ</a><a href="#admission">ভর্তি</a><a href="#tech">টেকনোলজি</a><a href="#academic">একাডেমিক</a>
+    <a href="#teachers">শিক্ষক</a><a href="#career">ক্যারিয়ার</a><a href="#contact">যোগাযোগ</a>
+  </nav>
+  <div class="hbtn"><span class="icon-btn"><svg class="ic"><use href="#i-search"/></svg></span></div>
+</div></header>
 
-<!-- NOTICE + SYLLABUS -->
+<div class="hero"><div class="wrap"><div class="in">
+  <div class="motto"><i></i>ঐক্য · শিক্ষা · শৃঙ্খলা · প্রগতি</div>
+  <h1>বগুড়া পলিটেকনিক ইনস্টিটিউট</h1>
+  <div class="en">BOGURA POLYTECHNIC INSTITUTE</div>
+  <p>দেশের অন্যতম বৃহৎ সরকারি কারিগরি শিক্ষাপ্রতিষ্ঠান। চার বছর মেয়াদি ডিপ্লোমা-ইন-ইঞ্জিনিয়ারিং শিক্ষার মাধ্যমে আমরা দক্ষ ও দায়িত্বশীল প্রকৌশলী গড়ে তুলি।</p>
+  <div class="cta"><a class="btn gold" href="#admission">ভর্তি সংক্রান্ত তথ্য <svg class="ic"><use href="#i-arrow"/></svg></a><a class="btn line" href="#tech">টেকনোলজিসমূহ</a></div>
+</div></div><span class="photo-tag"><svg class="ic"><use href="#i-pin"/></svg>একাডেমিক ও প্রশাসনিক ভবন</span></div>
+
+<div class="quick"><div class="wrap"><div>
+  <a class="q" href="#notice"><span><svg class="ic"><use href="#i-bell"/></svg></span>নোটিশ বোর্ড</a>
+  <a class="q" href="#syllabus"><span><svg class="ic"><use href="#i-file"/></svg></span>মিডটার্ম সিলেবাস</a>
+  <a class="q" href="#academic"><span><svg class="ic"><use href="#i-book"/></svg></span>একাডেমিক</a>
+  <a class="q" href="#teachers"><span><svg class="ic"><use href="#i-users"/></svg></span>শিক্ষকমণ্ডলী</a>
+  <a class="q" href="#career"><span><svg class="ic"><use href="#i-brief"/></svg></span>ক্যারিয়ার ও চাকরি</a>
+  <a class="q" href="#hostel"><span><svg class="ic"><use href="#i-home"/></svg></span>হোস্টেল</a>
+</div></div></div>
+
+<!-- নোটিশ + সিলেবাস -->
 <section id="notice"><div class="wrap grid2">
   <div class="card">
-    <div class="sh" style="margin-bottom:14px"><div><div class="tag">নোটিশ বোর্ড</div><h2>সর্বশেষ নোটিশ</h2></div><a class="btn l" href="#">সব নোটিশ →</a></div>
-    <div class="tabs"><span class="on">সব</span><span>ভর্তি</span><span>পরীক্ষা</span><span>রেজাল্ট</span><span>বৃত্তি</span><span>হোস্টেল</span></div>
-    <div class="notice"><div class="d"><b>০২</b>ডিসে</div><div class="t"><p>৪র্থ সেমিস্টারের মিডটার্ম পরীক্ষার রুটিন <span class="badge new">নতুন</span></p><small><span class="badge c">পরীক্ষা</span> · একাডেমিক শাখা</small></div><a class="dl" href="#">PDF ↓</a></div>
-    <div class="notice"><div class="d"><b>৩০</b>নভে</div><div class="t"><p>২০২৬-২৭ শিক্ষাবর্ষে ভর্তির বিজ্ঞপ্তি <span class="badge new">নতুন</span></p><small><span class="badge c">ভর্তি</span> · ভর্তি কমিটি</small></div><a class="dl" href="#">PDF ↓</a></div>
-    <div class="notice"><div class="d"><b>২৮</b>নভে</div><div class="t"><p>উপবৃত্তির আবেদনের শেষ তারিখ ১০ ডিসেম্বর</p><small><span class="badge c">বৃত্তি</span> · ছাত্রকল্যাণ শাখা</small></div><a class="dl" href="#">PDF ↓</a></div>
-    <div class="notice"><div class="d"><b>২০</b>নভে</div><div class="t"><p>৭ম সেমিস্টারের পর্ব সমাপনী রেজাল্ট প্রকাশ</p><small><span class="badge c">রেজাল্ট</span> · BTEB</small></div><a class="dl" href="#">PDF ↓</a></div>
+    <div class="sh" style="margin-bottom:14px"><div><div class="tag">নোটিশ বোর্ড</div><h2>সর্বশেষ নোটিশ</h2></div><a class="btn soft" href="#">সকল নোটিশ</a></div>
+    <div class="tabs"><span class="on">সব</span><span>ভর্তি</span><span>পরীক্ষা</span><span>ফলাফল</span><span>বৃত্তি</span><span>হোস্টেল</span></div>
+    <div class="notice"><div class="d"><b>০২</b>ডিসে</div><div class="t"><p>৪র্থ পর্বের মিডটার্ম পরীক্ষার সময়সূচি<span class="badge new">নতুন</span></p><small><span class="badge c">পরীক্ষা</span> · একাডেমিক শাখা</small></div><a class="dl" href="#"><svg class="ic"><use href="#i-down"/></svg>PDF</a></div>
+    <div class="notice"><div class="d"><b>৩০</b>নভে</div><div class="t"><p>১ম পর্বের শিক্ষার্থীদের ওরিয়েন্টেশন ক্লাস<span class="badge new">নতুন</span></p><small><span class="badge c">সাধারণ</span> · অধ্যক্ষের কার্যালয়</small></div><a class="dl" href="#"><svg class="ic"><use href="#i-down"/></svg>PDF</a></div>
+    <div class="notice"><div class="d"><b>২৮</b>নভে</div><div class="t"><p>উপবৃত্তির আবেদন জমা দেওয়ার শেষ তারিখ</p><small><span class="badge c">বৃত্তি</span> · ছাত্রকল্যাণ শাখা</small></div><a class="dl" href="#"><svg class="ic"><use href="#i-down"/></svg>PDF</a></div>
+    <div class="notice"><div class="d"><b>২০</b>নভে</div><div class="t"><p>৭ম পর্বের পর্ব সমাপনী পরীক্ষার ফলাফল</p><small><span class="badge c">ফলাফল</span> · BTEB</small></div><a class="dl" href="#"><svg class="ic"><use href="#i-down"/></svg>PDF</a></div>
   </div>
 
   <div class="card" id="syllabus">
-    <div class="tag" style="color:var(--green);font-weight:600;font-size:14px">সিলেবাস ও রিসোর্স</div>
-    <h2 style="color:var(--navy);font-size:26px">মিডটার্ম সিলেবাস</h2>
-    <p style="color:var(--muted);font-size:15px">বিভাগ আর সেমিস্টার বেছে নাও, সব বিষয়ের মিডটার্ম সিলেবাস এখানে পাবে।</p>
-    <div class="sel"><div><span><label>বিভাগ</label>কম্পিউটার</span>▾</div><div><span><label>সেমিস্টার</label>৪র্থ</span>▾</div></div>
-    <div class="file"><b class="pdf">PDF</b><span>ডাটা স্ট্রাকচার অ্যান্ড অ্যালগরিদম</span><a class="dl" href="#">↓</a></div>
-    <div class="file"><b class="pdf">PDF</b><span>ডিজিটাল ইলেকট্রনিক্স</span><a class="dl" href="#">↓</a></div>
-    <div class="file"><b class="pdf">PDF</b><span>ওয়েব ডিজাইন অ্যান্ড ডেভেলপমেন্ট</span><a class="dl" href="#">↓</a></div>
-    <div class="file"><b class="pdf">PDF</b><span>গণিত-৪</span><a class="dl" href="#">↓</a></div>
-    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-      <span class="badge c" style="font-size:13px;padding:6px 10px">📘 BTEB পূর্ণ সিলেবাস</span>
-      <span class="badge c" style="font-size:13px;padding:6px 10px">🗓️ ক্লাস রুটিন</span>
-      <span class="badge c" style="font-size:13px;padding:6px 10px">📄 বিভিন্ন ফরম</span>
-    </div>
+    <div class="tag">সিলেবাস ও রিসোর্স</div>
+    <h2 style="color:var(--green-d);font-size:27px">মিডটার্ম সিলেবাস</h2>
+    <p style="color:var(--muted);font-size:15px">টেকনোলজি ও পর্ব নির্বাচন করলে সংশ্লিষ্ট সব বিষয়ের মিডটার্ম সিলেবাস পাওয়া যাবে।</p>
+    <div class="sel"><div><span><label>টেকনোলজি</label>কম্পিউটার</span>▾</div><div><span><label>পর্ব</label>৪র্থ</span>▾</div></div>
+    <div class="file"><b class="pdf">PDF</b><span>ডাটা স্ট্রাকচার অ্যান্ড অ্যালগরিদম</span><a class="dl" href="#"><svg class="ic"><use href="#i-down"/></svg></a></div>
+    <div class="file"><b class="pdf">PDF</b><span>ডিজিটাল ইলেকট্রনিক্স</span><a class="dl" href="#"><svg class="ic"><use href="#i-down"/></svg></a></div>
+    <div class="file"><b class="pdf">PDF</b><span>ওয়েব ডিজাইন অ্যান্ড ডেভেলপমেন্ট</span><a class="dl" href="#"><svg class="ic"><use href="#i-down"/></svg></a></div>
+    <div class="file"><b class="pdf">PDF</b><span>গণিত-৪</span><a class="dl" href="#"><svg class="ic"><use href="#i-down"/></svg></a></div>
+    <div class="chips"><span>BTEB পূর্ণাঙ্গ সিলেবাস</span><span>ক্লাস রুটিন</span><span>আবেদন ফরম</span></div>
   </div>
 </div></section>
 
-<!-- WHY + ADMISSION -->
+<!-- কেন এখানে + ভর্তি -->
 <section class="why" id="admission"><div class="wrap">
-  <div class="sh"><div><div class="tag">ভর্তিচ্ছুদের জন্য</div><h2>কেন বগুড়া পলিটেকনিকে পড়বে?</h2></div><p>ভর্তি হওয়ার আগে যা জানা দরকার</p></div>
+  <div class="sh"><div><div class="tag">ভর্তিচ্ছুদের জন্য</div><h2>কেন বগুড়া পলিটেকনিক ইনস্টিটিউট</h2></div><p>ভর্তির আগে যা জানা প্রয়োজন</p></div>
   <div class="g4">
-    <div class="feat"><i>🔬</i><h3>আধুনিক ল্যাব</h3><p>প্রতিটা বিভাগে হাতে-কলমে শেখার জন্য সাজানো ল্যাব আর ওয়ার্কশপ।</p></div>
-    <div class="feat"><i>👨‍🏫</i><h3>অভিজ্ঞ শিক্ষক</h3><p>ইঞ্জিনিয়ারিং ব্যাকগ্রাউন্ডের প্রশিক্ষিত শিক্ষকরা পড়ান।</p></div>
-    <div class="feat"><i>💰</i><h3>কম খরচ ও উপবৃত্তি</h3><p>সরকারি প্রতিষ্ঠান তাই খরচ কম, সাথে সরকারি উপবৃত্তির সুবিধা।</p></div>
-    <div class="feat"><i>🚀</i><h3>চাকরির সুযোগ</h3><p>সরকারি উপ-সহকারী প্রকৌশলী পদ থেকে বেসরকারি শিল্পখাত পর্যন্ত সুযোগ।</p></div>
+    <div class="feat"><svg class="ic"><use href="#i-wrench"/></svg><h3>হাতে-কলমে শিক্ষা</h3><p>প্রতিটি টেকনোলজির জন্য সুসজ্জিত ল্যাব ও ওয়ার্কশপ।</p></div>
+    <div class="feat"><svg class="ic"><use href="#i-award"/></svg><h3>অভিজ্ঞ শিক্ষকমণ্ডলী</h3><p>প্রকৌশল পটভূমির প্রশিক্ষিত ও নিবেদিত শিক্ষক।</p></div>
+    <div class="feat"><svg class="ic"><use href="#i-coins"/></svg><h3>স্বল্প খরচ ও উপবৃত্তি</h3><p>সরকারি প্রতিষ্ঠান হওয়ায় কম খরচে পড়াশোনা, সাথে উপবৃত্তির সুযোগ।</p></div>
+    <div class="feat"><svg class="ic"><use href="#i-rocket"/></svg><h3>উজ্জ্বল ক্যারিয়ার</h3><p>সরকারি ও বেসরকারি খাতে চাকরি এবং উচ্চশিক্ষার পথ খোলা।</p></div>
   </div>
   <div class="steps">
-    <div class="step"><b>১</b><h4>যোগ্যতা যাচাই</h4><p>SSC বা সমমান পাশ, নির্ধারিত GPA</p></div>
-    <div class="step"><b>২</b><h4>অনলাইনে আবেদন</h4><p>BTEB ভর্তি পোর্টালে আবেদন</p></div>
-    <div class="step"><b>৩</b><h4>মেধাতালিকা</h4><p>ফলাফল দেখো, বিভাগ নির্বাচন</p></div>
-    <div class="step"><b>৪</b><h4>ভর্তি নিশ্চিত</h4><p>কাগজপত্র জমা আর ফি পরিশোধ</p></div>
+    <div class="step"><b>১</b><h4>যোগ্যতা যাচাই</h4><p>এসএসসি বা সমমান পরীক্ষায় উত্তীর্ণ</p></div>
+    <div class="step"><b>২</b><h4>অনলাইনে আবেদন</h4><p>বিটিইবির ভর্তি পোর্টালের মাধ্যমে</p></div>
+    <div class="step"><b>৩</b><h4>মেধাতালিকা</h4><p>ফলাফল দেখে টেকনোলজি নির্ধারণ</p></div>
+    <div class="step"><b>৪</b><h4>ভর্তি সম্পন্ন</h4><p>কাগজপত্র জমা ও ফি পরিশোধ</p></div>
   </div>
 </div></section>
 
-<!-- DEPARTMENTS -->
-<section id="dept"><div class="wrap">
-  <div class="sh"><div><div class="tag">টেকনোলজি</div><h2>আমাদের বিভাগসমূহ</h2></div><a class="btn l" href="#">সব বিভাগ →</a></div>
-  <div class="g3">
-    <div class="dept"><i class="c2">💻</i><div><h3>কম্পিউটার টেকনোলজি</h3><p>প্রোগ্রামিং, নেটওয়ার্কিং, ওয়েব ডেভেলপমেন্ট</p><div class="m">২ শিফট · ল্যাব ৪টা</div></div></div>
-    <div class="dept"><i class="c3">🏗️</i><div><h3>সিভিল টেকনোলজি</h3><p>নির্মাণ, সার্ভে, স্ট্রাকচার ডিজাইন</p><div class="m">২ শিফট · ল্যাব ৫টা</div></div></div>
-    <div class="dept"><i class="c1">⚡</i><div><h3>ইলেকট্রিক্যাল টেকনোলজি</h3><p>পাওয়ার সিস্টেম, ওয়্যারিং, মেশিন</p><div class="m">২ শিফট · ল্যাব ৪টা</div></div></div>
-    <div class="dept"><i class="c4">⚙️</i><div><h3>মেকানিক্যাল টেকনোলজি</h3><p>মেশিন শপ, ওয়েল্ডিং, অটোক্যাড</p><div class="m">২ শিফট · ওয়ার্কশপ ৬টা</div></div></div>
-    <div class="dept"><i class="c5">📡</i><div><h3>ইলেকট্রনিক্স টেকনোলজি</h3><p>সার্কিট, মাইক্রোকন্ট্রোলার, টেলিকম</p><div class="m">২ শিফট · ল্যাব ৩টা</div></div></div>
-    <div class="dept"><i class="c6">🔋</i><div><h3>পাওয়ার টেকনোলজি</h3><p>পাওয়ার প্ল্যান্ট, জেনারেটর, এনার্জি</p><div class="m">২ শিফট · ল্যাব ৩টা</div></div></div>
+<!-- টেকনোলজি -->
+<section id="tech"><div class="wrap">
+  <div class="sh"><div><div class="tag">ডিপ্লোমা-ইন-ইঞ্জিনিয়ারিং</div><h2>আমাদের টেকনোলজিসমূহ</h2></div><p>প্রতিটি টেকনোলজির নিজস্ব পাতায় পাঠ্যক্রম, ল্যাব ও শিক্ষকদের তথ্য</p></div>
+  <div class="g4">
+    <a class="dept" href="#"><span><svg class="ic"><use href="#t-civil"/></svg></span><h3>সিভিল টেকনোলজি</h3><p>নির্মাণ, জরিপ ও কাঠামো নকশা</p><b style="color:var(--green);font-size:14px">বিস্তারিত →</b></a>
+    <a class="dept" href="#"><span><svg class="ic"><use href="#t-elec"/></svg></span><h3>ইলেকট্রিক্যাল টেকনোলজি</h3><p>বিদ্যুৎ ব্যবস্থা, ওয়্যারিং ও মেশিন</p><b style="color:var(--green);font-size:14px">বিস্তারিত →</b></a>
+    <a class="dept" href="#"><span><svg class="ic"><use href="#t-mech"/></svg></span><h3>মেকানিক্যাল টেকনোলজি</h3><p>মেশিন শপ, ওয়েল্ডিং ও উৎপাদন</p><b style="color:var(--green);font-size:14px">বিস্তারিত →</b></a>
+    <a class="dept" href="#"><span><svg class="ic"><use href="#t-power"/></svg></span><h3>পাওয়ার টেকনোলজি</h3><p>বিদ্যুৎকেন্দ্র, জেনারেটর ও জ্বালানি</p><b style="color:var(--green);font-size:14px">বিস্তারিত →</b></a>
+    <a class="dept" href="#"><span><svg class="ic"><use href="#t-etx"/></svg></span><h3>ইলেকট্রনিক্স টেকনোলজি</h3><p>সার্কিট, মাইক্রোকন্ট্রোলার ও টেলিকম</p><b style="color:var(--green);font-size:14px">বিস্তারিত →</b></a>
+    <a class="dept" href="#"><span><svg class="ic"><use href="#t-cmt"/></svg></span><h3>কম্পিউটার টেকনোলজি</h3><p>প্রোগ্রামিং, নেটওয়ার্কিং ও ওয়েব</p><b style="color:var(--green);font-size:14px">বিস্তারিত →</b></a>
+    <a class="dept" href="#"><span><svg class="ic"><use href="#t-rac"/></svg></span><h3>রেফ্রিজারেশন অ্যান্ড এয়ার কন্ডিশনিং</h3><p>শীতলীকরণ ও শীতাতপ নিয়ন্ত্রণ ব্যবস্থা</p><b style="color:var(--green);font-size:14px">বিস্তারিত →</b></a>
+    <a class="dept" href="#"><span><svg class="ic"><use href="#t-mine"/></svg></span><h3>মাইনিং অ্যান্ড মাইন সার্ভে টেকনোলজি</h3><p>খনিজ অনুসন্ধান, খনন ও জরিপ</p><b style="color:var(--green);font-size:14px">বিস্তারিত →</b></a>
   </div>
 </div></section>
 
-<!-- ACADEMIC -->
-<section id="academic" style="background:#fff"><div class="wrap">
-  <div class="sh"><div><div class="tag">একাডেমিক তথ্য</div><h2>৮ সেমিস্টার · ৪ বছর</h2></div><p>সেমিস্টারে ক্লিক করলে সেই সেমিস্টারের বিষয়গুলো দেখা যাবে</p></div>
+<!-- একাডেমিক -->
+<section class="academic" id="academic"><div class="wrap">
+  <div class="sh"><div><div class="tag">একাডেমিক তথ্য</div><h2>৮ পর্ব, ৪ বছর</h2></div><p>পর্ব নির্বাচন করলে সেই পর্বের বিষয়গুলো দেখা যাবে</p></div>
   <div class="sems">
-    <div class="sem"><b>১ম</b>সেমিস্টার</div><div class="sem"><b>২য়</b>সেমিস্টার</div><div class="sem"><b>৩য়</b>সেমিস্টার</div><div class="sem on"><b>৪র্থ</b>সেমিস্টার</div>
-    <div class="sem"><b>৫ম</b>সেমিস্টার</div><div class="sem"><b>৬ষ্ঠ</b>সেমিস্টার</div><div class="sem"><b>৭ম</b>সেমিস্টার</div><div class="sem ia"><b>৮ম</b>ইন্ডাস্ট্রিয়াল</div>
+    <div class="sem"><b>১ম</b>পর্ব</div><div class="sem"><b>২য়</b>পর্ব</div><div class="sem"><b>৩য়</b>পর্ব</div><div class="sem on"><b>৪র্থ</b>পর্ব</div>
+    <div class="sem"><b>৫ম</b>পর্ব</div><div class="sem"><b>৬ষ্ঠ</b>পর্ব</div><div class="sem"><b>৭ম</b>পর্ব</div><div class="sem ia"><b>৮ম</b>ইন্ডাস্ট্রিয়াল</div>
   </div>
   <div class="subj">
     <div><span>ডাটা স্ট্রাকচার অ্যান্ড অ্যালগরিদম</span><small>তত্ত্ব + ব্যবহারিক</small></div>
     <div><span>ডিজিটাল ইলেকট্রনিক্স</span><small>তত্ত্ব + ব্যবহারিক</small></div>
     <div><span>ওয়েব ডিজাইন অ্যান্ড ডেভেলপমেন্ট</span><small>তত্ত্ব + ব্যবহারিক</small></div>
     <div><span>কম্পিউটার আর্কিটেকচার</span><small>তত্ত্ব + ব্যবহারিক</small></div>
-    <div><span>গণিত-৪</span><small>তত্ত্ব + ব্যবহারিক</small></div>
-    <div><span>বিজনেস কমিউনিকেশন</span><small>তত্ত্ব + ব্যবহারিক</small></div>
+    <div><span>গণিত-৪</span><small>তত্ত্ব</small></div>
+    <div><span>বিজনেস কমিউনিকেশন</span><small>তত্ত্ব</small></div>
   </div>
 </div></section>
 
-<!-- TEACHERS -->
+<!-- শিক্ষক -->
 <section id="teachers"><div class="wrap">
-  <div class="sh"><div><div class="tag">শিক্ষক ডিরেক্টরি</div><h2>আমাদের শিক্ষকবৃন্দ</h2></div><a class="btn l" href="#">সবাইকে দেখো →</a></div>
-  <div class="search"><div class="in">🔍 শিক্ষকের নাম লিখে খোঁজো...</div><div class="f">বিভাগ: সব ▾</div></div>
+  <div class="sh"><div><div class="tag">শিক্ষক ডিরেক্টরি</div><h2>আমাদের শিক্ষকমণ্ডলী</h2></div><a class="btn soft" href="#">সম্পূর্ণ তালিকা</a></div>
+  <div class="search"><div class="in"><svg class="ic"><use href="#i-search"/></svg>শিক্ষকের নাম লিখে খুঁজুন</div><div class="f">টেকনোলজি: সব ▾</div></div>
   <div class="g4">
-    <div class="teach"><div class="av" style="background:#13315c">ক</div><h4>শিক্ষকের নাম</h4><p>অধ্যক্ষ</p><div class="c"><span>📞 কল</span><span>✉️ ইমেইল</span></div></div>
-    <div class="teach"><div class="av" style="background:#006a4e">খ</div><h4>শিক্ষকের নাম</h4><p>চিফ ইন্সট্রাক্টর · কম্পিউটার</p><div class="c"><span>📞 কল</span><span>✉️ ইমেইল</span></div></div>
-    <div class="teach"><div class="av" style="background:#c9772e">গ</div><h4>শিক্ষকের নাম</h4><p>ইন্সট্রাক্টর · সিভিল</p><div class="c"><span>📞 কল</span><span>✉️ ইমেইল</span></div></div>
-    <div class="teach"><div class="av" style="background:#6b4fbb">ঘ</div><h4>শিক্ষকের নাম</h4><p>জুনিয়র ইন্সট্রাক্টর · ইলেকট্রিক্যাল</p><div class="c"><span>📞 কল</span><span>✉️ ইমেইল</span></div></div>
+    <div class="teach"><div class="av" style="background:var(--green)">ক</div><h4>শিক্ষকের নাম</h4><p>অধ্যক্ষ</p><div class="c"><span><svg class="ic"><use href="#i-phone"/></svg></span><span><svg class="ic"><use href="#i-mail"/></svg></span></div></div>
+    <div class="teach"><div class="av" style="background:var(--maroon)">খ</div><h4>শিক্ষকের নাম</h4><p>চিফ ইন্সট্রাক্টর · কম্পিউটার</p><div class="c"><span><svg class="ic"><use href="#i-phone"/></svg></span><span><svg class="ic"><use href="#i-mail"/></svg></span></div></div>
+    <div class="teach"><div class="av" style="background:#b07c10">গ</div><h4>শিক্ষকের নাম</h4><p>ইন্সট্রাক্টর · সিভিল</p><div class="c"><span><svg class="ic"><use href="#i-phone"/></svg></span><span><svg class="ic"><use href="#i-mail"/></svg></span></div></div>
+    <div class="teach"><div class="av" style="background:var(--green-d)">ঘ</div><h4>শিক্ষকের নাম</h4><p>জুনিয়র ইন্সট্রাক্টর · ইলেকট্রিক্যাল</p><div class="c"><span><svg class="ic"><use href="#i-phone"/></svg></span><span><svg class="ic"><use href="#i-mail"/></svg></span></div></div>
   </div>
 </div></section>
 
-<!-- CAREER -->
+<!-- ক্যারিয়ার -->
 <section class="career" id="career"><div class="wrap">
-  <div class="sh"><div><div class="tag" style="color:#7fe0bd">ক্যারিয়ার গাইডলাইন ও জব প্লেসমেন্ট</div><h2>ডিপ্লোমা শেষে কী করবে?</h2></div><p>বিভাগ অনুযায়ী চাকরির সুযোগ আর সার্কুলারের উৎস</p></div>
+  <div class="sh"><div><div class="tag">ক্যারিয়ার গাইডলাইন ও জব প্লেসমেন্ট</div><h2>ডিপ্লোমা শেষে কোন পথে</h2></div><p>টেকনোলজি অনুযায়ী চাকরির সুযোগ ও সার্কুলারের উৎস</p></div>
   <div class="g3">
-    <div class="cc"><h3>💻 কম্পিউটার</h3><ul>
+    <div class="cc"><h3><svg class="ic"><use href="#t-cmt"/></svg>কম্পিউটার</h3><ul>
       <li>উপ-সহকারী প্রকৌশলী (আইসিটি)<small>সরকারি</small></li>
-      <li>সফটওয়্যার বা ওয়েব ডেভেলপার<small>বেসরকারি</small></li>
+      <li>সফটওয়্যার ও ওয়েব ডেভেলপার<small>বেসরকারি</small></li>
       <li>নেটওয়ার্ক টেকনিশিয়ান<small>বেসরকারি</small></li>
-      <li>ফ্রিল্যান্সিং<small>নিজস্ব</small></li></ul></div>
-    <div class="cc"><h3>🏗️ সিভিল</h3><ul>
-      <li>উপ-সহকারী প্রকৌশলী (LGED, PWD)<small>সরকারি</small></li>
+      <li>ফ্রিল্যান্সিং ও উদ্যোক্তা<small>স্বনির্ভর</small></li></ul></div>
+    <div class="cc"><h3><svg class="ic"><use href="#t-civil"/></svg>সিভিল</h3><ul>
+      <li>উপ-সহকারী প্রকৌশলী (এলজিইডি, গণপূর্ত)<small>সরকারি</small></li>
       <li>সাইট ইঞ্জিনিয়ার<small>বেসরকারি</small></li>
-      <li>সার্ভেয়ার / এস্টিমেটর<small>বেসরকারি</small></li>
+      <li>সার্ভেয়ার ও এস্টিমেটর<small>বেসরকারি</small></li>
       <li>অটোক্যাড ড্রাফটসম্যান<small>বেসরকারি</small></li></ul></div>
-    <div class="cc"><h3>⚡ ইলেকট্রিক্যাল</h3><ul>
-      <li>উপ-সহকারী প্রকৌশলী (BPDB, REB)<small>সরকারি</small></li>
+    <div class="cc"><h3><svg class="ic"><use href="#t-elec"/></svg>ইলেকট্রিক্যাল ও পাওয়ার</h3><ul>
+      <li>উপ-সহকারী প্রকৌশলী (পিডিবি, আরইবি)<small>সরকারি</small></li>
       <li>সাবস্টেশন অপারেটর<small>সরকারি</small></li>
       <li>মেইনটেন্যান্স ইঞ্জিনিয়ার<small>বেসরকারি</small></li>
-      <li>সোলার টেকনিশিয়ান<small>বেসরকারি</small></li></ul></div>
+      <li>সোলার সিস্টেম টেকনিশিয়ান<small>বেসরকারি</small></li></ul></div>
   </div>
-  <h3 style="margin-top:32px;font-size:20px">📰 চাকরির সার্কুলার কোথায় পাবে</h3>
+  <h3 class="sub">চাকরির সার্কুলার কোথায় পাবেন</h3>
   <div class="jobs">
-    <div class="job"><i class="c1" style="color:var(--green)">TT</i><div><b>Teletalk সরকারি চাকরি</b><small>alljobs.teletalk.com.bd</small></div></div>
-    <div class="job"><i class="c2" style="color:var(--navy)">PSC</i><div><b>বাংলাদেশ সরকারি কর্ম কমিশন</b><small>bpsc.gov.bd</small></div></div>
-    <div class="job"><i class="c3" style="color:#b0621d">BD</i><div><b>bdjobs</b><small>বেসরকারি চাকরি</small></div></div>
-    <div class="job"><i class="c4" style="color:var(--red)">🏢</i><div><b>প্রতিষ্ঠানের জব সেল</b><small>ইন্টার্নশিপ ও জব ফেয়ার</small></div></div>
+    <div class="job"><i>TT</i><div><b>টেলিটক সরকারি চাকরি</b><small>alljobs.teletalk.com.bd</small></div></div>
+    <div class="job"><i>PSC</i><div><b>বাংলাদেশ সরকারি কর্ম কমিশন</b><small>bpsc.gov.bd</small></div></div>
+    <div class="job"><i>BD</i><div><b>বিডিজবস</b><small>বেসরকারি চাকরি</small></div></div>
+    <div class="job"><i><svg class="ic"><use href="#i-brief"/></svg></i><div><b>প্রতিষ্ঠানের জব সেল</b><small>ইন্টার্নশিপ ও জব ফেয়ার</small></div></div>
   </div>
-  <div class="higher"><span style="font-size:30px">🎓</span><div><b>উচ্চশিক্ষার সুযোগ</b><div style="color:#c7d3e3;font-size:15px">DUET-এ BSc ইঞ্জিনিয়ারিং, বিভিন্ন বিশ্ববিদ্যালয়ের ডিপ্লোমাধারীদের জন্য BSc (ইভনিং বা ক্রেডিট ট্রান্সফার) প্রোগ্রাম</div></div></div>
+  <div class="higher"><svg class="ic"><use href="#i-cap"/></svg><div><b>উচ্চশিক্ষার সুযোগ</b><div>ডুয়েটে বিএসসি ইঞ্জিনিয়ারিং এবং বিভিন্ন বিশ্ববিদ্যালয়ে ডিপ্লোমাধারীদের জন্য বিএসসি প্রোগ্রাম</div></div></div>
 </div></section>
 
-<!-- HOSTEL -->
+<!-- হোস্টেল -->
 <section id="hostel"><div class="wrap">
-  <div class="sh"><div><div class="tag">আবাসন</div><h2>হোস্টেল তথ্য</h2></div></div>
+  <div class="sh"><div><div class="tag">আবাসন</div><h2>হোস্টেল তথ্য</h2></div><p>আবেদনের নিয়ম ও যোগাযোগ</p></div>
   <div class="hostel">
-    <div class="card"><h3 style="color:var(--navy)">🏠 ছাত্র হোস্টেল</h3>
-      <div class="hs"><div><b>৩০০</b><span>সিট</span></div><div><b>৳XXX</b><span>মাসিক খরচ</span></div><div><b>২টা</b><span>ভবন</span></div></div>
-      <ul class="chk"><li>ডাইনিং আর রিডিং রুম</li><li>Wi-Fi আর ২৪ ঘণ্টা নিরাপত্তা</li><li>আবেদন: ভর্তির পর অফিসে ফরম জমা</li></ul></div>
-    <div class="card"><h3 style="color:var(--navy)">🏡 ছাত্রী হোস্টেল</h3>
-      <div class="hs"><div><b>১৫০</b><span>সিট</span></div><div><b>৳XXX</b><span>মাসিক খরচ</span></div><div><b>১টা</b><span>ভবন</span></div></div>
-      <ul class="chk"><li>নিরাপদ আর সিসিটিভিসহ ক্যাম্পাস</li><li>ডাইনিং আর কমন রুম</li><li>হোস্টেল সুপার: ০১৭XX-XXXXXX</li></ul></div>
+    <div class="card"><h3><svg class="ic"><use href="#i-home"/></svg>ছাত্র হোস্টেল</h3>
+      <ul class="chk"><li>ডাইনিং ও পাঠকক্ষের ব্যবস্থা</li><li>সার্বক্ষণিক নিরাপত্তা</li><li>ভর্তির পর নির্ধারিত ফরমে অফিসে আবেদন</li><li>হোস্টেল সুপার: ০১৭XX-XXXXXX</li></ul></div>
+    <div class="card"><h3><svg class="ic"><use href="#i-home"/></svg>ছাত্রী হোস্টেল</h3>
+      <ul class="chk"><li>নিরাপদ ও সিসিটিভি নজরদারিতে থাকা আবাসন</li><li>ডাইনিং ও কমন রুম</li><li>ভর্তির পর নির্ধারিত ফরমে অফিসে আবেদন</li><li>হোস্টেল সুপার: ০১৭XX-XXXXXX</li></ul></div>
   </div>
 </div></section>
 
-<!-- FAQ + CONTACT -->
-<section id="contact" style="background:#fff"><div class="wrap grid2">
+<!-- যোগাযোগ -->
+<section class="contact" id="contact"><div class="wrap grid2">
   <div>
-    <div class="tag" style="color:var(--green);font-weight:600;font-size:14px">লোকেশন ও যোগাযোগ</div>
-    <h2 style="color:var(--navy);font-size:30px;margin-bottom:16px">আমাদের খুঁজে পাবে এখানে</h2>
-    <div class="map"><div class="pin">📍 বগুড়া পলিটেকনিক ইনস্টিটিউট</div></div>
+    <div class="tag">লোকেশন ও যোগাযোগ</div>
+    <h2 style="color:var(--green-d);font-size:32px;margin-bottom:16px">আমাদের ঠিকানা</h2>
+    <div class="map"><div class="pin"><svg class="ic"><use href="#i-pin"/></svg>বগুড়া পলিটেকনিক ইনস্টিটিউট</div></div>
   </div>
-  <div>
-    <div class="ci" style="border:0"><i>📍</i><div><small>ঠিকানা</small><b>[পূর্ণ ঠিকানা], বগুড়া</b></div></div>
-    <div class="ci"><i>📞</i><div><small>ফোন</small><b>০৫১-XXXXXX</b></div></div>
-    <div class="ci"><i>✉️</i><div><small>ইমেইল</small><b>info@bogura.polytech.gov.bd</b></div></div>
-    <div class="ci"><i>🕘</i><div><small>অফিস সময়</small><b>রবি থেকে বৃহস্পতি, সকাল ৯টা থেকে বিকাল ৫টা</b></div></div>
-    <h3 style="color:var(--navy);margin:18px 0 10px">সাধারণ প্রশ্ন</h3>
-    <div class="faq"><div>ভর্তির জন্য কত GPA লাগে? <span>＋</span></div><div>হোস্টেলে সিট পাওয়ার নিয়ম কী? <span>＋</span></div><div>উপবৃত্তি কারা পায়? <span>＋</span></div></div>
+  <div style="padding-top:8px">
+    <div class="ci" style="border:0"><span><svg class="ic"><use href="#i-pin"/></svg></span><div><small>ঠিকানা</small><b>শেরপুর রোড, বগুড়া</b></div></div>
+    <div class="ci"><span><svg class="ic"><use href="#i-phone"/></svg></span><div><small>ফোন</small><b>০৫১-XXXXXX</b></div></div>
+    <div class="ci"><span><svg class="ic"><use href="#i-mail"/></svg></span><div><small>ইমেইল</small><b>info@bogura.polytech.gov.bd</b></div></div>
+    <div class="ci"><span><svg class="ic"><use href="#i-clock"/></svg></span><div><small>অফিস সময়</small><b>রবি থেকে বৃহস্পতিবার, সকাল ৯টা থেকে বিকাল ৫টা</b></div></div>
+    <h3 style="color:var(--green-d);margin:18px 0 10px;font-size:20px">সাধারণ জিজ্ঞাসা</h3>
+    <div class="faq"><div>ভর্তির যোগ্যতা কী?<span>+</span></div><div>হোস্টেলে আসন পাওয়ার নিয়ম কী?<span>+</span></div><div>উপবৃত্তি কারা পায়?<span>+</span></div></div>
   </div>
 </div></section>
 
 <footer><div class="wrap">
-  <div>
-    <div><h5>বগুড়া পলিটেকনিক ইনস্টিটিউট</h5><p>কারিগরি শিক্ষা অধিদপ্তরের অধীনে একটা সরকারি প্রতিষ্ঠান।</p></div>
-    <div><h5>শিক্ষার্থী</h5><ul><li>নোটিশ</li><li>মিডটার্ম সিলেবাস</li><li>ক্লাস রুটিন</li></ul></div>
-    <div><h5>প্রতিষ্ঠান</h5><ul><li>পরিচিতি</li><li>শিক্ষক</li><li>হোস্টেল</li></ul></div>
+  <div class="cols">
+    <div class="brand"><img src="logo.png" alt=""><div><h5>বগুড়া পলিটেকনিক ইনস্টিটিউট</h5><p>কারিগরি শিক্ষা অধিদপ্তরের অধীন একটি সরকারি কারিগরি শিক্ষাপ্রতিষ্ঠান।</p></div></div>
+    <div><h5>শিক্ষার্থী</h5><ul><li>নোটিশ বোর্ড</li><li>মিডটার্ম সিলেবাস</li><li>ক্লাস রুটিন</li></ul></div>
+    <div><h5>প্রতিষ্ঠান</h5><ul><li>পরিচিতি</li><li>শিক্ষকমণ্ডলী</li><li>হোস্টেল</li></ul></div>
     <div><h5>সরকারি তথ্য</h5><ul><li>সিটিজেন চার্টার</li><li>তথ্য অধিকার</li><li>অভিযোগ প্রতিকার</li></ul></div>
   </div>
   <div class="bt"><span>© ২০২৬ বগুড়া পলিটেকনিক ইনস্টিটিউট</span><span>প্রস্তাবিত নমুনা ডিজাইন</span></div>
