@@ -32,8 +32,11 @@ nav a{color:var(--navy2)} nav a.on{color:var(--green);border-bottom:2px solid va
 .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:10px;font-weight:600;font-size:15px}
 .btn.g{background:var(--green);color:#fff} .btn.o{border:1.5px solid #fff;color:#fff} .btn.l{background:var(--green-l);color:var(--green)}
 /* hero */
-.hero{background:radial-gradient(1000px 400px at 85% 20%,rgba(0,106,78,.55),transparent),linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:64px 0 90px}
-.hero .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center}
+.hero{position:relative;color:#fff;padding:90px 0 130px;min-height:600px;
+  background:linear-gradient(90deg,rgba(8,26,49,.95) 0%,rgba(11,37,69,.82) 38%,rgba(11,37,69,.25) 70%,rgba(11,37,69,.05) 100%),
+  url("campus-placeholder.svg") center/cover no-repeat;}
+.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
+.photo-tag{position:absolute;right:24px;bottom:70px;background:rgba(8,26,49,.75);color:#fff;font-size:13px;padding:6px 14px;border-radius:99px;border:1px dashed rgba(255,255,255,.6)}
 .pill{display:inline-block;background:rgba(244,162,89,.18);color:var(--accent);padding:4px 14px;border-radius:99px;font-size:14px;font-weight:600;margin-bottom:16px}
 .hero h1{font-size:46px;line-height:1.25;font-weight:700}
 .hero h1 span{color:#7fe0bd}
@@ -149,7 +152,7 @@ footer .bt{border-top:1px solid #1c3050;margin-top:28px;padding-top:16px;display
   nav,.top .r,.hbtn .btn{display:none}
   header.main .wrap{height:64px} .logo b{font-size:16px}
   .hbtn{margin-left:auto}
-  .hero{padding:36px 0 70px} .hero .wrap,.grid2,.hostel{grid-template-columns:1fr}
+  .hero{padding:40px 0 110px;min-height:520px;background:linear-gradient(180deg,rgba(8,26,49,.92) 0%,rgba(11,37,69,.7) 55%,rgba(11,37,69,.1) 100%),url("campus-placeholder.svg") 60% 100%/auto 70% no-repeat,#7fb6e0} .photo-tag{bottom:60px;right:16px} .hero .wrap,.grid2,.hostel{grid-template-columns:1fr}
   .hero h1{font-size:30px} .hero p{font-size:16px} .hero-card{display:none}
   .stats .wrap{grid-template-columns:repeat(2,1fr);row-gap:16px} .stat:nth-child(2){border:0}
   .quick{grid-template-columns:repeat(3,1fr);gap:10px} .q{font-size:14px;padding:14px 6px}
@@ -183,13 +186,8 @@ footer .bt{border-top:1px solid #1c3050;margin-top:28px;padding-top:16px;display
     <p>৪ বছর মেয়াদি ডিপ্লোমা-ইন-ইঞ্জিনিয়ারিং। আধুনিক ল্যাব, অভিজ্ঞ শিক্ষক আর হাতে-কলমে প্রশিক্ষণে পাশ করার পর সরকারি ও বেসরকারি খাতে চাকরির বড় সুযোগ।</p>
     <div class="hero-cta"><a class="btn g" href="#admission">ভর্তির নিয়ম দেখো →</a><a class="btn o" href="#dept">বিভাগসমূহ</a></div>
   </div>
-  <div class="hero-card">
-    <h4>📢 সর্বশেষ নোটিশ</h4>
-    <div class="n"><div class="d"><b>০২</b>ডিসে</div><div><p>৪র্থ সেমিস্টারের মিডটার্ম পরীক্ষার রুটিন প্রকাশ</p><small>পরীক্ষা</small></div></div>
-    <div class="n"><div class="d"><b>২৮</b>নভে</div><div><p>উপবৃত্তির আবেদনের শেষ তারিখ ১০ ডিসেম্বর</p><small>বৃত্তি</small></div></div>
-    <div class="n"><div class="d"><b>২৫</b>নভে</div><div><p>নতুন হোস্টেল সিট বরাদ্দের তালিকা</p><small>হোস্টেল</small></div></div>
-  </div>
-</div></div>
+  <div></div>
+</div><span class="photo-tag">📷 এখানে প্রতিষ্ঠানের আসল ছবি বসবে</span></div>
 
 <div class="stats"><div class="wrap">
   <div class="stat"><b>৭+</b><span>টেকনোলজি</span></div>
