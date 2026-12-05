@@ -94,10 +94,8 @@ export function SiteFooter() {
           <span className="text-xs font-semibold uppercase tracking-[.2em] text-slate-400">Designed &amp; developed by</span>
           <a href="https://aviobd.shop" target="_blank" rel="noopener" aria-label="AVIO — visit aviobd.shop" className="avio-credit group">
             <span aria-hidden className="avio-credit-glow" />
-            <span className="relative flex items-center gap-2.5 rounded-full bg-[#0b1020] px-4 py-2">
+            <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-[#0b1020]">
               <Image src="/brand/avio-mark.png" alt="" width={26} height={25} className="h-6 w-auto transition-transform duration-300 group-hover:scale-110" />
-              <span className="bg-gradient-to-r from-violet-400 via-blue-400 to-sky-300 bg-clip-text text-base font-extrabold tracking-[.18em] text-transparent">AVIO</span>
-              <span className="text-xs font-medium text-slate-400 group-hover:text-slate-200">aviobd.shop</span>
             </span>
           </a>
         </div>
