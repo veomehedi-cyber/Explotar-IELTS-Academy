@@ -44,16 +44,21 @@ export default async function MyMockTestsPage() {
                 <li key={t.id} className="flex flex-col rounded-xl border border-slate-200 p-5">
                   <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-primary">
                     {t.module} · <Clock size={13} aria-hidden /> {t.durationMinutes} min
+                    <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] ${t.isPublic ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{t.isPublic ? "Free" : t.canTake ? "Unlocked" : "🔒 Students only"}</span>
                   </p>
                   <h3 className="mt-2 font-bold text-slate-950">{t.title}</h3>
                   {t.description && <p className="mt-1 text-sm text-slate-600">{t.description}</p>}
                   <div className="mt-4 flex items-center justify-between gap-3 pt-1">
-                    <Link
-                      href={`/mock-test/${t.slug}`}
-                      className={`inline-flex min-h-tap items-center rounded-full px-5 text-sm font-semibold ${open ? "bg-amber-50 text-amber-800 hover:bg-amber-100" : "bg-primary text-white hover:bg-rose-700"}`}
-                    >
-                      {open ? "Continue" : bestHere != null ? "Retake" : "Start test"}
-                    </Link>
+                    {t.canTake ? (
+                      <Link
+                        href={`/mock-test/${t.slug}`}
+                        className={`inline-flex min-h-tap items-center rounded-full px-5 text-sm font-semibold ${open ? "bg-amber-50 text-amber-800 hover:bg-amber-100" : "bg-primary text-white hover:bg-rose-700"}`}
+                      >
+                        {open ? "Continue" : bestHere != null ? "Retake" : "Start test"}
+                      </Link>
+                    ) : (
+                      <Link href={`/mock-test/${t.slug}`} className="inline-flex min-h-tap items-center rounded-full bg-slate-100 px-5 text-sm font-semibold text-slate-600">🔒 Locked</Link>
+                    )}
                     {bestHere != null && <span className="text-sm text-slate-500">Best: <b className="text-slate-900">{bestHere}%</b></span>}
                   </div>
                 </li>

@@ -53,6 +53,8 @@ export type MockTest = {
   description: string | null;
   module: string;
   durationMinutes: number;
+  isPublic: boolean;
+  canTake: boolean;
 };
 
 type EnrollmentRow = {
@@ -182,11 +184,20 @@ export async function getAttempts(db: Db, opts: { limit?: number; submittedOnly?
 export async function getPublishedMockTests(db: Db): Promise<MockTest[]> {
   const { data } = await db
     .from("mock_tests")
-    .select("id, slug, title, description, module, duration_minutes")
+    .select("id, slug, title, description, module, duration_minutes, visibility, all_approved")
     .eq("status", "published")
     .order("created_at");
-  return ((data ?? []) as { id: string; slug: string; title: string; description: string | null; module: string; duration_minutes: number }[]).map(
-    (t) => ({ id: t.id, slug: t.slug, title: t.title, description: t.description, module: t.module, durationMinutes: t.duration_minutes })
+  const { data: access } = await db.from("mock_test_access").select("test_id");
+  // is_approved_student() is also true for admins.
+  const { data: approvedRaw } = await db.rpc("is_approved_student");
+  const granted = new Set((access ?? []).map((a: { test_id: string }) => a.test_id));
+  const approved = Boolean(approvedRaw);
+  return ((data ?? []) as { id: string; slug: string; title: string; description: string | null; module: string; duration_minutes: number; visibility: string; all_approved: boolean }[]).map(
+    (t) => ({
+      id: t.id, slug: t.slug, title: t.title, description: t.description, module: t.module, durationMinutes: t.duration_minutes,
+      isPublic: t.visibility === "public",
+      canTake: t.visibility === "public" || granted.has(t.id) || (t.all_approved && approved),
+    })
   );
 }
 

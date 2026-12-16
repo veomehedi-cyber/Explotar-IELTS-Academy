@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { EntityForm } from "@/components/admin/entity-form";
 import { QuestionManager, type AdminQuestion } from "@/components/admin/question-manager";
+import { MockAccessPanel } from "@/components/admin/mock-access-panel";
 import { btnGhost, Notice } from "@/components/admin/ui";
 import { getEntity } from "@/lib/admin/entities";
 import { encode } from "@/lib/admin/fields";
@@ -11,7 +12,7 @@ import { requireAdmin } from "@/lib/auth/session";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function EditEntity({ params, searchParams }: { params: { entity: string; id: string }; searchParams: { saved?: string } }) {
+export default async function EditEntity({ params, searchParams }: { params: { entity: string; id: string }; searchParams: { saved?: string; access?: string; missing?: string } }) {
   const entity = getEntity(params.entity);
   if (!entity || !UUID.test(params.id)) notFound();
   const { supabase } = await requireAdmin(`/admin/${entity.key}/${params.id}`);
@@ -24,6 +25,8 @@ export default async function EditEntity({ params, searchParams }: { params: { e
   const values = Object.fromEntries(entity.fields.map((f) => [f.name, encode(f, row[f.name])]));
 
   let questions: AdminQuestion[] = [];
+  let granted: { user_id: string; full_name: string | null; email: string | null }[] = [];
+  let approvedEmails: string[] = [];
   if (entity.key === "mock_tests") {
     const { data } = await supabase
       .from("mock_questions")
@@ -33,7 +36,20 @@ export default async function EditEntity({ params, searchParams }: { params: { e
     questions = ((data ?? []) as unknown as (Omit<AdminQuestion, "accepted_answers" | "explanation"> & {
       mock_answer_keys: { accepted_answers: string[]; explanation: string | null } | null;
     })[]).map(({ mock_answer_keys: k, ...q }) => ({ ...q, accepted_answers: k?.accepted_answers ?? [], explanation: k?.explanation ?? null }));
+    const [{ data: acc }, { data: appr }] = await Promise.all([
+      supabase.from("mock_test_access").select("user_id").eq("test_id", params.id),
+      supabase.from("profiles").select("email").eq("is_approved", true).eq("role", "student").limit(200),
+    ]);
+    const ids = (acc ?? []).map((a) => a.user_id);
+    if (ids.length) {
+      const { data: people } = await supabase.from("profiles").select("id, full_name, email").in("id", ids);
+      granted = (people ?? []).map((p) => ({ user_id: p.id, full_name: p.full_name, email: p.email }));
+    }
+    approvedEmails = (appr ?? []).map((p) => p.email).filter((e): e is string => !!e);
   }
+  const accessMsg = searchParams.access === "removed" ? "Access removed."
+    : searchParams.access === "empty" ? "Enter at least one email."
+    : searchParams.access ? `Access given to ${searchParams.access} student(s).${searchParams.missing ? ` No account found for: ${searchParams.missing}` : ""}` : null;
 
   const href = entity.publicHref?.(row);
   const title = row.title ?? row.name ?? row.student_name ?? row.author_name ?? `Edit ${entity.singular}`;
@@ -49,6 +65,9 @@ export default async function EditEntity({ params, searchParams }: { params: { e
       </div>
       {searchParams.saved && <div className="mb-6"><Notice>Saved. {entity.key === "mock_tests" ? "Now add the questions below." : ""}</Notice></div>}
       <EntityForm entity={entity.key} id={params.id} fields={entity.fields} values={values} relations={relations} cancelHref={`/admin/${entity.key}`} />
+      {entity.key === "mock_tests" && (
+        <MockAccessPanel testId={params.id} visibility={row.visibility} allApproved={Boolean(row.all_approved)} granted={granted} approvedEmails={approvedEmails} message={accessMsg} />
+      )}
       {entity.key === "mock_tests" && <QuestionManager testId={params.id} questions={questions} />}
     </>
   );
