@@ -18,7 +18,7 @@ export default async function AdminOverview() {
 
   const cards: [string, number, string][] = [
     ["New admissions to check", newAdmissions, "/admin/admissions?status=pending"], ["New leads", newLeads, "/admin/leads?status=new"], ["All leads", leads, "/admin/leads"],
-    ["Registered students", students, "/admin/enrollments"], ["Active enrollments", enrolled, "/admin/enrollments"],
+    ["Registered students", students, "/admin/students"], ["Active enrollments", enrolled, "/admin/enrollments"],
     ["Published courses", courses, "/admin/courses"], ["Published blog posts", posts, "/admin/blog_posts"],
     ["Published success stories", stories, "/admin/success_stories"], ["Published mock tests", tests, "/admin/mock_tests"],
     ["Mock tests taken", attempts, "/admin/mock_tests"],

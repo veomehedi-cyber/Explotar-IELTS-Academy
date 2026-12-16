@@ -21,6 +21,10 @@ export default async function MyMockTestsPage() {
   return (
     <>
       <PageTitle title="Mock tests" subtitle="Practise under timed conditions and track your scores." />
+      <Link href="/dashboard/practice" className="mb-6 flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-primary to-rose-700 p-4 text-white shadow-soft">
+        <span><span className="block font-bold">Cambridge IELTS Practice Library</span><span className="text-sm text-rose-100">96 Listening &amp; Reading tests (Cambridge 10–21) for Explotar students</span></span>
+        <span className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-bold text-primary">Open →</span>
+      </Link>
 
       <div className="mb-8 grid grid-cols-3 gap-4">
         <Stat label="Tests taken" value={submitted.length} />
