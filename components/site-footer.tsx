@@ -92,7 +92,7 @@ export function SiteFooter() {
       <div className="border-t border-white/10 bg-black/20">
         <div className="container-page flex flex-col items-center justify-center gap-3 pb-20 pt-6 sm:flex-row sm:gap-4 lg:pb-6">
           <span className="text-xs font-semibold uppercase tracking-[.2em] text-slate-400">Designed &amp; developed by</span>
-          <a href="https://aviobd.shop" target="_blank" rel="noopener" aria-label="AVIO — visit aviobd.shop" className="avio-credit group">
+          <a href={`https://wa.me/8801601914287?text=${encodeURIComponent("Hello AVIO, I saw your work on the Explotar IELTS Academy website.")}`} target="_blank" rel="noopener" aria-label="Chat with AVIO on WhatsApp" className="avio-credit group">
             <span aria-hidden className="avio-credit-glow" />
             <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-[#0b1020]">
               <Image src="/brand/avio-mark.png" alt="" width={26} height={25} className="h-6 w-auto transition-transform duration-300 group-hover:scale-110" />
