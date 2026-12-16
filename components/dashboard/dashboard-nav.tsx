@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ClipboardCheck, Home, LayoutDashboard, LogOut, Shield, UserRound } from "lucide-react";
+import { BookOpen, ClipboardCheck, Home, LayoutDashboard, Library, LogOut, Shield, UserRound } from "lucide-react";
 
 const LINKS = [
   { href: "/dashboard", label: "My dashboard", short: "Profile", Icon: LayoutDashboard },
   { href: "/dashboard/courses", label: "My courses", short: "Courses", Icon: BookOpen },
   { href: "/dashboard/mock-tests", label: "Mock tests", short: "Tests", Icon: ClipboardCheck },
+  { href: "/dashboard/practice", label: "Practice library", short: "Practice", Icon: Library },
   { href: "/dashboard/profile", label: "Edit profile", short: "Edit", Icon: UserRound },
 ];
 
@@ -49,7 +50,7 @@ export function DashboardNav({ isAdmin }: { isAdmin: boolean }) {
 const TABS = [
   { href: "/", short: "Home", Icon: Home, match: [] as string[] },
   { href: "/dashboard/courses", short: "Courses", Icon: BookOpen, match: ["/dashboard/courses"] },
-  { href: "/dashboard/mock-tests", short: "Tests", Icon: ClipboardCheck, match: ["/dashboard/mock-tests"] },
+  { href: "/dashboard/practice", short: "Practice", Icon: Library, match: ["/dashboard/practice", "/dashboard/mock-tests"] },
   { href: "/dashboard", short: "Profile", Icon: UserRound, match: ["/dashboard", "/dashboard/profile"] },
 ];
 

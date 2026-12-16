@@ -13,12 +13,13 @@ export type Profile = {
   role: "student" | "admin";
   district: string | null;
   upazila: string | null;
+  is_approved: boolean;
 };
 
 /** Phone, district and upazila are required before a student can use the dashboard. */
 export const profileComplete = (p: Profile | null) => Boolean(p?.phone && p?.district && p?.upazila);
 
-const PROFILE_COLUMNS = "id, email, full_name, phone, avatar_url, target_band, exam_date, role, district, upazila";
+const PROFILE_COLUMNS = "id, email, full_name, phone, avatar_url, target_band, exam_date, role, district, upazila, is_approved";
 
 /** Only allow same-site relative paths in ?next=, so a login link cannot redirect to another website. */
 export function safeNext(value: string | null | undefined, fallback = "/dashboard"): string {

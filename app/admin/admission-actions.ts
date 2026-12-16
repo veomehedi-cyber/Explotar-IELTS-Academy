@@ -78,6 +78,8 @@ export async function enrollFromAdmission(form: FormData) {
     msg = "enrolled-no-account";
   }
   await supabase.from("admissions").update({ status: "enrolled" }).eq("id", id);
+  // Enrolled students get the practice library.
+  if (a.user_id) await supabase.rpc("admin_set_student_approval", { p_user_id: a.user_id, p_approved: true });
   revalidatePath("/admin/admissions");
   redirect(`/admin/admissions/${id}?saved=${msg}`);
 }

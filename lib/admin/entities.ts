@@ -27,7 +27,7 @@ export type Entity = {
 
 export type EntityKey =
   | "courses" | "batches" | "class_sessions" | "enrollments" | "resources"
-  | "blog_posts" | "success_stories" | "testimonials" | "reviews" | "mock_tests";
+  | "blog_posts" | "success_stories" | "testimonials" | "reviews" | "mock_tests" | "practice_tests";
 
 const STATUS: Field = {
   name: "status", label: "Status", kind: "select", required: true, defaultValue: "draft",
@@ -249,6 +249,28 @@ export const ENTITIES: Record<EntityKey, Entity> = {
     publicHref: () => "/success-stories#reviews",
   },
 
+  practice_tests: {
+    key: "practice_tests", table: "practice_tests", label: "Practice library", singular: "practice test",
+    description: "Cambridge IELTS tests shown to approved students in their dashboard (Practice library). Each one opens its link in a new tab.",
+    fields: [
+      { name: "module", label: "Module", kind: "select", required: true, defaultValue: "listening", options: [["listening", "Listening"], ["reading", "Reading"]] },
+      { name: "book", label: "Cambridge book number", kind: "int", required: true, min: 1, max: 99, placeholder: "21" },
+      { name: "test_no", label: "Test number", kind: "int", required: true, min: 1, max: 9, placeholder: "1" },
+      { name: "title", label: "Title", kind: "text", required: true, wide: true, placeholder: "Cambridge IELTS 21 Academic Listening Test 1" },
+      { name: "url", label: "Test link", kind: "url", required: true, wide: true },
+      STATUS, SORT,
+    ],
+    select: "id, title, module, book, test_no, status",
+    columns: [
+      { label: "Test", value: (r) => r.title, strong: true },
+      { label: "Module", value: (r) => cap(r.module) },
+    ],
+    order: { column: "book", ascending: false },
+    search: ["title"],
+    hasStatus: true,
+    publicHref: () => "/dashboard/practice",
+  },
+
   reviews: {
     key: "reviews", table: "reviews", label: "Reviews", singular: "review",
     fields: [
@@ -304,6 +326,7 @@ export const getEntity = (key: string): Entity | null => (ENTITY_KEYS as string[
 export const ADMIN_NAV: [string, string][] = [
   ["/admin", "Overview"],
   ["/admin/admissions", "Admissions"],
+  ["/admin/students", "Students"],
   ["/admin/leads", "Leads"],
   ["/admin/courses", "Courses"],
   ["/admin/batches", "Batches"],
@@ -317,5 +340,6 @@ export const ADMIN_NAV: [string, string][] = [
   ["/admin/testimonials", "Video reviews"],
   ["/admin/reviews", "Reviews"],
   ["/admin/mock_tests", "Mock tests"],
+  ["/admin/practice_tests", "Practice library"],
   ["/admin/admins", "Admins"],
 ];
