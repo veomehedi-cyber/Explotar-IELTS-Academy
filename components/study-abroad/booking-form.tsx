@@ -5,10 +5,13 @@ import { useFormState, useFormStatus } from "react-dom";
 import { CheckCircle2, ChevronDown, Loader2, Send } from "lucide-react";
 import { bookCounselling, type BookingResult } from "@/app/actions/study-abroad";
 import { Honeypot } from "@/components/forms/honeypot";
-import { PROFILE_GROUPS, type ProfileField } from "@/lib/validation/study-abroad";
+import type { ProfileField, ProfileGroup } from "@/lib/validation/study-abroad";
 
 const field =
-  "mt-1.5 min-h-12 w-full rounded-xl border border-white/15 bg-white/[.07] px-4 py-3 text-base font-normal text-white placeholder:text-white/35 outline-none transition focus:border-rose-300 focus:bg-white/10 focus:ring-2 focus:ring-rose-400/30 aria-[invalid=true]:border-rose-400 [&>option]:text-slate-900 [color-scheme:dark]";
+  "mt-1.5 min-h-12 w-full rounded-xl border border-white/15 bg-white/[.07] px-4 py-3 text-base font-normal text-white placeholder:text-white/35 outline-none transition focus:border-rose-300 focus:bg-white/10 focus:ring-2 focus:ring-rose-400/30 aria-[invalid=true]:border-rose-400";
+// Dropdown lists use the light system style with explicit dark text, so options are always readable.
+const selectCls = `${field} cursor-pointer appearance-none pr-11 [color-scheme:light] [&>option]:bg-white [&>option]:text-slate-900`;
+const dateCls = `${field} [color-scheme:dark]`;
 
 function Submit() {
   const { pending } = useFormStatus();
@@ -26,15 +29,18 @@ function Input({ f, error }: { f: ProfileField; error?: string }) {
     <label htmlFor={`sa-${f.name}`} className={`block text-sm font-semibold text-white/90 ${f.wide ? "sm:col-span-2" : ""}`}>
       {f.label} {f.required && <span className="text-rose-300">*</span>}
       {f.type === "select" ? (
-        <select {...common} defaultValue="">
-          <option value="">Select</option>
-          {f.options!.map((o) => <option key={o}>{o}</option>)}
-        </select>
+        <span className="relative block">
+          <select {...common} className={selectCls} defaultValue="">
+            <option value="">Select…</option>
+            {f.options!.map((o) => <option key={o}>{o}</option>)}
+          </select>
+          <ChevronDown size={18} aria-hidden className="pointer-events-none absolute right-4 top-1/2 mt-[3px] -translate-y-1/2 text-white/70" />
+        </span>
       ) : f.type === "textarea" ? (
         <textarea {...common} rows={3} maxLength={f.max} placeholder={f.placeholder} />
       ) : (
-        <input {...common} type={f.type ?? "text"} maxLength={f.max} placeholder={f.placeholder}
-          inputMode={f.type === "tel" ? "tel" : f.type === "email" ? "email" : undefined}
+        <input {...common} className={f.type === "date" ? dateCls : field} type={f.type === "number" ? "text" : f.type ?? "text"} maxLength={f.max} placeholder={f.placeholder}
+          inputMode={f.type === "tel" ? "tel" : f.type === "email" ? "email" : f.type === "number" ? "decimal" : undefined}
           autoComplete={f.name === "name" ? "name" : f.name === "phone" ? "tel" : f.name === "email" ? "email" : "off"} />
       )}
       {error && <span className="mt-1 block font-normal text-rose-300">{error}</span>}
@@ -43,7 +49,7 @@ function Input({ f, error }: { f: ProfileField; error?: string }) {
 }
 
 /** Full student profile for study abroad counselling. */
-export function BookingForm() {
+export function BookingForm({ groups }: { groups: ProfileGroup[] }) {
   const [state, action] = useFormState<BookingResult, FormData>(bookCounselling, {});
   const [startedAt, setStartedAt] = useState(0);
   useEffect(() => setStartedAt(Date.now()), []);
@@ -65,7 +71,7 @@ export function BookingForm() {
     <form action={action} noValidate className="relative space-y-5">
       <Honeypot />
       <input type="hidden" name="startedAt" value={startedAt} />
-      {PROFILE_GROUPS.map((g, i) => {
+      {groups.map((g, i) => {
         const hasError = g.fields.some((f) => state.fieldErrors?.[f.name]);
         const body = (
           <div className="grid gap-4 p-5 pt-1 sm:grid-cols-2 sm:p-6 sm:pt-1">

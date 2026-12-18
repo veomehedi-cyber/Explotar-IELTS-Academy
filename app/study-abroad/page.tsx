@@ -5,6 +5,8 @@ import { JsonLd } from "@/components/json-ld";
 import { SkyHero } from "@/components/study-abroad/sky-hero";
 import { BookingForm } from "@/components/study-abroad/booking-form";
 import { getContactInfo, getStudyAbroadPage, phoneIntl } from "@/lib/content/site-content";
+import { getProfileForm } from "@/lib/content/study-abroad-form";
+import { visibleGroups } from "@/lib/validation/study-abroad";
 
 export const revalidate = 300;
 
@@ -17,7 +19,7 @@ export const metadata = buildMetadata({
 });
 
 export default async function StudyAbroadPage() {
-  const [page, contact] = await Promise.all([getStudyAbroadPage(), getContactInfo()]);
+  const [page, contact, form] = await Promise.all([getStudyAbroadPage(), getContactInfo(), getProfileForm()]);
 
   return (
     <div className="bg-slate-950 text-white">
@@ -48,7 +50,7 @@ export default async function StudyAbroadPage() {
             </a>
           </div>
           <div className="mt-10 rounded-3xl border border-white/10 bg-white/[.05] p-4 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-8">
-            <BookingForm />
+            <BookingForm groups={visibleGroups(form)} />
           </div>
         </div>
       </section>

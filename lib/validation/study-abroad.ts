@@ -1,16 +1,24 @@
-// The study abroad profile form: one list drives both the form and the saved lead text.
+// The study abroad profile form: one list drives the public form, the saved lead text and
+// the admin form builder. PROFILE_GROUPS is the default; admins can save their own version
+// (site_settings key "study_abroad_form"), which sanitizeProfileForm() checks.
+export const FIELD_TYPES = ["text", "tel", "email", "date", "number", "select", "textarea"] as const;
+export type FieldType = (typeof FIELD_TYPES)[number];
+/** Name and mobile are always shown and required: a lead cannot be saved without them. */
+export const LOCKED_FIELDS = ["name", "phone"] as const;
+
 export type ProfileField = {
   name: string;
   label: string;
-  type?: "text" | "tel" | "email" | "date" | "select" | "textarea" | "number";
+  type?: FieldType;
   options?: string[];
   required?: boolean;
   placeholder?: string;
   max?: number;
   wide?: boolean;
+  hidden?: boolean;
 };
 
-export type ProfileGroup = { title: string; bn: string; optional?: boolean; fields: ProfileField[] };
+export type ProfileGroup = { title: string; bn: string; optional?: boolean; hidden?: boolean; fields: ProfileField[] };
 
 const YEARS = Array.from({ length: 21 }, (_, i) => String(new Date().getFullYear() + 1 - i));
 const COUNTRIES = ["United Kingdom", "Canada", "Australia", "USA", "Ireland", "Germany", "Other Europe", "Malaysia", "Japan", "South Korea", "New Zealand", "Not sure yet"];
@@ -90,4 +98,67 @@ export const PROFILE_GROUPS: ProfileGroup[] = [
   },
 ];
 
-export const PROFILE_FIELDS = PROFILE_GROUPS.flatMap((g) => g.fields);
+/** Groups and fields a student actually sees. */
+export function visibleGroups(groups: ProfileGroup[]): ProfileGroup[] {
+  return groups
+    .filter((g) => !g.hidden)
+    .map((g) => ({ ...g, fields: g.fields.filter((f) => !f.hidden) }))
+    .filter((g) => g.fields.length);
+}
+
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+
+/**
+ * Checks a form definition (from the admin builder or the database). Returns the cleaned
+ * groups, or an error message for the admin. Name and mobile are put back if removed.
+ */
+export function sanitizeProfileForm(raw: unknown): { groups?: ProfileGroup[]; error?: string } {
+  if (!Array.isArray(raw)) return { error: "The form could not be read." };
+  const used = new Set<string>();
+  const groups: ProfileGroup[] = [];
+  for (const g of raw.slice(0, 30)) {
+    if (!g || typeof g !== "object") continue;
+    const title = str(g.title, 80);
+    if (!title) return { error: "Every section needs a title." };
+    const fields: ProfileField[] = [];
+    for (const f of Array.isArray(g.fields) ? g.fields.slice(0, 40) : []) {
+      if (!f || typeof f !== "object") continue;
+      const label = str(f.label, 100);
+      if (!label) return { error: `A question in “${title}” has no text.` };
+      const type: FieldType = FIELD_TYPES.includes(f.type) ? f.type : "text";
+      let name = str(f.name, 40).toLowerCase().replace(/[^a-z0-9_]/g, "");
+      if (!name || used.has(name)) {
+        const base = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 24) || "q";
+        name = base; let i = 2;
+        while (used.has(name)) name = `${base}_${i++}`;
+      }
+      used.add(name);
+      const field: ProfileField = { name, label, type };
+      if (type === "select") {
+        const options = Array.from(new Set((Array.isArray(f.options) ? f.options : []).map((o: unknown) => str(o, 80)).filter(Boolean))).slice(0, 60) as string[];
+        if (!options.length) return { error: `“${label}” is a choice question but has no options.` };
+        field.options = options;
+      }
+      const placeholder = str(f.placeholder, 80);
+      if (placeholder && type !== "select" && type !== "date") field.placeholder = placeholder;
+      field.max = type === "textarea" ? 600 : type === "email" ? 254 : 150;
+      if (f.required) field.required = true;
+      if (f.wide || type === "textarea") field.wide = true;
+      if (f.hidden) field.hidden = true;
+      if ((LOCKED_FIELDS as readonly string[]).includes(name)) { field.required = true; delete field.hidden; }
+      fields.push(field);
+    }
+    groups.push({ title, bn: str(g.bn, 80), ...(g.optional ? { optional: true } : {}), ...(g.hidden ? { hidden: true } : {}), fields });
+  }
+  if (!groups.length) return { error: "Add at least one section." };
+  // Put name / mobile back at the top if they were deleted, and keep their section visible.
+  for (const n of [...LOCKED_FIELDS].reverse()) {
+    if (!used.has(n)) {
+      const d = PROFILE_GROUPS[0].fields.find((f) => f.name === n)!;
+      groups[0].fields.unshift({ ...d });
+    }
+  }
+  for (const g of groups) if (g.fields.some((f) => (LOCKED_FIELDS as readonly string[]).includes(f.name))) { delete g.hidden; delete g.optional; }
+  if (groups.reduce((n, g) => n + g.fields.length, 0) > 200) return { error: "Too many questions (max 200)." };
+  return { groups };
+}
