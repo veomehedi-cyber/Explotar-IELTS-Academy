@@ -28,7 +28,7 @@ export type Entity = {
 export type EntityKey =
   | "courses" | "batches" | "class_sessions" | "enrollments" | "resources"
   | "blog_posts" | "success_stories" | "testimonials" | "reviews" | "mock_tests" | "practice_tests"
-  | "vocab_words" | "assessment_questions" | "assessment_courses" | "study_abroad_items";
+  | "vocab_words" | "assessment_questions" | "assessment_courses";
 
 const STATUS: Field = {
   name: "status", label: "Status", kind: "select", required: true, defaultValue: "draft",
@@ -402,31 +402,6 @@ export const ENTITIES: Record<EntityKey, Entity> = {
     hasStatus: true,
     publicHref: () => "/free-assessment",
   },
-
-  study_abroad_items: {
-    key: "study_abroad_items", table: "study_abroad_items", label: "Study abroad", singular: "study abroad item",
-    description: "Content of the Study Abroad Counselling page (/study-abroad). Booking requests arrive in Leads (source: Study abroad).",
-    fields: [
-      { name: "section", label: "Section", kind: "select", required: true, defaultValue: "guideline",
-        options: [["guideline", "Guidelines"], ["country", "Countries"], ["university", "University selection"], ["admission", "Admission requirements"],
-          ["scholarship", "Scholarships"], ["visa", "Visa processing"], ["other", "Other information"]] },
-      { name: "title", label: "Title", kind: "text", required: true, wide: true },
-      { name: "summary", label: "Short summary", kind: "textarea", rows: 2, wide: true },
-      { name: "image_url", label: "Image (optional)", kind: "image", wide: true },
-      { name: "content", label: "Details", kind: "richtext", wide: true },
-      { name: "link_url", label: "Official / more info link (optional)", kind: "url", wide: true },
-      { ...STATUS, defaultValue: "published" }, SORT,
-    ],
-    select: "id, section, title, status, sort_order",
-    columns: [
-      { label: "Title", value: (r) => r.title, strong: true },
-      { label: "Section", value: (r) => cap(r.section) },
-    ],
-    order: { column: "section", ascending: true },
-    search: ["title", "summary"],
-    hasStatus: true,
-    publicHref: () => "/study-abroad",
-  },
 };
 
 export const ENTITY_KEYS = Object.keys(ENTITIES) as EntityKey[];
@@ -454,7 +429,6 @@ export const ADMIN_NAV: [string, string][] = [
   ["/admin/vocab_words", "Flashcards"],
   ["/admin/assessment_questions", "Assessment questions"],
   ["/admin/assessment_courses", "Assessment courses"],
-  ["/admin/study_abroad_items", "Study abroad"],
   ["/admin/site-content", "About, contact & social"],
   ["/admin/admins", "Admins"],
 ];

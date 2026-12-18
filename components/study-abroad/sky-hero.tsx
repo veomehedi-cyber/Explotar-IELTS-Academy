@@ -78,10 +78,7 @@ export function SkyHero({ title, text }: { title: string; text: string }) {
         <p className="sky-title-3 mt-6 max-w-2xl text-base leading-8 text-white/80 sm:text-lg">{text}</p>
         <div className="sky-title-3 mt-9 flex flex-wrap gap-3">
           <Link href="#book" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-7 font-semibold text-slate-950 shadow-lg shadow-black/30 transition hover:bg-rose-50">
-            <CalendarCheck size={18} aria-hidden /> Book a counselling session
-          </Link>
-          <Link href="#guide" className="inline-flex min-h-12 items-center rounded-full border border-white/30 px-7 font-semibold text-white backdrop-blur transition hover:bg-white/10">
-            Explore the guide
+            <CalendarCheck size={18} aria-hidden /> Get free profile assessment
           </Link>
         </div>
       </div>

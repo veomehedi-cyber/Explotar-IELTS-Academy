@@ -107,9 +107,9 @@ export const PHILOSOPHY_DEFAULTS: PhilosophyPage = {
 export const STUDY_ABROAD_DEFAULTS: StudyAbroadPage = {
   heroTitle: "Your journey abroad starts here",
   heroText:
-    "Guidelines, country & university selection, admission requirements, scholarships and visa processing — with one-to-one counselling from the Explotar team.",
-  bookingTitle: "Book a counselling session",
-  bookingText: "Tell us about your plans. Our counsellor will call you to fix a time for a free session at our campus or online.",
+    "Share your academic profile and get a free assessment from the Explotar team: the right country, university, scholarship options and a clear plan for your student visa.",
+  bookingTitle: "Free Profile Assessment & Counselling Request",
+  bookingText: "আপনার একাডেমিক তথ্য দিন। আমাদের কাউন্সেলর আপনার প্রোফাইল দেখে উপযুক্ত দেশ ও ইউনিভার্সিটি সাজেস্ট করবেন এবং ফ্রি কাউন্সেলিংয়ের জন্য যোগাযোগ করবেন।",
 };
 
 const pairsField = (name: string, label: string, help: string, rows = 6): SField => ({ name, label, kind: "pairs", help, rows });
@@ -162,14 +162,14 @@ export const SETTINGS = {
   },
   study_abroad_page: {
     title: "Study Abroad page",
-    description: "Header and booking texts of /study-abroad. Add guidelines, countries, scholarships etc. under Study abroad.",
+    description: "Header and form texts of /study-abroad. Submitted profiles arrive in Leads (form: Study abroad).",
     paths: ["/study-abroad"],
     defaults: STUDY_ABROAD_DEFAULTS as unknown as Record<string, unknown>,
     fields: [
       { name: "heroTitle", label: "Page title", kind: "text", max: 160 },
       { name: "heroText", label: "Intro text", kind: "textarea", rows: 3, max: 600 },
-      { name: "bookingTitle", label: "Booking heading", kind: "text", max: 160 },
-      { name: "bookingText", label: "Booking text", kind: "textarea", rows: 2, max: 600 },
+      { name: "bookingTitle", label: "Form heading", kind: "text", max: 160 },
+      { name: "bookingText", label: "Form intro text", kind: "textarea", rows: 2, max: 600 },
     ] as SField[],
   },
 } as const;
