@@ -8,13 +8,13 @@ export const revalidate = 3600;
 // Most important pages first; higher priority = more important to us.
 const priority: Record<string, number> = {
   "/": 1, "/ielts-coaching-sreemangal": 0.95, "/courses": 0.9, "/admission": 0.9, "/mock-test": 0.9,
-  "/offline-batch": 0.8, "/tools": 0.7, "/blog": 0.7, "/contact": 0.7, "/about": 0.6,
+  "/offline-batch": 0.8, "/study-abroad": 0.8, "/tools": 0.7, "/blog": 0.7, "/contact": 0.7, "/about": 0.6,
 };
 
 const staticPaths = [
   "/", "/ielts-coaching-sreemangal", "/about", "/philosophy", "/success-stories", "/british-council-test-venue", "/best-ielts-teacher-in-bangladesh",
   "/contact", "/privacy-policy", "/terms", "/social-links", "/tools", "/free-assessment", "/courses", "/blog",
-  "/admission", "/mock-test", "/reading", "/listening", "/writing", "/speaking", "/others", "/tools/band-score-calculator", "/tools/vocabulary", "/tools/typing-practice",
+  "/admission", "/mock-test", "/reading", "/listening", "/writing", "/speaking", "/others", "/tools/band-score-calculator", "/tools/vocabulary", "/tools/typing-practice", "/study-abroad",
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

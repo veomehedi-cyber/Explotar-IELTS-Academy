@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero, SectionHeading } from "@/components/page-hero";
 import { CtaBanner } from "@/components/cta-banner";
+import { getAboutPage, getContactInfo } from "@/lib/content/site-content";
 
 export const metadata = buildMetadata({
   title: "About Explotar IELTS Academy | IELTS Coaching in Bangladesh",
@@ -41,14 +42,10 @@ const offers = [
   },
 ];
 
-const values = [
-  ["Clarity", "Every lesson has a clear purpose, and every learner knows how it connects to their target band."],
-  ["Practice", "Skills improve with focused, repeated practice, so we build it into every week."],
-  ["Honest feedback", "Specific, actionable feedback on your work, with no empty praise."],
-  ["Support", "A friendly environment where asking questions is encouraged."],
-];
+export const revalidate = 300;
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [page, contact] = await Promise.all([getAboutPage(), getContactInfo()]);
   return (
     <>
       <JsonLd
@@ -58,16 +55,16 @@ export default function AboutPage() {
           name: site.name,
           url: site.url,
           telephone: site.phoneIntl,
-          email: site.email,
-          address: { "@type": "PostalAddress", streetAddress: site.address, addressCountry: "BD" },
-          sameAs: site.socials.map((s) => s.href),
+          email: contact.email,
+          address: { "@type": "PostalAddress", streetAddress: contact.address, addressCountry: "BD" },
+          sameAs: contact.socials.map((s) => s.text),
         }}
       />
       <PageHero
         crumb="About"
         eyebrow="About us"
-        title="Helping learners reach their IELTS goals with confidence"
-        description="Explotar IELTS Academy is an IELTS preparation academy in Bangladesh. We combine structured teaching, regular practice and honest feedback so you can walk into the exam prepared."
+        title={page.heroTitle}
+        description={page.heroText}
       >
         <Link href="/admission" className="rounded-full bg-primary px-7 py-3 font-semibold text-white hover:bg-rose-700">
           Apply for admission
@@ -79,23 +76,17 @@ export default function AboutPage() {
 
       <section className="container-page grid gap-12 py-10 sm:py-16 lg:grid-cols-2 lg:items-center">
         <div>
-          <SectionHeading eyebrow="Our mission" title="Make quality IELTS preparation accessible" />
-          <p className="leading-8 text-slate-600">
-            For many students, a good IELTS score is the first step towards studying or working abroad. Our mission is
-            to give every learner a clear plan, the right practice and the feedback they need to improve, whether they
-            join us in class or online.
-          </p>
-          <p className="mt-4 leading-8 text-slate-600">
-            We focus on the skills the exam actually tests: understanding questions, managing time, writing clearly
-            and speaking fluently, rather than memorised shortcuts.
-          </p>
+          <SectionHeading eyebrow="Our mission" title={page.missionTitle} />
+          {page.mission.map((p, i) => (
+            <p key={i} className={`leading-8 text-slate-600 ${i ? "mt-4" : ""}`}>{p}</p>
+          ))}
           <p className="mt-6 flex items-start gap-2 text-slate-700">
             <MapPin className="mt-1 shrink-0 text-primary" size={18} />
-            <span>{site.address}</span>
+            <span>{contact.address}</span>
           </p>
         </div>
         <div className="grid grid-cols-2 gap-4">
-          {values.map(([title, text]) => (
+          {page.values.map(({ title, text }) => (
             <div key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <h3 className="font-bold text-primary">{title}</h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
@@ -106,7 +97,7 @@ export default function AboutPage() {
 
       <section className="bg-slate-50 py-10 sm:py-16">
         <div className="container-page">
-          <SectionHeading eyebrow="What we offer" title="Everything you need to prepare" />
+          <SectionHeading eyebrow="What we offer" title={page.offersTitle} />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {offers.map(({ Icon, title, text, href }) => (
               <Link

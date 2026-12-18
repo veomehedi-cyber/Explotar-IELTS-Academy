@@ -3,22 +3,33 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, Facebook, Instagram, Menu, MessageCircle, Phone, X, Youtube, Mail, MapPin } from "lucide-react";
+import { ChevronDown, Facebook, Instagram, Menu, MessageCircle, Phone, Search, X, Youtube, Mail, MapPin } from "lucide-react";
 import { navigation, type NavItem } from "@/data/navigation";
-import { site } from "@/lib/site";
+import type { ContactInfo } from "@/lib/content/site-content";
 import { BrandLogo } from "@/components/brand-logo";
 import { useSignedIn } from "@/lib/hooks/use-signed-in";
 
-const socials = [
-  { href: "https://www.facebook.com/Explotar23", label: "Facebook", Icon: Facebook },
-  { href: "https://www.instagram.com/explotar23/", label: "Instagram", Icon: Instagram },
-  { href: "https://www.youtube.com/@explotarieltsacademy", label: "YouTube", Icon: Youtube },
-];
+const ICONS = { facebook: Facebook, instagram: Instagram, youtube: Youtube } as const;
+/** The header shows icons only for Facebook, Instagram and YouTube (the rest are in the footer). */
+const headerSocials = (c: ContactInfo) =>
+  c.socials.flatMap((s) => {
+    const Icon = (ICONS as Record<string, (typeof ICONS)[keyof typeof ICONS] | undefined>)[s.title.trim().toLowerCase()];
+    return Icon ? [{ href: s.text, label: s.title, Icon }] : [];
+  });
+const intl = (phone: string) => {
+  const d = phone.replace(/\D/g, "");
+  return d.startsWith("880") ? `+${d}` : d.startsWith("0") ? `+88${d}` : `+${d}`;
+};
 
 const isActive = (path: string, href?: string) =>
   !!href && (href === "/" ? path === "/" : path === href.split("#")[0] || path.startsWith(`${href.split("#")[0]}/`));
 
-export function SiteHeader() {
+type HeaderSite = { phone: string; phoneIntl: string; email: string; addressBn: string; whatsapp: string };
+type HeaderSocial = ReturnType<typeof headerSocials>[number];
+
+export function SiteHeader({ contact }: { contact: ContactInfo }) {
+  const site: HeaderSite = { phone: contact.phone, phoneIntl: intl(contact.phone), email: contact.email, addressBn: contact.addressBn, whatsapp: contact.whatsapp };
+  const socials = headerSocials(contact);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -28,7 +39,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <TopBar />
+      <TopBar site={site} socials={socials} />
       <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 pt-safe-t backdrop-blur supports-[backdrop-filter]:bg-white/85">
         <nav aria-label="Main" className="container-page flex h-16 items-center justify-between gap-4 lg:h-[76px]">
           <Link href="/" className="flex shrink-0 items-center rounded-lg py-1" title="Explotar IELTS Academy – Home">
@@ -37,6 +48,10 @@ export function SiteHeader() {
 
           <DesktopNav pathname={pathname} />
 
+          <div className="flex items-center lg:hidden">
+          <Link href="/search" aria-label="Search the website" className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-800 hover:bg-slate-100">
+            <Search size={23} aria-hidden />
+          </Link>
           <button
             ref={menuButton}
             type="button"
@@ -48,9 +63,11 @@ export function SiteHeader() {
           >
             <Menu size={26} aria-hidden />
           </button>
+          </div>
         </nav>
       </header>
       <MobileDrawer
+        site={site}
         open={open}
         pathname={pathname}
         onClose={() => {
@@ -63,7 +80,7 @@ export function SiteHeader() {
 }
 
 /** Compact on phones (call + WhatsApp only); full contact line and socials from tablet up. */
-function TopBar() {
+function TopBar({ site, socials }: { site: HeaderSite; socials: HeaderSocial[] }) {
   return (
     <div className="bg-slate-950 text-white">
       <div className="container-page flex h-11 items-center justify-between gap-3 text-sm lg:h-9 lg:text-xs">
@@ -127,7 +144,7 @@ function DesktopNav({ pathname }: { pathname: string }) {
               type="button"
               aria-expanded={openMenu === item.label}
               onClick={() => setOpenMenu((m) => (m === item.label ? null : item.label))}
-              className={`flex min-h-tap items-center gap-1 rounded-lg px-2.5 text-sm font-medium hover:text-primary ${
+              className={`flex min-h-tap items-center gap-1 whitespace-nowrap rounded-lg px-2 text-sm xl:px-2.5 font-medium hover:text-primary ${
                 item.items.some((s) => isActive(pathname, s.href)) ? "text-primary" : "text-slate-700"
               }`}
             >
@@ -158,13 +175,16 @@ function DesktopNav({ pathname }: { pathname: string }) {
             key={item.label}
             href={item.href!}
             aria-current={isActive(pathname, item.href) ? "page" : undefined}
-            className="flex min-h-tap items-center rounded-lg px-2.5 text-sm font-medium text-slate-700 hover:text-primary aria-[current=page]:text-primary"
+            className={`${item.href === "/" ? "hidden xl:flex" : "flex"} min-h-tap items-center whitespace-nowrap rounded-lg px-2 text-sm font-medium text-slate-700 hover:text-primary aria-[current=page]:text-primary xl:px-2.5`}
           >
             {item.label}
           </Link>
         )
       )}
-      <Link href={signedIn ? "/dashboard" : "/login"} className="ml-2 flex min-h-tap items-center rounded-lg px-2.5 text-sm font-semibold">
+      <Link href="/search" aria-label="Search the website" className="ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 hover:text-primary">
+        <Search size={19} aria-hidden />
+      </Link>
+      <Link href={signedIn ? "/dashboard" : "/login"} className="ml-1 flex min-h-tap items-center rounded-lg px-2.5 text-sm font-semibold">
         {signedIn ? "Dashboard" : "Login"}
       </Link>
       <Link href="/admission" className="ml-1 inline-flex min-h-tap items-center rounded-full bg-primary px-5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700">
@@ -175,7 +195,7 @@ function DesktopNav({ pathname }: { pathname: string }) {
 }
 
 /** Full-height slide-in menu for phones and tablets. */
-function MobileDrawer({ open, pathname, onClose }: { open: boolean; pathname: string; onClose: () => void }) {
+function MobileDrawer({ site, open, pathname, onClose }: { site: HeaderSite; open: boolean; pathname: string; onClose: () => void }) {
   const signedIn = useSignedIn();
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);

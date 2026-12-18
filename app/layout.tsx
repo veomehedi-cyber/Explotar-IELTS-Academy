@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MobileActionBar } from "@/components/mobile-action-bar";
 import { FloatingWhatsApp } from "@/components/floating-whatsapp";
+import { getContactInfo } from "@/lib/content/site-content";
 
 // Only the weights the site actually uses are downloaded; both fonts swap in without blocking text.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -48,16 +49,17 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const contact = await getContactInfo();
   return (
     <html lang="en">
       <body className={`${inter.variable} ${hind.variable} font-sans`}>
         <a href="#main" className="skip-link">Skip to content</a>
-        <SiteHeader />
+        <SiteHeader contact={contact} />
         <main id="main">{children}</main>
         <SiteFooter />
         <MobileActionBar />
-        <FloatingWhatsApp />
+        <FloatingWhatsApp whatsapp={contact.whatsapp} />
       </body>
     </html>
   );

@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cleanSearch } from "./search";
 
 export const LEAD_STATUSES = ["new", "contacted", "qualified", "enrolled", "closed"] as const;
-export const LEAD_SOURCES = ["contact", "counseling"] as const;
+export const LEAD_SOURCES = ["contact", "counseling", "study_abroad"] as const;
 
 export type Lead = {
   id: string; source: string; full_name: string; phone: string; email: string | null; city: string | null;

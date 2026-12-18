@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { assessmentCourses, questions } from "@/data/assessment";
-import { evaluate, type Answers, type Skill } from "@/lib/assessment";
+import { evaluate, type AssessmentCourse, type Answers, type Question, type Skill } from "@/lib/assessment";
 import { site } from "@/lib/site";
 
 const skillLabel: Record<Skill, string> = {
@@ -13,7 +12,7 @@ const skillLabel: Record<Skill, string> = {
   writing: "Writing",
 };
 
-export function AssessmentQuiz() {
+export function AssessmentQuiz({ courses: assessmentCourses, questions }: { courses: AssessmentCourse[]; questions: Question[] }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -29,7 +28,7 @@ export function AssessmentQuiz() {
 
   const result = useMemo(
     () => (finished ? evaluate(questions, assessmentCourses, answers) : null),
-    [finished, answers]
+    [finished, answers, questions, assessmentCourses]
   );
 
   function choose(optionId: string) {

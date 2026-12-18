@@ -8,7 +8,7 @@ export type FieldKind =
   | "select" | "relation" | "bool"
   | "date" | "datetime"
   | "lines" | "tags" | "paragraphs"
-  | "syllabus" | "people" | "faqs"
+  | "syllabus" | "people" | "faqs" | "options"
   | "image" | "pdf" | "media" | "richtext";
 
 export type Field = {
@@ -69,6 +69,16 @@ export function encode(field: Field, value: unknown): string {
       return asArr(value)
         .map((f) => `Q: ${s((f as Obj).question)}\nA: ${s((f as Obj).answer)}`)
         .join("\n\n");
+    case "options":
+      return asArr(value)
+        .map((o) => {
+          const x = o as Obj;
+          const pts = Object.entries((x.points as Obj) ?? {}).map(([k, n]) => `${k} +${s(n)}`).join(", ");
+          return [s(x.label), pts, s(x.summary), x.level != null ? `level ${s(x.level)}` : "", x.weak ? `weak ${s(x.weak)}` : ""]
+            .filter((part, i) => i === 0 || part)
+            .join(" | ");
+        })
+        .join("\n");
     case "datetime": {
       const d = new Date(s(value));
       if (Number.isNaN(d.getTime())) return "";
@@ -102,7 +112,7 @@ export function decode(field: Field, raw: FormDataEntryValue | null): unknown {
   if (empty) {
     if (field.required) throw new FieldError(field.name, `${field.label} is required.`);
     if (["lines", "tags", "paragraphs"].includes(field.kind)) return [];
-    if (["syllabus", "people", "faqs"].includes(field.kind)) return [];
+    if (["syllabus", "people", "faqs", "options"].includes(field.kind)) return [];
     return null;
   }
 
@@ -165,6 +175,27 @@ export function decode(field: Field, raw: FormDataEntryValue | null): unknown {
       }
       return out;
     }
+    case "options":
+      return lines().map((l) => {
+        const [label = "", ...rest] = l.split("|").map((p) => p.trim());
+        if (!label) throw new FieldError(field.name, "Each line must start with the answer text.");
+        const opt: { label: string; points: Record<string, number>; summary: string | null; level: number | null; weak: string | null } =
+          { label, points: {}, summary: null, level: null, weak: null };
+        for (const part of rest) {
+          if (!part) continue;
+          const lv = part.match(/^level\s*[:=]?\s*([0-3])$/i);
+          const wk = part.match(/^weak\s*[:=]?\s*(grammar|speaking|writing)$/i);
+          if (lv) opt.level = Number(lv[1]);
+          else if (wk) opt.weak = wk[1].toLowerCase();
+          else if (/^[a-z0-9-]+\s*[+:=]?\s*-?\d+(\s*,\s*[a-z0-9-]+\s*[+:=]?\s*-?\d+)*$/i.test(part)) {
+            for (const pair of part.split(",")) {
+              const m = pair.trim().match(/^([a-z0-9-]+)\s*[+:=]?\s*(-?\d+)$/i);
+              if (m) opt.points[m[1].toLowerCase()] = Number(m[2]);
+            }
+          } else opt.summary = part;
+        }
+        return opt;
+      });
     case "image":
     case "pdf":
     case "media":

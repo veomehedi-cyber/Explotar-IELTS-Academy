@@ -4,6 +4,16 @@ import { asObjectArray, asStringArray, formatDate, load, str } from "./db";
 
 export type CourseFAQ = { question: string; answer: string };
 
+export type CourseFee = {
+  /** Regular fee, or null for "contact us". */
+  actual: number | null;
+  /** Discounted fee while the offer is running, else null. */
+  discounted: number | null;
+  /** Last day of the offer (YYYY-MM-DD), when set and still running. */
+  until: string | null;
+  lang: "en" | "bn" | "both";
+};
+
 export type CourseSummary = {
   id: string;
   slug: string;
@@ -12,6 +22,7 @@ export type CourseSummary = {
   city?: string;
   cityLabel?: string;
   price: string;
+  fee: CourseFee;
   duration: string;
   classCount: string;
   schedule: string;
@@ -19,6 +30,9 @@ export type CourseSummary = {
 };
 
 export type CourseDetailData = CourseSummary & {
+  seatsLeft: number | null;
+  batchSize: number | null;
+  introVideoUrl: string | null;
   learning: string[];
   syllabus: { title: string; topics: string[] }[];
   instructors: { name: string; role: string; bio: string }[];
@@ -43,6 +57,15 @@ type CourseRow = {
   syllabus: unknown;
   instructors: unknown;
   faqs: unknown;
+  discount_fee_bdt: number | null;
+  discount_until: string | null;
+  fee_language: "en" | "bn" | "both" | null;
+  seats_left: number | null;
+  show_seats_left: boolean | null;
+  batch_size: number | null;
+  show_batch_size: boolean | null;
+  intro_video_url: string | null;
+  show_intro_video: boolean | null;
 };
 
 const capitalize = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -53,7 +76,21 @@ function formatPrice(v: number | null): string {
   return v == null ? "Contact us" : `৳${v.toLocaleString("en-US")}`;
 }
 
+const dhakaToday = () => new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 10);
+
+function feeOf(r: CourseRow): CourseFee {
+  const running =
+    r.discount_fee_bdt != null && (r.price_bdt == null || r.discount_fee_bdt < r.price_bdt) && (!r.discount_until || r.discount_until >= dhakaToday());
+  return {
+    actual: r.price_bdt,
+    discounted: running ? r.discount_fee_bdt : null,
+    until: running ? r.discount_until : null,
+    lang: r.fee_language ?? "both",
+  };
+}
+
 function toSummary(r: CourseRow): CourseSummary {
+  const fee = feeOf(r);
   return {
     id: r.id,
     slug: r.slug,
@@ -61,7 +98,8 @@ function toSummary(r: CourseRow): CourseSummary {
     category: r.mode,
     city: r.city ?? undefined,
     cityLabel: r.city ? capitalize(r.city) : undefined,
-    price: formatPrice(r.price_bdt),
+    price: formatPrice(fee.discounted ?? r.price_bdt),
+    fee,
     duration: r.duration || "To be announced",
     classCount: r.class_count || "To be announced",
     schedule: r.schedule || "Schedule shared with the batch",
@@ -70,7 +108,7 @@ function toSummary(r: CourseRow): CourseSummary {
 }
 
 const COLUMNS =
-  "id, slug, title, mode, city, description, price_bdt, duration, class_count, schedule, learning, syllabus, instructors, faqs";
+  "id, slug, title, mode, city, description, price_bdt, duration, class_count, schedule, learning, syllabus, instructors, faqs, discount_fee_bdt, discount_until, fee_language, seats_left, show_seats_left, batch_size, show_batch_size, intro_video_url, show_intro_video";
 
 /** Every published course, in the order set by `sort_order`. */
 export async function getCourses(): Promise<CourseSummary[]> {
@@ -148,6 +186,9 @@ export async function getCourseDetail(city: string | null, slug: string): Promis
 
   return {
     ...summary,
+    seatsLeft: row.show_seats_left && row.seats_left != null ? row.seats_left : null,
+    batchSize: row.show_batch_size && row.batch_size != null ? row.batch_size : null,
+    introVideoUrl: row.show_intro_video !== false && row.intro_video_url ? row.intro_video_url : null,
     learning: asStringArray(row.learning),
     syllabus: asObjectArray(row.syllabus).map((u) => ({ title: str(u.title), topics: asStringArray(u.topics) })),
     instructors: asObjectArray(row.instructors).map((p) => ({ name: str(p.name), role: str(p.role), bio: str(p.bio) })),

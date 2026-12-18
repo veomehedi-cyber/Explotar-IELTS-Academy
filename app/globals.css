@@ -195,3 +195,37 @@ input, select, textarea { scroll-margin-top: 96px; scroll-margin-bottom: 140px; 
 }
 @keyframes avio-ring { to { background-position: 300% 0; } }
 @keyframes avio-pulse { 0%, 100% { opacity: .45; transform: scale(.95); } 50% { opacity: .9; transform: scale(1.05); } }
+
+/* ------------------------------------------------------------------ */
+/* Study abroad: cinematic sky with a plane flying across             */
+/* ------------------------------------------------------------------ */
+.sky-scene { background: radial-gradient(120% 70% at 70% 100%, #f97316 0%, #be123c 18%, #4c1d95 42%, #0f172a 72%, #020617 100%); }
+.sky-stars {
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 30% 8%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 15%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 72% 30%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 85% 10%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 20% 40%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 92% 45%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 45% 35%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 5% 55%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 65% 5%, #fff 50%, transparent 51%);
+  animation: sky-twinkle 4s ease-in-out infinite alternate;
+}
+.sky-sun { background: radial-gradient(circle, rgba(254,215,170,.95) 0%, rgba(251,146,60,.55) 30%, rgba(225,29,72,0) 70%); animation: sky-breathe 7s ease-in-out infinite alternate; }
+.sky-cloud { position: absolute; border-radius: 9999px; background: rgba(255,255,255,.75); filter: blur(18px); will-change: transform; }
+.sky-cloud-far { animation: sky-drift 70s linear infinite; opacity: .35; }
+.sky-cloud-mid { animation: sky-drift 45s linear infinite; opacity: .5; }
+.sky-cloud-near { animation: sky-drift 28s linear infinite; opacity: .8; }
+.sky-trail { stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: sky-trail 14s linear infinite; }
+.sky-beacon { animation: sky-blink 1.2s steps(2, jump-none) infinite; }
+.sky-title { animation: hero-in 1.2s cubic-bezier(.2,.7,.2,1) both; }
+.sky-title-2 { animation: hero-in 1.2s .25s cubic-bezier(.2,.7,.2,1) both; }
+.sky-title-3 { animation: hero-in 1.2s .5s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes sky-twinkle { from { opacity: .45; } to { opacity: 1; } }
+@keyframes sky-breathe { from { transform: scale(1); opacity: .85; } to { transform: scale(1.08); opacity: 1; } }
+@keyframes sky-drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+@keyframes sky-trail { 0% { stroke-dashoffset: 2400; opacity: .9; } 80% { opacity: .55; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes sky-blink { 0% { opacity: 1; } 100% { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) {
+  .sky-stars, .sky-sun, .sky-cloud-far, .sky-cloud-mid, .sky-cloud-near, .sky-trail, .sky-beacon { animation: none; }
+}
+.rich-dark h2, .rich-dark h3 { color: #fff; }
+.rich-dark a { color: #fda4af; }

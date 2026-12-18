@@ -23,6 +23,7 @@ export const navigation: NavItem[] = [
     ],
   },
   { label: "Mock Test", href: "/mock-test" },
+  { label: "Study Abroad", href: "/study-abroad" },
   {
     label: "Tools",
     items: [
@@ -38,6 +39,7 @@ export const navigation: NavItem[] = [
     items: [
       { label: "About us", href: "/about" },
       { label: "Our philosophy", href: "/philosophy" },
+      { label: "Study abroad counselling", href: "/study-abroad" },
       { label: "Success stories", href: "/success-stories" },
       { label: "IELTS teacher", href: "/best-ielts-teacher-in-bangladesh" },
       { label: "Test venue guide", href: "/british-council-test-venue" },
@@ -85,6 +87,7 @@ export const footerGroups = [
     links: [
       { label: "About us", href: "/about" },
       { label: "Our philosophy", href: "/philosophy" },
+      { label: "Study abroad counselling", href: "/study-abroad" },
       { label: "Success stories", href: "/success-stories" },
       { label: "IELTS teacher", href: "/best-ielts-teacher-in-bangladesh" },
       { label: "Test venue guide", href: "/british-council-test-venue" },

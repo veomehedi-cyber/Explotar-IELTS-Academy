@@ -6,8 +6,10 @@ export function ResourceCard({ resource }: { resource: Resource }) {
   return (
     <article className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md focus-within:ring-2 focus-within:ring-rose-200 sm:p-6">
       <div className="mb-3 flex flex-wrap gap-2">
-        <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">{resource.filter}</span>
+        {resource.filter && <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">{resource.filter}</span>}
         <span className="rounded-full bg-slate-100 px-3 py-1 text-xs capitalize text-slate-600">{resource.difficulty}</span>
+        {resource.youtubeUrl && <span className="rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white">▶ Video</span>}
+        {resource.pdfUrl && <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">PDF</span>}
       </div>
       <h2 className="text-lg font-bold text-slate-900">
         <Link href={`/${resource.category}/${resource.slug}`} className="outline-none after:absolute after:inset-0 after:rounded-2xl hover:text-primary">

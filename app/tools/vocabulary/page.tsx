@@ -1,6 +1,6 @@
 import { buildMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
-import { vocabulary } from "@/data/vocabulary";
+import { getVocabulary } from "@/lib/content/tools";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
 import { CtaBanner } from "@/components/cta-banner";
@@ -14,7 +14,10 @@ export const metadata = buildMetadata({
   keywords: ["IELTS vocabulary", "IELTS vocabulary Bangla meaning", "English flashcards Bangla", "academic word list"],
 });
 
-export default function VocabularyPage() {
+export const revalidate = 300;
+
+export default async function VocabularyPage() {
+  const vocabulary = await getVocabulary();
   return (
     <>
       <JsonLd
@@ -36,7 +39,7 @@ export default function VocabularyPage() {
         description={`${vocabulary.length} useful academic words with Bangla meanings, example sentences and audio. Flip the card, listen, then tell us whether you know it.`}
       />
       <section className="container-page py-14">
-        <Flashcards />
+        <Flashcards words={vocabulary} />
       </section>
       <section className="container-page max-w-3xl pb-6 text-center">
         <p className="leading-8 text-slate-600">

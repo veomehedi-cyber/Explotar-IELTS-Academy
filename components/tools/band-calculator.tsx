@@ -52,6 +52,10 @@ function BandCard({ label, band, note }: { label: string; band: number | null; n
 
 export function BandCalculator() {
   const [type, setType] = useState<TestType>("academic");
+  // "raw": Listening/Reading as correct answers out of 40. "band": every module as a band (0–9).
+  const [mode, setMode] = useState<"raw" | "band">("raw");
+  const [listeningBandIn, setListeningBandIn] = useState("");
+  const [readingBandIn, setReadingBandIn] = useState("");
   const [listening, setListening] = useState("");
   const [reading, setReading] = useState("");
   const [writing, setWriting] = useState("");
@@ -63,8 +67,8 @@ export function BandCalculator() {
   const result = useMemo(() => {
     const lf = parseRaw(listening);
     const rf = parseRaw(reading);
-    const listeningBand = lf.status === "ok" ? rawToBand("listening", type, lf.value) : null;
-    const readingBand = rf.status === "ok" ? rawToBand("reading", type, rf.value) : null;
+    const listeningBand = mode === "band" ? parseBand(listeningBandIn) : lf.status === "ok" ? rawToBand("listening", type, lf.value) : null;
+    const readingBand = mode === "band" ? parseBand(readingBandIn) : rf.status === "ok" ? rawToBand("reading", type, rf.value) : null;
     const writingBand = parseBand(writing);
     const speakingBand = parseBand(speaking);
     const known = [listeningBand, readingBand, writingBand, speakingBand].filter(
@@ -80,16 +84,29 @@ export function BandCalculator() {
       overall: complete ? overallBand(known) : null,
       average: complete ? averageBand(known) : null,
     };
-  }, [type, listening, reading, writing, speaking]);
+  }, [type, mode, listening, reading, listeningBandIn, readingBandIn, writing, speaking]);
 
   function reset() {
     setListening("");
     setReading("");
+    setListeningBandIn("");
+    setReadingBandIn("");
     setWriting("");
     setSpeaking("");
   }
 
-  const hasInput = listening !== "" || reading !== "" || writing !== "" || speaking !== "";
+  const hasInput = listening !== "" || reading !== "" || listeningBandIn !== "" || readingBandIn !== "" || writing !== "" || speaking !== "";
+  const bandSelect = (id: string, label: string, value: string, set: (v: string) => void) => (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold">{label}</label>
+      <select id={id} value={value} onChange={(e) => set(e.target.value)} className={field}>
+        <option value="">Select band</option>
+        {bandChoices.map((b) => (
+          <option key={b} value={b}>{formatBand(b)}</option>
+        ))}
+      </select>
+    </div>
+  );
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
@@ -120,7 +137,31 @@ export function BandCalculator() {
           </p>
         </fieldset>
 
+        <fieldset>
+          <legend className="mb-3 text-sm font-semibold text-slate-900">I know my…</legend>
+          <div className="inline-flex flex-wrap rounded-2xl border border-slate-200 bg-slate-50 p-1 sm:rounded-full">
+            {([["raw", "Correct answers (out of 40)"], ["band", "Band scores"]] as const).map(([m, l]) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={mode === m}
+                onClick={() => setMode(m)}
+                className={`min-h-tap rounded-full px-5 text-sm font-semibold transition ${mode === m ? "bg-primary text-white shadow-sm" : "text-slate-600 hover:text-primary"}`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
         <div className="grid gap-5 sm:grid-cols-2">
+          {mode === "band" ? (
+            <>
+              {bandSelect("listening-band", "Listening band", listeningBandIn, setListeningBandIn)}
+              {bandSelect("reading-band", "Reading band", readingBandIn, setReadingBandIn)}
+            </>
+          ) : (
+          <>
           <div>
             <label htmlFor="listening" className="mb-2 block text-sm font-semibold">
               Listening (raw score out of {MAX_RAW})
@@ -159,6 +200,8 @@ export function BandCalculator() {
               {readingField.status === "invalid" ? `Enter a whole number from 0 to ${MAX_RAW}.` : ""}
             </p>
           </div>
+          </>
+          )}
           <div>
             <label htmlFor="writing" className="mb-2 block text-sm font-semibold">
               Writing band

@@ -1,11 +1,7 @@
 // Scoring for the free assessment quiz. Pure functions, no UI.
 
-export type CourseId =
-  | "offline-focus"
-  | "online-private"
-  | "online-pte"
-  | "online-spoken"
-  | "online-grammar";
+/** A recommended course's code (managed in Admin -> Free assessment: courses). */
+export type CourseId = string;
 
 export type Skill = "grammar" | "speaking" | "writing";
 

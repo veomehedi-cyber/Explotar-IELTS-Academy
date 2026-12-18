@@ -1,6 +1,7 @@
 import { buildMetadata } from "@/lib/seo";
 import { PageHero } from "@/components/page-hero";
 import { AssessmentQuiz } from "@/components/tools/assessment-quiz";
+import { getAssessment } from "@/lib/content/tools";
 
 export const metadata = buildMetadata({
   title: "Free IELTS Course Assessment | Explotar IELTS Academy",
@@ -10,17 +11,20 @@ export const metadata = buildMetadata({
   keywords: ["free IELTS assessment", "which IELTS course", "IELTS course recommendation", "IELTS level test"],
 });
 
-export default function FreeAssessmentPage() {
+export const revalidate = 300;
+
+export default async function FreeAssessmentPage() {
+  const { courses, questions } = await getAssessment();
   return (
     <>
       <PageHero
         crumb="Free assessment"
-        eyebrow="2 minutes · 10 questions"
+        eyebrow={`2 minutes · ${questions.length} questions`}
         title="Find the right course for you"
         description="Tell us about your goal, level and how you like to learn. We will recommend the Explotar course that fits best."
       />
       <section className="container-page py-14">
-        <AssessmentQuiz />
+        <AssessmentQuiz courses={courses} questions={questions} />
       </section>
     </>
   );

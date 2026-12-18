@@ -2,20 +2,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { footerGroups } from "@/data/navigation";
-import { branches, site } from "@/lib/site";
+import { getContactInfo, phoneIntl } from "@/lib/content/site-content";
 import { BrandLogo } from "@/components/brand-logo";
 
-const socials: [string, string][] = [
-  ["Facebook", "https://www.facebook.com/Explotar23"],
-  ["Instagram", "https://www.instagram.com/explotar23/"],
-  ["YouTube", "https://www.youtube.com/@explotarieltsacademy"],
-  ["Threads", "https://www.threads.com/@explotar23"],
-  ["TikTok", "https://www.tiktok.com/@explotar23"],
-  ["Telegram", "https://t.me/explotar023"],
-  ["WhatsApp", "https://whatsapp.com/channel/0029VbBwCUAHVvTc452fww0B"],
-];
-
-export function SiteFooter() {
+export async function SiteFooter() {
+  const c = await getContactInfo();
+  const site = { phone: c.phone, phoneIntl: phoneIntl(c.phone), email: c.email, whatsapp: c.whatsapp, address: c.address };
+  const socials: [string, string][] = c.socials.map((s) => [s.title, s.text]);
   return (
     <footer className="mt-16 bg-slate-950 text-slate-300 sm:mt-20">
       <div className="container-page grid gap-8 py-12 lg:grid-cols-[1.1fr_3fr] lg:gap-10 lg:py-14">
@@ -34,7 +27,7 @@ export function SiteFooter() {
             <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-tap items-center gap-2 text-emerald-300 hover:text-emerald-200">
               <MessageCircle size={16} aria-hidden /> WhatsApp
             </a>
-            <a href={branches[0].mapUrl} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-start gap-2 py-1 leading-6 hover:text-white">
+            <a href={c.mapUrl} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-start gap-2 py-1 leading-6 hover:text-white">
               <MapPin size={16} aria-hidden className="mt-1 shrink-0" /> {site.address}
             </a>
           </div>

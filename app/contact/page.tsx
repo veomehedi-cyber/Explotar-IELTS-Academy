@@ -1,6 +1,7 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { branches, site } from "@/lib/site";
+import { getContactInfo, phoneIntl } from "@/lib/content/site-content";
 import { JsonLd } from "@/components/json-ld";
 import { PageHero, SectionHeading } from "@/components/page-hero";
 import { ContactForm } from "@/components/contact/contact-form";
@@ -14,7 +15,12 @@ export const metadata = buildMetadata({
   keywords: ["contact Explotar IELTS Academy", "IELTS academy address", "IELTS admission contact"],
 });
 
-export default function ContactPage() {
+export const revalidate = 300;
+
+export default async function ContactPage() {
+  const c = await getContactInfo();
+  const contact = { ...site, phone: c.phone, phoneIntl: phoneIntl(c.phone), email: c.email, address: c.address, whatsapp: c.whatsapp };
+  const branch = { ...branches[0], address: c.address, phone: c.phone, hours: c.hours, mapUrl: c.mapUrl };
   return (
     <>
       <JsonLd
@@ -26,9 +32,9 @@ export default function ContactPage() {
           mainEntity: {
             "@type": "EducationalOrganization",
             name: site.name,
-            telephone: site.phoneIntl,
-            email: site.email,
-            address: { "@type": "PostalAddress", streetAddress: site.address, addressCountry: "BD" },
+            telephone: contact.phoneIntl,
+            email: contact.email,
+            address: { "@type": "PostalAddress", streetAddress: contact.address, addressCountry: "BD" },
           },
         }}
       />
@@ -43,9 +49,9 @@ export default function ContactPage() {
         <ContactForm />
         <aside className="space-y-4">
           {[
-            { Icon: Phone, label: "Call us", value: site.phone, href: `tel:${site.phoneIntl}` },
-            { Icon: Mail, label: "Email", value: site.email, href: `mailto:${site.email}` },
-            { Icon: MapPin, label: "Our campus (online & offline)", value: site.address, href: branches[0].mapUrl },
+            { Icon: Phone, label: "Call us", value: contact.phone, href: `tel:${contact.phoneIntl}` },
+            { Icon: Mail, label: "Email", value: contact.email, href: `mailto:${contact.email}` },
+            { Icon: MapPin, label: "Our campus (online & offline)", value: contact.address, href: branch.mapUrl },
           ].map(({ Icon, label, value, href }) => {
             const body = (
               <>
@@ -69,7 +75,7 @@ export default function ContactPage() {
             );
           })}
           <a
-            href={`https://wa.me/${site.whatsapp}`}
+            href={`https://wa.me/${contact.whatsapp}`}
             target="_blank"
             rel="noreferrer"
             className="block rounded-2xl bg-emerald-700 p-5 text-center font-semibold text-white hover:bg-emerald-800"
@@ -82,7 +88,7 @@ export default function ContactPage() {
       <section className="bg-slate-50 py-10 sm:py-16">
         <div className="container-page">
           <SectionHeading eyebrow="Our location" title="Find us" description="All our online and offline classes are run from our campus in Sreemangal." />
-          <BranchMap branch={branches[0]} />
+          <BranchMap branch={branch} />
         </div>
       </section>
     </>
