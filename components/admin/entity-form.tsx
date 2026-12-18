@@ -96,6 +96,7 @@ function Input({ f, value, options, invalid, entity }: { f: Field; value: string
     case "syllabus":
     case "people":
     case "faqs":
+    case "options":
       return <textarea {...common} rows={f.rows ?? 4} />;
     case "select":
       return (

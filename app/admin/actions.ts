@@ -77,6 +77,11 @@ export async function saveEntity(_prev: FormState, f: FormData): Promise<FormSta
     if (!data.author_name) data.author_name = profile?.full_name || "Explotar IELTS Academy";
   }
   if (entity.key === "reviews") data.rating = Number(data.rating);
+  if (entity.key === "study_abroad_items" && data.content) data.content = sanitizeRichText(String(data.content));
+  if (entity.key === "assessment_courses" && !/^(\/[^\s]*|https:\/\/\S+)$/.test(String(data.href ?? "")))
+    return { error: "Please fix the highlighted fields.", fieldErrors: { href: "Start with / (a page on this site) or https://" } };
+  if (entity.key === "courses" && data.discount_fee_bdt != null && data.price_bdt != null && Number(data.discount_fee_bdt) >= Number(data.price_bdt))
+    return { error: "Please fix the highlighted fields.", fieldErrors: { discount_fee_bdt: "The discounted fee must be lower than the actual fee." } };
 
   // First publish: stamp published_at.
   if ((entity.key === "blog_posts" || entity.key === "resources") && data.status === "published") {

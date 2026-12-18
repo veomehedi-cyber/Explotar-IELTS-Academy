@@ -2,7 +2,7 @@
 export type VocabWord = {
   id: string;
   word: string;
-  pos: "noun" | "verb" | "adjective";
+  pos: string;
   bangla: string;
   example: string;
 };

@@ -3,6 +3,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { ArrowRight, Facebook, Instagram, Mail, Phone, Send, Youtube } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
+import { getContactInfo, phoneIntl } from "@/lib/content/site-content";
 
 export const metadata = buildMetadata({
   title: "Explotar IELTS Academy Links | Social Media, WhatsApp & Courses",
@@ -28,13 +29,7 @@ const iconFor: Record<string, typeof Facebook> = {
   Telegram: Send,
 };
 
-const socials: LinkItem[] = site.socials.map((s) => ({
-  label: s.label,
-  sub: s.href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""),
-  href: s.href,
-  external: true,
-  Icon: iconFor[s.label],
-}));
+export const revalidate = 300;
 
 function Row({ item }: { item: LinkItem }) {
   const className =
@@ -66,7 +61,15 @@ function Row({ item }: { item: LinkItem }) {
   );
 }
 
-export default function SocialLinksPage() {
+export default async function SocialLinksPage() {
+  const contact = await getContactInfo();
+  const socials: LinkItem[] = contact.socials.map((s) => ({
+    label: s.title,
+    sub: s.text.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""),
+    href: s.text,
+    external: true,
+    Icon: iconFor[s.title],
+  }));
   return (
     <section className="bg-gradient-to-b from-rose-700 via-primary to-slate-950 py-14 text-white sm:py-20">
       <div className="mx-auto w-full max-w-md px-4">
@@ -80,13 +83,13 @@ export default function SocialLinksPage() {
 
         <div className="mt-8 grid grid-cols-2 gap-3">
           <a
-            href={`tel:${site.phoneIntl}`}
+            href={`tel:${phoneIntl(contact.phone)}`}
             className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-primary hover:bg-rose-50"
           >
             <Phone size={16} /> Call
           </a>
           <a
-            href={`mailto:${site.email}`}
+            href={`mailto:${contact.email}`}
             className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-primary hover:bg-rose-50"
           >
             <Mail size={16} /> Email

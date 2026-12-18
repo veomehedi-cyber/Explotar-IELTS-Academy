@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { site } from "@/lib/site";
+import { getContactInfo } from "@/lib/content/site-content";
 
-export function CtaBanner({
+export async function CtaBanner({
   title = "Ready to start your IELTS journey?",
   text = "Talk to our team about the right course and batch for your target band score.",
 }: {
   title?: string;
   text?: string;
 }) {
+  const site = await getContactInfo();
   return (
     <section className="container-page py-10 sm:py-16">
       <div className="overflow-hidden rounded-3xl bg-slate-950 px-7 py-12 text-center text-white sm:px-14">

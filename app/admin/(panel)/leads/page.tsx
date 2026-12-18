@@ -29,7 +29,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Record
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Leads <span className="text-base font-normal text-slate-500">({count ?? 0}{filtered ? " matching" : ""})</span></h1>
-          <p className="mt-1 text-sm text-slate-600">Everyone who filled in the contact or counseling form.</p>
+          <p className="mt-1 text-sm text-slate-600">Everyone who filled in the contact, counseling or study abroad booking form.</p>
         </div>
         <a href={`/admin/leads/export${filtersToQuery(f)}`} className="inline-flex min-h-tap items-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold hover:bg-slate-50">
           <Download size={16} aria-hidden /> Export CSV{filtered ? " (filtered)" : ""}
@@ -54,7 +54,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Record
         </div>
         <select name="source" defaultValue={f.source} aria-label="Form" className={field}>
           <option value="">All forms</option>
-          {LEAD_SOURCES.map((s) => <option key={s} value={s} className="capitalize">{s === "contact" ? "Contact form" : "Counseling form"}</option>)}
+          {LEAD_SOURCES.map((s) => <option key={s} value={s} className="capitalize">{s === "contact" ? "Contact form" : s === "study_abroad" ? "Study abroad booking" : "Counseling form"}</option>)}
         </select>
         <label className="grid grid-cols-[3rem_1fr] items-center gap-2 text-sm text-slate-600 lg:block">
           <span className="lg:sr-only">From</span>
@@ -88,7 +88,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Record
                     {l.email && <> · <a className="text-primary" href={`mailto:${l.email}`}>{l.email}</a></>}
                   </p>
                   <p className="mt-1 text-xs text-slate-500">
-                    {l.source === "contact" ? "Contact form" : "Counseling form"} · {fmt(l.created_at)}
+                    {l.source === "contact" ? "Contact form" : l.source === "study_abroad" ? "Study abroad booking" : "Counseling form"} · {fmt(l.created_at)}
                     {l.city && ` · ${l.city}`}{l.interested_in && ` · Interested in: ${l.interested_in}`}
                   </p>
                 </div>

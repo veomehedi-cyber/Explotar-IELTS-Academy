@@ -3,6 +3,10 @@ import { Phone } from "lucide-react";
 import { OwnBottomBar } from "@/components/ui/own-bottom-bar";
 import { site } from "@/lib/site";
 import { courseHref, type CourseDetailData, type CourseSummary } from "@/lib/content/courses";
+import { videoSource } from "@/lib/video";
+import { VideoEmbed } from "@/components/ui/video-embed";
+import { CourseFeeBlock, FeeInline } from "./course-fee";
+import { ReviewForm } from "./review-form";
 export function CourseCard({ course }: { course: CourseSummary }) {
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -14,7 +18,10 @@ export function CourseCard({ course }: { course: CourseSummary }) {
       {course.price === "Contact us" ? (
         <p className="mt-4 text-sm font-semibold text-slate-600">Course fee: contact us</p>
       ) : (
-        <p className="mt-4 text-lg font-bold">{course.price}</p>
+        <p className="mt-4 text-lg font-bold">
+          <FeeInline fee={course.fee} />
+          {course.fee.discounted != null && <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 align-middle text-xs font-bold text-emerald-700">Offer</span>}
+        </p>
       )}
       <Link
         href={courseHref(course)}
@@ -35,10 +42,21 @@ export function CourseDetail({ course }: { course: CourseDetailData }) {
             <p className="text-sm font-semibold text-rose-300">{course.cityLabel || "Online course"}</p>
             <h1 className="mt-3 text-3xl font-bold sm:text-5xl">{course.title}</h1>
             <p className="mt-4 max-w-2xl text-slate-300">{course.description}</p>
-            {course.price === "Contact us" ? (
-              <p className="mt-6 text-lg font-semibold text-rose-200">Course fee: call or WhatsApp us for details</p>
-            ) : (
-              <p className="mt-6 text-3xl font-bold">{course.price}</p>
+            <div className="mt-6">
+              <CourseFeeBlock fee={course.fee} dark />
+            </div>
+            {(course.seatsLeft != null || course.batchSize != null) && (
+              <div className="mt-5 flex flex-wrap gap-2">
+                {course.seatsLeft != null && (
+                  <span className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold ${course.seatsLeft <= 5 ? "bg-primary text-white" : "bg-white/15 text-white"}`}>
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300" aria-hidden />
+                    {course.seatsLeft === 0 ? "Seats full" : `Only ${course.seatsLeft} seat${course.seatsLeft === 1 ? "" : "s"} left`}
+                  </span>
+                )}
+                {course.batchSize != null && (
+                  <span className="inline-flex items-center rounded-full bg-white/15 px-4 py-1.5 text-sm font-bold text-white">Batch size: {course.batchSize} students</span>
+                )}
+              </div>
             )}
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {[
@@ -53,6 +71,14 @@ export function CourseDetail({ course }: { course: CourseDetailData }) {
               ))}
             </div>
           </section>
+          {videoSource(course.introVideoUrl) && (
+            <section className="mt-10">
+              <h2 className="text-2xl font-bold">Course introduction</h2>
+              <div className="mt-4">
+                <VideoEmbed source={videoSource(course.introVideoUrl)!} title={`${course.title}: introduction`} />
+              </div>
+            </section>
+          )}
           {course.learning.length > 0 && (
             <section className="mt-10">
               <h2 className="text-2xl font-bold">What’s included</h2>
@@ -107,20 +133,25 @@ export function CourseDetail({ course }: { course: CourseDetailData }) {
               ))}
             </ul>
           </section>
-          {course.reviews.length > 0 && (
-            <section className="mt-10">
-              <h2 className="text-2xl font-bold">Student reviews</h2>
+          <section className="mt-10" id="reviews">
+            <h2 className="text-2xl font-bold">Student reviews</h2>
+            {course.reviews.length > 0 ? (
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                {course.reviews.map((review) => (
-                  <blockquote key={review.name} className="rounded-2xl border p-5">
-                    <p className="font-semibold">{review.score}</p>
+                {course.reviews.map((review, i) => (
+                  <blockquote key={`${review.name}-${i}`} className="rounded-2xl border p-5">
+                    <p className="font-semibold text-amber-500">{review.score}</p>
                     <p className="mt-2 leading-7 text-slate-600">“{review.text}”</p>
                     <footer className="mt-3 text-sm font-semibold">{review.name}</footer>
                   </blockquote>
                 ))}
               </div>
-            </section>
-          )}
+            ) : (
+              <p className="mt-3 text-slate-600">No reviews yet. Be the first to share your experience.</p>
+            )}
+            <div className="mt-5">
+              <ReviewForm courseId={course.id} courseTitle={course.title} />
+            </div>
+          </section>
           {course.faqs.length > 0 && (
             <section className="mt-10">
               <h2 className="text-2xl font-bold">Frequently asked questions</h2>
@@ -139,7 +170,8 @@ export function CourseDetail({ course }: { course: CourseDetailData }) {
         <aside className="hidden lg:sticky lg:top-28 lg:block lg:h-fit">
           <div className="rounded-2xl border bg-white p-6 shadow-lg">
             <p className="text-sm text-slate-600">Course fee</p>
-            <p className="mt-1 text-3xl font-bold">{course.price}</p>
+            <div className="mt-1"><CourseFeeBlock fee={course.fee} countdown={false} /></div>
+            {course.seatsLeft != null && <p className="mt-3 text-sm font-bold text-primary">{course.seatsLeft === 0 ? "Seats full" : `Only ${course.seatsLeft} seats left`}</p>}
             <p className="mt-3 text-sm text-slate-600">
               {course.duration} · {course.classCount}
             </p>
@@ -155,7 +187,7 @@ export function CourseDetail({ course }: { course: CourseDetailData }) {
           <div className="container-page flex h-16 items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs text-slate-600">Course fee</p>
-              <p className="truncate text-xl font-bold leading-tight text-slate-950">{course.price}</p>
+              <p className="truncate text-xl font-bold leading-tight text-slate-950"><FeeInline fee={course.fee} /></p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <a href={`tel:${site.phoneIntl}`} aria-label="Call us" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 text-slate-700">

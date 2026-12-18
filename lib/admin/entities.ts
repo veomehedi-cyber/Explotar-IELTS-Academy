@@ -27,7 +27,8 @@ export type Entity = {
 
 export type EntityKey =
   | "courses" | "batches" | "class_sessions" | "enrollments" | "resources"
-  | "blog_posts" | "success_stories" | "testimonials" | "reviews" | "mock_tests" | "practice_tests";
+  | "blog_posts" | "success_stories" | "testimonials" | "reviews" | "mock_tests" | "practice_tests"
+  | "vocab_words" | "assessment_questions" | "assessment_courses" | "study_abroad_items";
 
 const STATUS: Field = {
   name: "status", label: "Status", kind: "select", required: true, defaultValue: "draft",
@@ -50,7 +51,17 @@ export const ENTITIES: Record<EntityKey, Entity> = {
       { name: "slug", label: "URL name", kind: "slug", from: "title", help: "Leave empty to create it from the title, e.g. ielts-focus." },
       { name: "mode", label: "Mode", kind: "select", required: true, options: [["offline", "Offline (classroom)"], ["online", "Online"]] },
       { name: "city", label: "Campus city", kind: "text", placeholder: "sreemangal", defaultValue: "sreemangal", help: "For offline courses: sreemangal (our campus). Ignored for online courses." },
-      { name: "price_bdt", label: "Course fee (BDT)", kind: "int", min: 0 },
+      { name: "price_bdt", label: "Actual fee (BDT)", kind: "int", min: 0, help: "The regular course fee. Leave empty to show “Contact us”." },
+      { name: "discount_fee_bdt", label: "Discounted fee (BDT)", kind: "int", min: 0, help: "Optional. Shown with the actual fee crossed out." },
+      { name: "discount_until", label: "Discount valid until", kind: "date", help: "Optional. After this day only the actual fee is shown. A countdown appears while the offer runs." },
+      { name: "fee_language", label: "Show the fee in", kind: "select", required: true, defaultValue: "both",
+        options: [["both", "English & বাংলা (৳12,000 · ১২,০০০ টাকা)"], ["en", "English only (৳12,000)"], ["bn", "বাংলা only (১২,০০০ টাকা)"]] },
+      { name: "seats_left", label: "Seats left", kind: "int", min: 0 },
+      { name: "show_seats_left", label: "Show “Seats left” on the course page", kind: "bool" },
+      { name: "batch_size", label: "Batch size (students per batch)", kind: "int", min: 0 },
+      { name: "show_batch_size", label: "Show “Batch size” on the course page", kind: "bool" },
+      { name: "intro_video_url", label: "Course introduction video", kind: "media", wide: true, help: "Paste a YouTube link (recommended) or upload an MP4 video." },
+      { name: "show_intro_video", label: "Show the introduction video on the course page", kind: "bool", defaultValue: "on" },
       { name: "admission_open", label: "Show on the online admission page", kind: "bool", help: "Ticked courses can be chosen in the admission form at /admission." },
       { name: "admission_fee", label: "Amount to pay at admission (BDT)", kind: "int", min: 0, help: "Leave empty to ask for the full course fee." },
       { name: "duration", label: "Duration", kind: "text", placeholder: "10 Weeks" },
@@ -63,11 +74,11 @@ export const ENTITIES: Record<EntityKey, Entity> = {
       { name: "faqs", label: "FAQs", kind: "faqs", rows: 8, wide: true, help: "Q: question  (new line)  A: answer — leave a blank line between FAQs." },
       STATUS, SORT,
     ],
-    select: "id, title, slug, mode, city, price_bdt, status, sort_order",
+    select: "id, title, slug, mode, city, price_bdt, discount_fee_bdt, status, sort_order",
     columns: [
       { label: "Course", value: (r) => r.title, strong: true },
       { label: "Mode", value: (r) => [cap(r.mode), r.city && cap(r.city)].filter(Boolean).join(" · ") },
-      { label: "Price", value: (r) => (r.price_bdt == null ? "—" : `৳${Number(r.price_bdt).toLocaleString("en-US")}`) },
+      { label: "Price", value: (r) => (r.price_bdt == null ? "—" : `৳${Number(r.price_bdt).toLocaleString("en-US")}${r.discount_fee_bdt != null ? ` → ৳${Number(r.discount_fee_bdt).toLocaleString("en-US")}` : ""}`) },
     ],
     order: { column: "sort_order", ascending: true },
     search: ["title", "city"],
@@ -163,7 +174,8 @@ export const ENTITIES: Record<EntityKey, Entity> = {
       { name: "tags", label: "Tags", kind: "tags", placeholder: "vocabulary, band 7", help: "Separate with commas." },
       { name: "description", label: "Short description", kind: "textarea", rows: 2, wide: true },
       { name: "content", label: "Practice guide", kind: "paragraphs", rows: 10, wide: true, help: "Leave a blank line between paragraphs." },
-      { name: "pdf_url", label: "PDF download", kind: "pdf", wide: true },
+      { name: "youtube_url", label: "YouTube video", kind: "url", wide: true, placeholder: "https://www.youtube.com/watch?v=...", help: "Optional. The video plays right on the resource page." },
+      { name: "pdf_url", label: "PDF download", kind: "pdf", wide: true, help: "Optional. Upload a PDF; students can read or download it." },
       STATUS,
     ],
     select: "id, title, slug, category, difficulty, status, created_at",
@@ -273,6 +285,7 @@ export const ENTITIES: Record<EntityKey, Entity> = {
 
   reviews: {
     key: "reviews", table: "reviews", label: "Reviews", singular: "review",
+    description: "Reviews you add, and reviews students send from a course page. Student reviews arrive as Draft: publish the ones you want to show.",
     fields: [
       { name: "author_name", label: "Student name", kind: "text", required: true },
       { name: "rating", label: "Rating", kind: "select", required: true, defaultValue: "5",
@@ -281,9 +294,9 @@ export const ENTITIES: Record<EntityKey, Entity> = {
       { name: "body", label: "Review", kind: "textarea", required: true, rows: 4, wide: true },
       STATUS,
     ],
-    select: "id, author_name, rating, status, courses(title)",
+    select: "id, author_name, rating, status, source, courses(title)",
     columns: [
-      { label: "Student", value: (r) => r.author_name, strong: true },
+      { label: "Student", value: (r) => `${r.author_name}${r.source === "student" ? " (sent by student)" : ""}`, strong: true },
       { label: "Rating", value: (r) => "★".repeat(r.rating) },
       { label: "Course", value: (r) => r.courses?.title ?? "—" },
     ],
@@ -322,6 +335,98 @@ export const ENTITIES: Record<EntityKey, Entity> = {
     hasStatus: true,
     publicHref: (r) => `/mock-test/${r.slug}`,
   },
+
+  vocab_words: {
+    key: "vocab_words", table: "vocab_words", label: "Vocabulary flashcards", singular: "flashcard",
+    description: "Words shown on the IELTS Vocabulary Flashcards tool (/tools/vocabulary).",
+    fields: [
+      { name: "word", label: "English word", kind: "text", required: true },
+      { name: "part_of_speech", label: "Part of speech", kind: "select", defaultValue: "noun",
+        options: [["noun", "Noun"], ["verb", "Verb"], ["adjective", "Adjective"], ["adverb", "Adverb"], ["phrase", "Phrase"]] },
+      { name: "bangla", label: "Bangla meaning", kind: "text", required: true, wide: true },
+      { name: "example", label: "Example sentence", kind: "textarea", rows: 2, wide: true },
+      { ...STATUS, defaultValue: "published" }, SORT,
+    ],
+    select: "id, word, part_of_speech, bangla, status, sort_order",
+    columns: [
+      { label: "Word", value: (r) => r.word, strong: true },
+      { label: "Meaning", value: (r) => r.bangla },
+      { label: "Type", value: (r) => cap(r.part_of_speech) },
+    ],
+    order: { column: "sort_order", ascending: true },
+    search: ["word", "bangla"],
+    hasStatus: true,
+    publicHref: () => "/tools/vocabulary",
+  },
+
+  assessment_questions: {
+    key: "assessment_questions", table: "assessment_questions", label: "Free assessment: questions", singular: "assessment question",
+    description: "Questions of the Free Assessment (/free-assessment). Each answer gives points to the recommended courses; the course with most points is recommended.",
+    fields: [
+      { name: "topic", label: "Short topic", kind: "text", placeholder: "Your goal" },
+      { name: "prompt", label: "Question", kind: "text", required: true, wide: true },
+      { name: "options", label: "Answers", kind: "options", required: true, rows: 7, wide: true,
+        help: "One answer per line:  Answer text | course-code +2, course-code +1 | reason shown in the result.  Optional extras: | level 0-3 | weak grammar/speaking/writing.  Course codes are listed under “Free assessment: courses”." },
+      { ...STATUS, defaultValue: "published" }, SORT,
+    ],
+    select: "id, topic, prompt, options, status, sort_order",
+    columns: [
+      { label: "Question", value: (r) => r.prompt, strong: true },
+      { label: "Topic", value: (r) => r.topic },
+      { label: "Answers", value: (r) => (Array.isArray(r.options) ? r.options.length : 0) },
+    ],
+    order: { column: "sort_order", ascending: true },
+    search: ["prompt", "topic"],
+    hasStatus: true,
+    publicHref: () => "/free-assessment",
+  },
+
+  assessment_courses: {
+    key: "assessment_courses", table: "assessment_courses", label: "Free assessment: courses", singular: "recommended course",
+    description: "The courses the Free Assessment can recommend. Answers give points to these by their code.",
+    fields: [
+      { name: "title", label: "Course name", kind: "text", required: true, wide: true },
+      { name: "code", label: "Code", kind: "slug", from: "title", help: "Short code used in the answers, e.g. offline-focus. Changing it breaks answers that use the old code." },
+      { name: "href", label: "Link", kind: "text", required: true, placeholder: "/courses or https://...", help: "Page the “View course” button opens." },
+      { name: "blurb", label: "Description", kind: "textarea", rows: 2, wide: true },
+      { name: "best_for", label: "Best for", kind: "text", wide: true },
+      { ...STATUS, defaultValue: "published" }, SORT,
+    ],
+    select: "id, title, code, status, sort_order",
+    columns: [
+      { label: "Course", value: (r) => r.title, strong: true },
+      { label: "Code", value: (r) => r.code },
+    ],
+    order: { column: "sort_order", ascending: true },
+    search: ["title", "code"],
+    hasStatus: true,
+    publicHref: () => "/free-assessment",
+  },
+
+  study_abroad_items: {
+    key: "study_abroad_items", table: "study_abroad_items", label: "Study abroad", singular: "study abroad item",
+    description: "Content of the Study Abroad Counselling page (/study-abroad). Booking requests arrive in Leads (source: Study abroad).",
+    fields: [
+      { name: "section", label: "Section", kind: "select", required: true, defaultValue: "guideline",
+        options: [["guideline", "Guidelines"], ["country", "Countries"], ["university", "University selection"], ["admission", "Admission requirements"],
+          ["scholarship", "Scholarships"], ["visa", "Visa processing"], ["other", "Other information"]] },
+      { name: "title", label: "Title", kind: "text", required: true, wide: true },
+      { name: "summary", label: "Short summary", kind: "textarea", rows: 2, wide: true },
+      { name: "image_url", label: "Image (optional)", kind: "image", wide: true },
+      { name: "content", label: "Details", kind: "richtext", wide: true },
+      { name: "link_url", label: "Official / more info link (optional)", kind: "url", wide: true },
+      { ...STATUS, defaultValue: "published" }, SORT,
+    ],
+    select: "id, section, title, status, sort_order",
+    columns: [
+      { label: "Title", value: (r) => r.title, strong: true },
+      { label: "Section", value: (r) => cap(r.section) },
+    ],
+    order: { column: "section", ascending: true },
+    search: ["title", "summary"],
+    hasStatus: true,
+    publicHref: () => "/study-abroad",
+  },
 };
 
 export const ENTITY_KEYS = Object.keys(ENTITIES) as EntityKey[];
@@ -346,5 +451,10 @@ export const ADMIN_NAV: [string, string][] = [
   ["/admin/reviews", "Reviews"],
   ["/admin/mock_tests", "Mock tests"],
   ["/admin/practice_tests", "Practice library"],
+  ["/admin/vocab_words", "Flashcards"],
+  ["/admin/assessment_questions", "Assessment questions"],
+  ["/admin/assessment_courses", "Assessment courses"],
+  ["/admin/study_abroad_items", "Study abroad"],
+  ["/admin/site-content", "About, contact & social"],
   ["/admin/admins", "Admins"],
 ];

@@ -2,11 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, RotateCcw, Shuffle, Volume2 } from "lucide-react";
-import { vocabulary, type VocabWord } from "@/data/vocabulary";
+import type { VocabWord } from "@/data/vocabulary";
 
 const STORAGE_KEY = "explotar-vocab-known";
-const allIds: string[] = vocabulary.map((w) => w.id);
-const wordById = new Map<string, VocabWord>(vocabulary.map((w) => [w.id, w]));
 
 function shuffled<T>(items: readonly T[]): T[] {
   const copy = [...items];
@@ -35,7 +33,9 @@ function SpeakButton({ label, onClick }: { label: string; onClick: (e: React.Mou
   );
 }
 
-export function Flashcards() {
+export function Flashcards({ words: vocabulary }: { words: VocabWord[] }) {
+  const allIds = useMemo(() => vocabulary.map((w) => w.id), [vocabulary]);
+  const wordById = useMemo(() => new Map<string, VocabWord>(vocabulary.map((w) => [w.id, w])), [vocabulary]);
   const [queue, setQueue] = useState<string[]>(allIds);
   const [known, setKnown] = useState<string[]>([]);
   const [review, setReview] = useState<string[]>([]);

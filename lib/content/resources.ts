@@ -12,6 +12,7 @@ export type Resource = {
   filter: string;
   content: string[];
   pdfUrl: string | null;
+  youtubeUrl: string | null;
   publishedAt: string;
 };
 
@@ -36,6 +37,7 @@ type Row = {
   tags: string[] | null;
   content: string[] | null;
   pdf_url: string | null;
+  youtube_url: string | null;
   published_at: string | null;
 };
 
@@ -52,11 +54,12 @@ function toResource(r: Row): Resource {
     filter: r.filter_label ?? "",
     content: r.content ?? [],
     pdfUrl: r.pdf_url,
+    youtubeUrl: r.youtube_url,
     publishedAt: r.published_at ? formatDate(r.published_at) : "",
   };
 }
 
-const COLUMNS = "slug, category, title, description, difficulty, filter_label, tags, content, pdf_url, published_at";
+const COLUMNS = "slug, category, title, description, difficulty, filter_label, tags, content, pdf_url, youtube_url, published_at";
 
 /** Published resources of one category, newest first. */
 export async function getResources(category: ResourceCategory): Promise<Resource[]> {
