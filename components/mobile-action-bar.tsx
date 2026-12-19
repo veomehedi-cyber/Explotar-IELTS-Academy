@@ -9,6 +9,8 @@ import { useSignedIn } from "@/lib/hooks/use-signed-in";
 function hiddenOn(path: string) {
   return (
     path.startsWith("/dashboard") ||
+    path.startsWith("/portal") ||
+    path.startsWith("/teacher") ||
     path.startsWith("/admin") ||
     /^\/mock-test\/[^/]+/.test(path) ||
     path === "/login" || path === "/register" || path === "/forgot-password" || path === "/reset-password"

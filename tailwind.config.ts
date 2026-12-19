@@ -12,6 +12,8 @@ const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   // hover: styles only apply on devices that can really hover, so taps never leave "stuck" hover states.
   future: { hoverOnlyWhenSupported: true },
+  // Dark mode is opt-in per area (the student portal adds the `dark` class to its wrapper).
+  darkMode: "class",
   theme: {
     extend: {
       colors: { primary: "#DC143C", crimson: "#DC143C" },

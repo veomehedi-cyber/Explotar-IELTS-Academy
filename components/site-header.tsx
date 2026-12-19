@@ -184,8 +184,8 @@ function DesktopNav({ pathname }: { pathname: string }) {
       <Link href="/search" aria-label="Search the website" className="ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 hover:text-primary">
         <Search size={19} aria-hidden />
       </Link>
-      <Link href={signedIn ? "/dashboard" : "/login"} className="ml-1 flex min-h-tap items-center rounded-lg px-2.5 text-sm font-semibold">
-        {signedIn ? "Dashboard" : "Login"}
+      <Link href={signedIn ? "/portal" : "/login?next=/portal"} className="ml-1 flex min-h-tap items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-semibold">
+        {signedIn ? "Portal" : "Login"}
       </Link>
       <Link href="/admission" className="ml-1 inline-flex min-h-tap items-center rounded-full bg-primary px-5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700">
         Admission
@@ -271,8 +271,8 @@ function MobileDrawer({ site, open, pathname, onClose }: { site: HeaderSite; ope
 
         <div className="shrink-0 space-y-3 border-t border-slate-100 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <div className="grid grid-cols-2 gap-3" onClick={(e) => (e.target as HTMLElement).closest("a") && onClose()}>
-            <Link href={signedIn ? "/dashboard" : "/login"} className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 font-semibold">
-              {signedIn ? "Dashboard" : "Login"}
+            <Link href={signedIn ? "/portal" : "/login?next=/portal"} className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 font-semibold">
+              {signedIn ? "Student Portal" : "Login"}
             </Link>
             <Link href="/admission" className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary font-semibold text-white">
               Admission

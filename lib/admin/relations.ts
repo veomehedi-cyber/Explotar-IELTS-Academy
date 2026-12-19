@@ -31,6 +31,24 @@ export async function loadRelations(db: SupabaseClient, fields: Field[]): Promis
       out.students = (data ?? []).map((p) => [p.id, [p.full_name || "No name", p.email, p.phone].filter(Boolean).join(" · ")]);
     })());
   }
+  if (needed.has("branches")) {
+    jobs.push((async () => {
+      const { data } = await db.from("branches").select("id, name, is_active").order("sort_order");
+      out.branches = (data ?? []).map((b) => [b.id, `${b.name}${b.is_active ? "" : " (inactive)"}`]);
+    })());
+  }
+  if (needed.has("plans")) {
+    jobs.push((async () => {
+      const { data } = await db.from("plans").select("id, name, plan_type, duration_days").order("sort_order");
+      out.plans = (data ?? []).map((p) => [p.id, `${p.name} · ${p.plan_type} · ${p.duration_days} days`]);
+    })());
+  }
+  if (needed.has("teachers")) {
+    jobs.push((async () => {
+      const { data } = await db.from("profiles").select("id, full_name, email, role").in("role", ["teacher", "admin"]).order("full_name");
+      out.teachers = (data ?? []).map((p) => [p.id, `${p.full_name || p.email || "No name"} · ${p.role}`]);
+    })());
+  }
   await Promise.all(jobs);
   return out;
 }
