@@ -8,6 +8,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { MobileActionBar } from "@/components/mobile-action-bar";
 import { FloatingWhatsApp } from "@/components/floating-whatsapp";
 import { getContactInfo } from "@/lib/content/site-content";
+import { Suspense } from "react";
+import { NavProgress } from "@/components/nav-progress";
 
 // Only the weights the site actually uses are downloaded; both fonts swap in without blocking text.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -54,6 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body className={`${inter.variable} ${hind.variable} font-sans`}>
+        <Suspense fallback={null}><NavProgress /></Suspense>
         <a href="#main" className="skip-link">Skip to content</a>
         <SiteHeader contact={contact} />
         <main id="main">{children}</main>

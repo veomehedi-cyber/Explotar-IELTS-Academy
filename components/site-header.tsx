@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, Facebook, Instagram, Menu, MessageCircle, Phone, Search, X, Youtube, Mail, MapPin } from "lucide-react";
+import { ArrowRight, ChevronDown, UserRound, Facebook, Instagram, Menu, MessageCircle, Phone, Search, X, Youtube, Mail, MapPin } from "lucide-react";
 import { navigation, type NavItem } from "@/data/navigation";
 import type { ContactInfo } from "@/lib/content/site-content";
 import { BrandLogo } from "@/components/brand-logo";
@@ -116,6 +116,11 @@ function TopBar({ site, socials }: { site: HeaderSite; socials: HeaderSocial[] }
   );
 }
 
+// Desktop nav buttons: same height, soft hover, clear active state and a pressed feel.
+const NAV_BTN =
+  "relative flex h-10 items-center gap-1 whitespace-nowrap rounded-full px-2.5 2xl:px-3 text-[0.9rem] font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-950 active:scale-[.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+const NAV_ACTIVE = "bg-rose-50 text-primary hover:bg-rose-50 hover:text-primary";
+
 /** Desktop menu: dropdowns open on hover, click/tap and keyboard focus (not hover only). */
 function DesktopNav({ pathname }: { pathname: string }) {
   const signedIn = useSignedIn();
@@ -135,8 +140,11 @@ function DesktopNav({ pathname }: { pathname: string }) {
     };
   }, [openMenu]);
 
+  // When a top-level link matches, don't also highlight a dropdown that happens to contain it.
+  const topActive = navigation.some((i) => i.href && isActive(pathname, i.href));
+
   return (
-    <div ref={ref} className="hidden items-center gap-1 xl:flex">
+    <div ref={ref} className="hidden items-center gap-0.5 xl:flex">
       {navigation.map((item) =>
         item.items ? (
           <div key={item.label} className="group relative" onMouseLeave={() => setOpenMenu((m) => (m === item.label ? null : m))}>
@@ -144,25 +152,23 @@ function DesktopNav({ pathname }: { pathname: string }) {
               type="button"
               aria-expanded={openMenu === item.label}
               onClick={() => setOpenMenu((m) => (m === item.label ? null : item.label))}
-              className={`flex min-h-tap items-center gap-1 whitespace-nowrap rounded-lg px-2 text-sm xl:px-2.5 font-medium hover:text-primary ${
-                item.items.some((s) => isActive(pathname, s.href)) ? "text-primary" : "text-slate-700"
-              }`}
+              className={`${NAV_BTN} ${(!topActive && item.items.some((s) => isActive(pathname, s.href))) || openMenu === item.label ? NAV_ACTIVE : ""}`}
             >
               {item.label}
-              <ChevronDown size={14} aria-hidden className="transition group-hover:rotate-180" />
+              <ChevronDown size={14} aria-hidden className={`opacity-60 transition duration-200 group-hover:rotate-180 ${openMenu === item.label ? "rotate-180" : ""}`} />
             </button>
             <div
-              className={`absolute left-0 top-full z-10 min-w-60 pt-2 transition ${
-                openMenu === item.label ? "visible opacity-100" : "invisible opacity-0 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+              className={`absolute left-0 top-full z-10 min-w-60 pt-2 transition duration-150 ${
+                openMenu === item.label ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"
               }`}
             >
-              <div className="rounded-2xl border border-slate-100 bg-white p-2 shadow-soft">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-[0_18px_40px_-12px_rgba(15,23,42,.25)]">
                 {item.items.map((sub) => (
                   <Link
                     key={sub.href}
                     href={sub.href}
                     aria-current={isActive(pathname, sub.href) ? "page" : undefined}
-                    className="flex min-h-tap items-center rounded-lg px-4 text-sm hover:bg-rose-50 hover:text-primary aria-[current=page]:text-primary"
+                    className="flex min-h-[42px] items-center rounded-xl px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-rose-50 hover:text-primary aria-[current=page]:bg-rose-50 aria-[current=page]:text-primary"
                   >
                     {sub.label}
                   </Link>
@@ -175,20 +181,23 @@ function DesktopNav({ pathname }: { pathname: string }) {
             key={item.label}
             href={item.href!}
             aria-current={isActive(pathname, item.href) ? "page" : undefined}
-            className={`${item.href === "/" ? "hidden 2xl:flex" : "flex"} min-h-tap items-center whitespace-nowrap rounded-lg px-2 text-sm font-medium text-slate-700 hover:text-primary aria-[current=page]:text-primary xl:px-2.5`}
+            className={`${NAV_BTN} ${item.href === "/" ? "hidden 2xl:flex" : ""} ${isActive(pathname, item.href) ? NAV_ACTIVE : ""}`}
           >
             {item.label}
           </Link>
         )
       )}
-      <Link href="/search" aria-label="Search the website" className="ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 hover:text-primary">
-        <Search size={19} aria-hidden />
+      <span className="mx-1 h-6 w-px bg-slate-200" aria-hidden />
+      <Link href="/search" aria-label="Search the website" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 active:scale-95">
+        <Search size={18} aria-hidden />
       </Link>
-      <Link href={signedIn ? "/dashboard" : "/login"} className="ml-1 flex min-h-tap items-center rounded-lg px-2.5 text-sm font-semibold">
-        {signedIn ? "Dashboard" : "Login"}
+      <Link href={signedIn ? "/dashboard" : "/login"}
+        className="ml-1 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-300 px-4 text-sm font-semibold text-slate-800 transition hover:border-slate-900 hover:bg-slate-900 hover:text-white active:scale-[.97]">
+        <UserRound size={16} aria-hidden /> {signedIn ? "Dashboard" : "Login"}
       </Link>
-      <Link href="/admission" className="ml-1 inline-flex min-h-tap items-center rounded-full bg-primary px-5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700">
-        Admission
+      <Link href="/admission"
+        className="ml-1.5 inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-primary to-rose-600 px-5 text-sm font-semibold text-white shadow-[0_6px_16px_-6px_rgba(220,20,60,.7)] transition hover:brightness-110 active:scale-[.97]">
+        Admission <ArrowRight size={15} aria-hidden />
       </Link>
     </div>
   );
