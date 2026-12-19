@@ -48,14 +48,14 @@ export function SiteHeader({ contact }: { contact: ContactInfo }) {
 
           <DesktopNav pathname={pathname} />
 
-          <div className="flex items-center lg:hidden">
+          <div className="flex items-center xl:hidden">
           <Link href="/search" aria-label="Search the website" className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-800 hover:bg-slate-100">
             <Search size={23} aria-hidden />
           </Link>
           <button
             ref={menuButton}
             type="button"
-            className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-800 hover:bg-slate-100 lg:hidden"
+            className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-800 hover:bg-slate-100 xl:hidden"
             aria-label="Open menu"
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -136,7 +136,7 @@ function DesktopNav({ pathname }: { pathname: string }) {
   }, [openMenu]);
 
   return (
-    <div ref={ref} className="hidden items-center gap-1 lg:flex">
+    <div ref={ref} className="hidden items-center gap-1 xl:flex">
       {navigation.map((item) =>
         item.items ? (
           <div key={item.label} className="group relative" onMouseLeave={() => setOpenMenu((m) => (m === item.label ? null : m))}>
@@ -175,7 +175,7 @@ function DesktopNav({ pathname }: { pathname: string }) {
             key={item.label}
             href={item.href!}
             aria-current={isActive(pathname, item.href) ? "page" : undefined}
-            className={`${item.href === "/" ? "hidden xl:flex" : "flex"} min-h-tap items-center whitespace-nowrap rounded-lg px-2 text-sm font-medium text-slate-700 hover:text-primary aria-[current=page]:text-primary xl:px-2.5`}
+            className={`${item.href === "/" ? "hidden 2xl:flex" : "flex"} min-h-tap items-center whitespace-nowrap rounded-lg px-2 text-sm font-medium text-slate-700 hover:text-primary aria-[current=page]:text-primary xl:px-2.5`}
           >
             {item.label}
           </Link>
@@ -184,8 +184,8 @@ function DesktopNav({ pathname }: { pathname: string }) {
       <Link href="/search" aria-label="Search the website" className="ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 hover:text-primary">
         <Search size={19} aria-hidden />
       </Link>
-      <Link href={signedIn ? "/portal" : "/login?next=/portal"} className="ml-1 flex min-h-tap items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-semibold">
-        {signedIn ? "Portal" : "Login"}
+      <Link href={signedIn ? "/dashboard" : "/login"} className="ml-1 flex min-h-tap items-center rounded-lg px-2.5 text-sm font-semibold">
+        {signedIn ? "Dashboard" : "Login"}
       </Link>
       <Link href="/admission" className="ml-1 inline-flex min-h-tap items-center rounded-full bg-primary px-5 text-sm font-semibold text-white shadow-sm hover:bg-rose-700">
         Admission
@@ -233,7 +233,7 @@ function MobileDrawer({ site, open, pathname, onClose }: { site: HeaderSite; ope
   }, [open, onKey]);
 
   return (
-    <div className={`fixed inset-0 z-[70] lg:hidden ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
+    <div className={`fixed inset-0 z-[70] xl:hidden ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
       <div
         className={`absolute inset-0 bg-slate-950/50 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
         onClick={onClose}
@@ -271,8 +271,8 @@ function MobileDrawer({ site, open, pathname, onClose }: { site: HeaderSite; ope
 
         <div className="shrink-0 space-y-3 border-t border-slate-100 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <div className="grid grid-cols-2 gap-3" onClick={(e) => (e.target as HTMLElement).closest("a") && onClose()}>
-            <Link href={signedIn ? "/portal" : "/login?next=/portal"} className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 font-semibold">
-              {signedIn ? "Student Portal" : "Login"}
+            <Link href={signedIn ? "/dashboard" : "/login"} className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-300 font-semibold">
+              {signedIn ? "Dashboard" : "Login"}
             </Link>
             <Link href="/admission" className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary font-semibold text-white">
               Admission

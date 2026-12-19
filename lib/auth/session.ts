@@ -58,9 +58,9 @@ export async function requireAdmin(next = "/admin") {
   return session;
 }
 
-/** For /portal: signed-in users. Students whose access ended are sent to /access-ended.
+/** For /mock-test (the student portal): signed-in users. Students whose access ended are sent to /access-ended.
  *  Teachers and admins may always open the portal ("Use as student"). */
-export async function requirePortal(next = "/portal") {
+export async function requirePortal(next = "/mock-test") {
   const session = await requireUser(next);
   const p = session.profile;
   if (p && p.role === "student" && !hasAccess(p.status, p.access_expires_at)) redirect("/access-ended");
@@ -71,6 +71,6 @@ export async function requirePortal(next = "/portal") {
 export async function requireTeacher(next = "/teacher") {
   const session = await requireUser(next);
   const role = session.profile?.role;
-  if (role !== "teacher" && role !== "admin") redirect("/portal");
+  if (role !== "teacher" && role !== "admin") redirect("/mock-test");
   return session;
 }

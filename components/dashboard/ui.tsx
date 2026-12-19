@@ -155,7 +155,7 @@ export function AttemptRow({ a }: { a: Attempt }) {
           {a.percent != null && <p className="text-xs text-slate-500">{a.percent}%</p>}
         </div>
       ) : a.testSlug ? (
-        <Link href={`/mock-test/${a.testSlug}`} className="inline-flex min-h-tap items-center rounded-full bg-amber-50 px-4 text-sm font-semibold text-amber-800 hover:bg-amber-100">
+        <Link href="/mock-test" className="inline-flex min-h-tap items-center rounded-full bg-amber-50 px-4 text-sm font-semibold text-amber-800 hover:bg-amber-100">
           Continue →
         </Link>
       ) : (
