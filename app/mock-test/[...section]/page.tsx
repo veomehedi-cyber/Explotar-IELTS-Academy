@@ -2,16 +2,19 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Hammer } from "lucide-react";
 import { SECTION_INFO } from "@/lib/portal/nav";
+import { getPortalSettings } from "@/lib/portal/settings-load";
 
 export function generateMetadata({ params }: { params: { section: string[] } }) {
   return { title: SECTION_INFO[params.section[0]]?.title ?? "Portal" };
 }
 
 /** Sections that are part of the portal but not built yet. */
-export default function ComingSoon({ params }: { params: { section: string[] } }) {
+export default async function ComingSoon({ params }: { params: { section: string[] } }) {
   const info = SECTION_INFO[params.section[0]];
   // Old links such as /mock-test/<test-slug> land on the portal dashboard.
   if (!info) redirect("/mock-test");
+  // Sections the admin closed are not reachable.
+  if ((await getPortalSettings()).sections[params.section[0]] === false) redirect("/mock-test");
   return (
     <div className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-12">
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"><Hammer size={26} aria-hidden /></span>

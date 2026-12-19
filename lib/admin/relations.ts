@@ -49,6 +49,14 @@ export async function loadRelations(db: SupabaseClient, fields: Field[]): Promis
       out.teachers = (data ?? []).map((p) => [p.id, `${p.full_name || p.email || "No name"} · ${p.role}`]);
     })());
   }
+  for (const kind of ["sources", "categories"] as const) {
+    if (!needed.has(kind)) continue;
+    jobs.push((async () => {
+      const { data } = await db.from("portal_tags").select("name").eq("kind", kind === "sources" ? "source" : "category").order("sort_order");
+      // Stored as the name itself, so renaming a tag later does not break old sets.
+      out[kind] = (data ?? []).map((t) => [t.name, t.name]);
+    })());
+  }
   await Promise.all(jobs);
   return out;
 }

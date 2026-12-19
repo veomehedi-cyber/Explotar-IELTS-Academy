@@ -82,6 +82,21 @@ export async function saveEntity(_prev: FormState, f: FormData): Promise<FormSta
   if (entity.key === "courses" && data.discount_fee_bdt != null && data.price_bdt != null && Number(data.discount_fee_bdt) >= Number(data.price_bdt))
     return { error: "Please fix the highlighted fields.", fieldErrors: { discount_fee_bdt: "The discounted fee must be lower than the actual fee." } };
 
+  if (entity.key === "practice_sets") {
+    for (const k of ["transcript", "passage", "prompt", "model_answer"]) if (data[k]) data[k] = sanitizeRichText(String(data[k]));
+    const part = Number(data.part);
+    data.part = part;
+    if (data.skill === "reading" && part > 3) return { error: "Please fix the highlighted fields.", fieldErrors: { part: "Reading has passages 1–3." } };
+    if (data.skill === "writing" && part > 2) return { error: "Please fix the highlighted fields.", fieldErrors: { part: "Writing has tasks 1–2." } };
+    if (data.skill === "speaking" && part > 3) return { error: "Please fix the highlighted fields.", fieldErrors: { part: "Speaking has parts 1–3." } };
+  }
+  if (entity.key === "portal_mock_tests") {
+    if (data.mode === "sectional" && !data.skill) return { error: "Please fix the highlighted fields.", fieldErrors: { skill: "Choose the skill for a sectional test." } };
+    if (data.mode === "full") data.skill = null;
+    if (data.opens_at && data.closes_at && String(data.closes_at) <= String(data.opens_at))
+      return { error: "Please fix the highlighted fields.", fieldErrors: { closes_at: "Closing time must be after the opening time." } };
+  }
+
   // First publish: stamp published_at.
   if ((entity.key === "blog_posts" || entity.key === "resources") && data.status === "published") {
     const current = id ? (await supabase.from(entity.table).select("published_at").eq("id", id).maybeSingle()).data : null;
@@ -96,6 +111,8 @@ export async function saveEntity(_prev: FormState, f: FormData): Promise<FormSta
   refreshSite();
   // New mock test: go straight to its page so questions can be added.
   if (entity.key === "mock_tests" && !id) redirect(`/admin/mock_tests/${result.data.id}?saved=1`);
+  // Practice sets and portal mock tests have more to fill in below the form: stay on the page.
+  if (entity.key === "practice_sets" || entity.key === "portal_mock_tests") redirect(`/admin/${entity.key}/${result.data.id}?saved=1`);
   redirect(`/admin/${entity.key}?saved=1`);
 }
 

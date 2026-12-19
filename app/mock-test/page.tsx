@@ -4,6 +4,7 @@ import { CopyButton } from "@/components/mock-portal/copy-button";
 import { ExamCountdown } from "@/components/mock-portal/exam-countdown";
 import { requirePortal } from "@/lib/auth/session";
 import { accessLabel } from "@/lib/portal/access";
+import { getPortalSettings } from "@/lib/portal/settings-load";
 
 export const metadata = { title: "Dashboard" };
 
@@ -29,6 +30,8 @@ const card = "rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:bo
 export default async function PortalDashboard() {
   const { user, profile, supabase } = await requirePortal("/mock-test");
   const name = profile?.full_name?.split(" ")[0] || user.email?.split("@")[0] || "Student";
+  const settings = await getPortalSettings();
+  const on = (href: string) => settings.sections[href.split("/")[2]] !== false;
   const { data: plan } = profile?.plan_id
     ? await supabase.from("plans").select("name, plan_type").eq("id", profile.plan_id).maybeSingle()
     : { data: null };
@@ -37,7 +40,7 @@ export default async function PortalDashboard() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">Welcome back</p>
+          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">{settings.welcome || "Welcome back"}</p>
           <h1 className="text-3xl font-bold">Hi, {name} 👋</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -95,7 +98,7 @@ export default async function PortalDashboard() {
         <section className={card} aria-labelledby="tools">
           <h2 id="tools" className="text-lg font-bold">Study tools</h2>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {TOOLS.map(({ href, label, Icon }) => (
+            {TOOLS.filter((t) => on(t.href)).map(({ href, label, Icon }) => (
               <Link key={href} href={href} className="flex flex-col items-center gap-2 rounded-2xl bg-slate-50 p-4 text-center text-sm font-semibold transition hover:-translate-y-0.5 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-slate-700">
                 <Icon size={24} className="text-indigo-700 dark:text-indigo-300" aria-hidden /> {label}
               </Link>
@@ -105,16 +108,16 @@ export default async function PortalDashboard() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Link href="/mock-test/practice" className={`${card} group flex items-center gap-4`}>
+        {on("/mock-test/practice") && <Link href="/mock-test/practice" className={`${card} group flex items-center gap-4`}>
           <BookOpen size={30} className="text-emerald-600" aria-hidden />
           <span className="flex-1"><span className="block text-lg font-bold">Practice</span><span className="text-sm text-slate-500 dark:text-slate-400">Listening, Reading, Writing &amp; Speaking sets</span></span>
           <ArrowRight className="transition group-hover:translate-x-1" aria-hidden />
-        </Link>
-        <Link href="/mock-test/mock-tests" className={`${card} group flex items-center gap-4`}>
+        </Link>}
+        {on("/mock-test/mock-tests") && <Link href="/mock-test/mock-tests" className={`${card} group flex items-center gap-4`}>
           <ClipboardCheck size={30} className="text-rose-600" aria-hidden />
           <span className="flex-1"><span className="block text-lg font-bold">Mock Tests</span><span className="text-sm text-slate-500 dark:text-slate-400">Full and sectional IELTS mock tests</span></span>
           <ArrowRight className="transition group-hover:translate-x-1" aria-hidden />
-        </Link>
+        </Link>}
       </div>
     </div>
   );
