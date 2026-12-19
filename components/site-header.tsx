@@ -41,7 +41,7 @@ export function SiteHeader({ contact }: { contact: ContactInfo }) {
     <>
       <TopBar site={site} socials={socials} />
       <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 pt-safe-t backdrop-blur supports-[backdrop-filter]:bg-white/85">
-        <nav aria-label="Main" className="container-page flex h-16 items-center justify-between gap-4 lg:h-[76px]">
+        <nav aria-label="Main" className="mx-auto flex h-16 w-[min(1440px,calc(100%-2rem))] items-center justify-between gap-4 lg:h-[76px] xl:gap-6">
           <Link href="/" className="flex shrink-0 items-center rounded-lg py-1" title="Explotar IELTS Academy – Home">
             <BrandLogo priority sizes="(min-width: 1024px) 156px, 140px" className="h-12 w-auto sm:h-[50px] lg:h-[54px]" />
           </Link>
@@ -83,7 +83,7 @@ export function SiteHeader({ contact }: { contact: ContactInfo }) {
 function TopBar({ site, socials }: { site: HeaderSite; socials: HeaderSocial[] }) {
   return (
     <div className="bg-slate-950 text-white">
-      <div className="container-page flex h-11 items-center justify-between gap-3 text-sm lg:h-9 lg:text-xs">
+      <div className="mx-auto flex h-11 w-[min(1440px,calc(100%-2rem))] items-center justify-between gap-3 text-sm lg:h-9 lg:text-xs">
         <div className="flex min-w-0 items-center gap-x-5">
           <a href={`tel:${site.phoneIntl}`} className="inline-flex min-h-tap items-center gap-1.5 lg:min-h-0">
             <Phone size={14} aria-hidden /> {site.phone}
@@ -144,7 +144,7 @@ function DesktopNav({ pathname }: { pathname: string }) {
   const topActive = navigation.some((i) => i.href && isActive(pathname, i.href));
 
   return (
-    <div ref={ref} className="hidden items-center gap-0.5 xl:flex">
+    <div ref={ref} className="hidden min-w-0 flex-1 items-center gap-0.5 xl:flex">
       {navigation.map((item) =>
         item.items ? (
           <div key={item.label} className="group relative" onMouseLeave={() => setOpenMenu((m) => (m === item.label ? null : m))}>
@@ -181,12 +181,13 @@ function DesktopNav({ pathname }: { pathname: string }) {
             key={item.label}
             href={item.href!}
             aria-current={isActive(pathname, item.href) ? "page" : undefined}
-            className={`${NAV_BTN} ${item.href === "/" ? "hidden 2xl:flex" : ""} ${isActive(pathname, item.href) ? NAV_ACTIVE : ""}`}
+            className={`${NAV_BTN} ${item.href === "/" ? "hidden" : ""} ${isActive(pathname, item.href) ? NAV_ACTIVE : ""}`}
           >
             {item.label}
           </Link>
         )
       )}
+      <span className="flex-1" aria-hidden />
       <span className="mx-1 h-6 w-px bg-slate-200" aria-hidden />
       <Link href="/search" aria-label="Search the website" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 active:scale-95">
         <Search size={18} aria-hidden />
