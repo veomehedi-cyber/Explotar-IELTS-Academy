@@ -3,12 +3,14 @@ import { Search } from "lucide-react";
 import { setStudentApproval } from "@/app/admin/students-actions";
 import { btnGhost, field, Notice } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/auth/session";
+import { accessLabel, hasAccess } from "@/lib/portal/access";
 
 export const dynamic = "force-dynamic";
 
 type Row = {
   id: string; full_name: string | null; email: string | null; phone: string | null;
   district: string | null; upazila: string | null; is_approved: boolean; created_at: string;
+  role: string; status: string; access_expires_at: string | null; student_code: string | null;
 };
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
@@ -18,12 +20,12 @@ export default async function StudentsPage({ searchParams }: { searchParams: { q
   const q = (searchParams.q ?? "").trim();
   const show = searchParams.show === "approved" || searchParams.show === "waiting" ? searchParams.show : "";
 
-  let query = supabase.from("profiles").select("id, full_name, email, phone, district, upazila, is_approved, created_at")
-    .eq("role", "student").order("created_at", { ascending: false }).limit(300);
+  let query = supabase.from("profiles").select("id, full_name, email, phone, district, upazila, is_approved, created_at, role, status, access_expires_at, student_code")
+    .in("role", ["student", "teacher"]).order("created_at", { ascending: false }).limit(300);
   if (show) query = query.eq("is_approved", show === "approved");
   if (q) {
     const s = q.replace(/[%,()]/g, " ");
-    query = query.or(`full_name.ilike.%${s}%,email.ilike.%${s}%,phone.ilike.%${s}%`);
+    query = query.or(`full_name.ilike.%${s}%,email.ilike.%${s}%,phone.ilike.%${s}%,student_code.ilike.%${s}%`);
   }
   const [{ data, error }, { data: progress }, approvedCount, waitingCount] = await Promise.all([
     query.returns<Row[]>(),
@@ -58,7 +60,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: { q
       </div>
       <form className="mt-4 flex max-w-md gap-2">
         {show && <input type="hidden" name="show" value={show} />}
-        <input name="q" defaultValue={q} placeholder="Search name, email or phone" className={field} />
+        <input name="q" defaultValue={q} placeholder="Search name, email, phone or student ID" className={field} />
         <button className={btnGhost} aria-label="Search"><Search size={16} aria-hidden /></button>
       </form>
 
@@ -72,7 +74,13 @@ export default async function StudentsPage({ searchParams }: { searchParams: { q
                 <p className="font-semibold text-slate-900">{r.full_name || "No name yet"}</p>
                 <p className="text-sm text-slate-500">{[r.email, r.phone, [r.upazila, r.district].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}</p>
                 <p className="text-xs text-slate-400">Joined {fmt(r.created_at)} · {doneBy.get(r.id) ?? 0} practice tests done</p>
+                <p className="mt-1 flex flex-wrap gap-1.5 text-xs">
+                  {r.student_code && <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono font-semibold text-slate-700">{r.student_code}</span>}
+                  {r.role === "teacher" && <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-semibold text-indigo-700">Teacher</span>}
+                  <span className={`rounded px-1.5 py-0.5 font-semibold ${hasAccess(r.status, r.access_expires_at) ? "bg-sky-50 text-sky-700" : "bg-rose-50 text-rose-700"}`}>Portal: {accessLabel(r.status, r.access_expires_at)}</span>
+                </p>
               </div>
+              <Link href={`/admin/students/${r.id}`} className={btnGhost}>Manage access</Link>
               {r.is_approved ? (
                 <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">Approved</span>
               ) : (

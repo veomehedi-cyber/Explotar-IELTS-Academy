@@ -28,7 +28,7 @@ export type Entity = {
 export type EntityKey =
   | "courses" | "batches" | "class_sessions" | "enrollments" | "resources"
   | "blog_posts" | "success_stories" | "testimonials" | "reviews" | "mock_tests" | "practice_tests"
-  | "vocab_words" | "assessment_questions" | "assessment_courses";
+  | "vocab_words" | "assessment_questions" | "assessment_courses" | "branches" | "plans";
 
 const STATUS: Field = {
   name: "status", label: "Status", kind: "select", required: true, defaultValue: "draft",
@@ -99,6 +99,10 @@ export const ENTITIES: Record<EntityKey, Entity> = {
       { name: "class_time", label: "Class time", kind: "text", placeholder: "10:00 AM" },
       { name: "show_on_home", label: "Show in the home page batch schedule", kind: "bool", help: "Up to 3 upcoming batches with this ticked appear on the home page, soonest first." },
       { name: "seats_total", label: "Total seats", kind: "int", min: 1 },
+      { name: "branch_id", label: "Branch", kind: "relation", relation: "branches" },
+      { name: "teacher_id", label: "Teacher", kind: "relation", relation: "teachers", help: "The teacher sees this class and its students in the teacher panel. Make someone a teacher under Students." },
+      { name: "mode", label: "Class type", kind: "select", required: true, defaultValue: "physical", options: [["physical", "Physical (classroom)"], ["online", "Online"]] },
+      { name: "meeting_link", label: "Online meeting link", kind: "url", help: "For online classes: Google Meet or Zoom link." },
       STATUS,
     ],
     select: "id, name, starts_on, status, courses(title, city)",
@@ -402,6 +406,53 @@ export const ENTITIES: Record<EntityKey, Entity> = {
     hasStatus: true,
     publicHref: () => "/free-assessment",
   },
+
+  branches: {
+    key: "branches", table: "branches", label: "Branches", singular: "branch",
+    description: "Academy branches. Students, classes and teachers can belong to a branch.",
+    fields: [
+      { name: "name", label: "Branch name", kind: "text", required: true, placeholder: "Sreemangal (main campus)" },
+      { name: "phone", label: "Phone", kind: "text" },
+      { name: "address", label: "Address", kind: "textarea", rows: 2, wide: true },
+      { name: "manager", label: "Branch manager", kind: "text" },
+      { name: "is_active", label: "Active", kind: "bool", defaultValue: "on" },
+      SORT,
+    ],
+    select: "id, name, phone, is_active, sort_order",
+    columns: [
+      { label: "Branch", value: (r) => r.name, strong: true },
+      { label: "Phone", value: (r) => r.phone },
+      { label: "Active", value: (r) => (r.is_active ? "Yes" : "No") },
+    ],
+    order: { column: "sort_order", ascending: true },
+    search: ["name"],
+    hasStatus: false,
+  },
+
+  plans: {
+    key: "plans", table: "plans", label: "Plans", singular: "plan",
+    description: "Access plans for the student portal. Paid = full course access; Demo = short trial.",
+    fields: [
+      { name: "name", label: "Plan name", kind: "text", required: true, placeholder: "Full access" },
+      { name: "plan_type", label: "Type", kind: "select", required: true, defaultValue: "paid", options: [["paid", "Paid"], ["demo", "Demo (trial)"]] },
+      { name: "duration_days", label: "Access length (days)", kind: "int", min: 1, required: true, defaultValue: "90", help: "Giving a student this plan sets their access end date this many days ahead." },
+      { name: "price_bdt", label: "Price (BDT)", kind: "int", min: 0, defaultValue: "0" },
+      { name: "max_mock_attempts", label: "Mock test attempts allowed", kind: "int", min: 0, help: "Leave empty for no limit." },
+      { name: "description", label: "Description", kind: "textarea", rows: 2, wide: true },
+      { name: "is_active", label: "Active", kind: "bool", defaultValue: "on" },
+      SORT,
+    ],
+    select: "id, name, plan_type, duration_days, price_bdt, is_active, sort_order",
+    columns: [
+      { label: "Plan", value: (r) => r.name, strong: true },
+      { label: "Type", value: (r) => cap(r.plan_type) },
+      { label: "Length", value: (r) => `${r.duration_days} days` },
+      { label: "Price", value: (r) => (r.price_bdt ? `৳${Number(r.price_bdt).toLocaleString("en-IN")}` : "Free") },
+    ],
+    order: { column: "sort_order", ascending: true },
+    search: ["name"],
+    hasStatus: false,
+  },
 };
 
 export const ENTITY_KEYS = Object.keys(ENTITIES) as EntityKey[];
@@ -412,6 +463,8 @@ export const ADMIN_NAV: [string, string][] = [
   ["/admin", "Overview"],
   ["/admin/admissions", "Admissions"],
   ["/admin/students", "Students"],
+  ["/admin/branches", "Branches"],
+  ["/admin/plans", "Plans"],
   ["/admin/leads", "Leads"],
   ["/admin/courses", "Courses"],
   ["/admin/batches", "Batches"],

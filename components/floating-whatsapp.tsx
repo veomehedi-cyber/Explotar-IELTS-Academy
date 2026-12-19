@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 /** Round WhatsApp button fixed at the bottom right of every public page. */
 export function FloatingWhatsApp({ whatsapp }: { whatsapp: string }) {
   const path = usePathname();
-  if (path.startsWith("/admin") || /^\/mock-test\/[^/]+/.test(path)) return null;
+  if (path.startsWith("/admin") || path.startsWith("/portal") || path.startsWith("/teacher") || /^\/mock-test\/[^/]+/.test(path)) return null;
   const text = encodeURIComponent("Hello Explotar IELTS Academy, I would like to know more about your courses.");
   return (
     <a

@@ -21,7 +21,7 @@ export type Field = {
   /** select: fixed choices [value, label] */
   options?: [string, string][];
   /** relation: which lookup list to show (loaded on the server) */
-  relation?: "courses" | "batches" | "students";
+  relation?: "courses" | "batches" | "students" | "branches" | "teachers" | "plans";
   /** slug: the field it is generated from when left empty */
   from?: string;
   min?: number;
