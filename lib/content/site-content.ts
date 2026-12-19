@@ -162,7 +162,7 @@ export const SETTINGS = {
   },
   study_abroad_page: {
     title: "Study Abroad page",
-    description: "Header and form texts of /study-abroad. Submitted profiles arrive in Leads (form: Study abroad).",
+    description: "Header and form texts of /study-abroad. Edit the form questions under “Study abroad form”. Submitted profiles arrive in Leads.",
     paths: ["/study-abroad"],
     defaults: STUDY_ABROAD_DEFAULTS as unknown as Record<string, unknown>,
     fields: [
