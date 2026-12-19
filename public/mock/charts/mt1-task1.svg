@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" font-family="Arial, sans-serif">
+<rect width="760" height="440" fill="#fff"/>
+<text x="380.0" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#111">Percentage of workers who cycle to work, 2005 and 2025</text>
+<line x1="70" y1="360.0" x2="730" y2="360.0" stroke="#e5e7eb"/>
+<text x="60" y="365.0" text-anchor="end" font-size="13" fill="#374151">0%</text>
+<line x1="70" y1="285.0" x2="730" y2="285.0" stroke="#e5e7eb"/>
+<text x="60" y="290.0" text-anchor="end" font-size="13" fill="#374151">5%</text>
+<line x1="70" y1="210.0" x2="730" y2="210.0" stroke="#e5e7eb"/>
+<text x="60" y="215.0" text-anchor="end" font-size="13" fill="#374151">10%</text>
+<line x1="70" y1="135.0" x2="730" y2="135.0" stroke="#e5e7eb"/>
+<text x="60" y="140.0" text-anchor="end" font-size="13" fill="#374151">15%</text>
+<line x1="70" y1="60.0" x2="730" y2="60.0" stroke="#e5e7eb"/>
+<text x="60" y="65.0" text-anchor="end" font-size="13" fill="#374151">20%</text>
+<rect x="99.7" y="270.0" width="48.8" height="90.0" fill="#94a3b8"/>
+<text x="124.1" y="264.0" text-anchor="middle" font-size="12" fill="#111">6</text>
+<rect x="152.5" y="90.0" width="48.8" height="270.0" fill="#4338ca"/>
+<text x="176.9" y="84.0" text-anchor="middle" font-size="12" fill="#111">18</text>
+<text x="152.5" y="382" text-anchor="middle" font-size="14" fill="#111">Northport</text>
+<rect x="264.7" y="150.0" width="48.8" height="210.0" fill="#94a3b8"/>
+<text x="289.1" y="144.0" text-anchor="middle" font-size="12" fill="#111">14</text>
+<rect x="317.5" y="135.0" width="48.8" height="225.0" fill="#4338ca"/>
+<text x="341.9" y="129.0" text-anchor="middle" font-size="12" fill="#111">15</text>
+<text x="317.5" y="382" text-anchor="middle" font-size="14" fill="#111">Eastvale</text>
+<rect x="429.7" y="315.0" width="48.8" height="45.0" fill="#94a3b8"/>
+<text x="454.1" y="309.0" text-anchor="middle" font-size="12" fill="#111">3</text>
+<rect x="482.5" y="195.0" width="48.8" height="165.0" fill="#4338ca"/>
+<text x="506.9" y="189.0" text-anchor="middle" font-size="12" fill="#111">11</text>
+<text x="482.5" y="382" text-anchor="middle" font-size="14" fill="#111">Southbury</text>
+<rect x="594.7" y="225.0" width="48.8" height="135.0" fill="#94a3b8"/>
+<text x="619.1" y="219.0" text-anchor="middle" font-size="12" fill="#111">9</text>
+<rect x="647.5" y="300.0" width="48.8" height="60.0" fill="#4338ca"/>
+<text x="671.9" y="294.0" text-anchor="middle" font-size="12" fill="#111">4</text>
+<text x="647.5" y="382" text-anchor="middle" font-size="14" fill="#111">Westford</text>
+<line x1="70" y1="360" x2="730" y2="360" stroke="#111"/>
+<rect x="260.0" y="402" width="16" height="16" fill="#94a3b8"/><text x="282.0" y="415" font-size="14" fill="#111">2005</text>
+<rect x="400.0" y="402" width="16" height="16" fill="#4338ca"/><text x="422.0" y="415" font-size="14" fill="#111">2025</text>
+</svg>

@@ -31,6 +31,13 @@ export default async function PortalDashboard() {
   const { user, profile, supabase } = await requirePortal("/mock-test");
   const name = profile?.full_name?.split(" ")[0] || user.email?.split("@")[0] || "Student";
   const settings = await getPortalSettings();
+  const { data: last5 } = await supabase.from("portal_attempts").select("listening_band, reading_band, writing_band, speaking_band, overall_band")
+    .eq("profile_id", user.id).eq("kind", "mock").eq("status", "submitted").order("submitted_at", { ascending: false }).limit(5);
+  const avg = (k: "listening_band" | "reading_band" | "writing_band" | "speaking_band" | "overall_band") => {
+    const v = (last5 ?? []).map((r) => r[k]).filter((x): x is number => x != null).map(Number);
+    return v.length ? (Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 2) / 2).toFixed(1) : "—";
+  };
+  const bandKey = { Listening: "listening_band", Reading: "reading_band", Writing: "writing_band", Speaking: "speaking_band", Overall: "overall_band" } as const;
   const on = (href: string) => settings.sections[href.split("/")[2]] !== false;
   const { data: plan } = profile?.plan_id
     ? await supabase.from("plans").select("name, plan_type").eq("id", profile.plan_id).maybeSingle()
@@ -61,13 +68,13 @@ export default async function PortalDashboard() {
       <section className={card} aria-labelledby="last5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="last5" className="text-lg font-bold">Last 5 mock tests</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Average of 0 mock tests</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Average of {(last5 ?? []).length} mock test{(last5 ?? []).length === 1 ? "" : "s"}</p>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
           {SKILLS.map((s) => (
             <div key={s.key} className={`rounded-2xl bg-gradient-to-br ${s.color} p-4 text-white`}>
               <p className="text-sm font-semibold text-white/85">{s.key}</p>
-              <p className="mt-1 text-3xl font-bold">—</p>
+              <p className="mt-1 text-3xl font-bold">{avg(bandKey[s.key as keyof typeof bandKey])}</p>
             </div>
           ))}
         </div>
