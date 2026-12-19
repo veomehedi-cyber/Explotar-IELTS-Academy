@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { CopyButton } from "@/components/portal/copy-button";
+import { CopyButton } from "@/components/mock-portal/copy-button";
 import { requireTeacher } from "@/lib/auth/session";
 import { accessLabel, hasAccess } from "@/lib/portal/access";
 import { loadTeacherData } from "@/lib/portal/teacher";

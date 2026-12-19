@@ -7,7 +7,7 @@ import { BookOpen, ClipboardCheck, Home, LayoutDashboard, Library, LogOut, Shiel
 const LINKS = [
   { href: "/dashboard", label: "My dashboard", short: "Profile", Icon: LayoutDashboard },
   { href: "/dashboard/courses", label: "My courses", short: "Courses", Icon: BookOpen },
-  { href: "/dashboard/mock-tests", label: "Mock tests", short: "Tests", Icon: ClipboardCheck },
+  { href: "/mock-test", label: "Mock tests", short: "Tests", Icon: ClipboardCheck },
   { href: "/dashboard/practice", label: "Practice library", short: "Practice", Icon: Library },
   { href: "/dashboard/profile", label: "Edit profile", short: "Edit", Icon: UserRound },
 ];

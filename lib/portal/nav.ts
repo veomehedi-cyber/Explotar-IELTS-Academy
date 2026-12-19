@@ -1,19 +1,19 @@
 // Student portal navigation. Sections that are not built yet show a "coming soon" page.
 export const PORTAL_MAIN = [
-  { href: "/portal", label: "Dashboard" },
-  { href: "/portal/practice", label: "Practice" },
-  { href: "/portal/mock-tests", label: "Mock Tests" },
-  { href: "/portal/progress", label: "My Progress" },
+  { href: "/mock-test", label: "Dashboard" },
+  { href: "/mock-test/practice", label: "Practice" },
+  { href: "/mock-test/mock-tests", label: "Mock Tests" },
+  { href: "/mock-test/progress", label: "My Progress" },
 ] as const;
 
 export const STUDY_TOOLS = [
-  { href: "/portal/homework", label: "My Homework", sub: "Work set by your teachers" },
-  { href: "/portal/grammar", label: "Grammar", sub: "Chapters, exercises and mock tests" },
-  { href: "/portal/vocabulary", label: "Vocab Bank", sub: "Topic words, your list and flashcards" },
-  { href: "/portal/tongue-twisters", label: "Tongue Twisters", sub: "Practice clear pronunciation" },
-  { href: "/portal/typing", label: "Typing Master", sub: "Build typing speed for the exam" },
-  { href: "/portal/study-guide", label: "Study Guide", sub: "Rules, timing and band tables" },
-  { href: "/portal/resources", label: "Institute Material", sub: "PDFs, videos and links" },
+  { href: "/mock-test/homework", label: "My Homework", sub: "Work set by your teachers" },
+  { href: "/mock-test/grammar", label: "Grammar", sub: "Chapters, exercises and mock tests" },
+  { href: "/mock-test/vocabulary", label: "Vocab Bank", sub: "Topic words, your list and flashcards" },
+  { href: "/mock-test/tongue-twisters", label: "Tongue Twisters", sub: "Practice clear pronunciation" },
+  { href: "/mock-test/typing", label: "Typing Master", sub: "Build typing speed for the exam" },
+  { href: "/mock-test/study-guide", label: "Study Guide", sub: "Rules, timing and band tables" },
+  { href: "/mock-test/resources", label: "Institute Material", sub: "PDFs, videos and links" },
 ] as const;
 
 /** Which build phase delivers each section (shown on the coming-soon page). */

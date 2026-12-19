@@ -7,7 +7,7 @@ import {
   Bell, BookOpen, ChevronDown, ClipboardCheck, Home, LayoutGrid, LineChart, LogOut, Minus, Moon, Plus,
   Shield, Sun, UserRound, Users,
 } from "lucide-react";
-import { markAllNotificationsRead, saveUiScale } from "@/app/portal/actions";
+import { markAllNotificationsRead, saveUiScale } from "@/app/mock-test/actions";
 import { PORTAL_MAIN, STUDY_TOOLS } from "@/lib/portal/nav";
 
 export type PortalNotification = { id: string; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string };
@@ -74,7 +74,7 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
     startTransition(() => { void saveUiScale(v); });
   };
 
-  const active = (href: string) => (href === "/portal" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  const active = (href: string) => (href === "/mock-test" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
   const toolsActive = STUDY_TOOLS.some((t) => active(t.href));
   const link = (on: boolean) =>
     `inline-flex min-h-tap items-center rounded-full px-3.5 text-sm font-semibold transition ${on ? "bg-white text-indigo-950" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
@@ -88,11 +88,11 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
         {/* Portal header */}
         <div className="sticky top-16 z-40 bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 text-white shadow-lg lg:top-[76px]">
           <div className="container-page flex min-h-[60px] items-center gap-2">
-            <Link href="/portal" className="mr-2 flex items-center gap-2 font-bold" aria-label="Portal dashboard">
+            <Link href="/mock-test" className="mr-2 flex items-center gap-2 font-bold" aria-label="Portal dashboard">
               <span className="flex h-8 items-end gap-0.5" aria-hidden>
                 {SKILL_BARS.map((c, i) => <span key={c} className={`w-1.5 rounded-sm ${c}`} style={{ height: `${14 + i * 4}px` }} />)}
               </span>
-              <span className="hidden sm:inline">Student Portal</span>
+              <span className="hidden sm:inline">IELTS Mock Test</span>
             </Link>
 
             <nav aria-label="Portal" className="hidden items-center gap-1 lg:flex">
@@ -112,7 +112,7 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
                   </div>
                 )}
               </div>
-              <Link href="/portal/progress" className={link(active("/portal/progress"))}>My Progress</Link>
+              <Link href="/mock-test/progress" className={link(active("/mock-test/progress"))}>My Progress</Link>
             </nav>
 
             <div className="ml-auto flex items-center gap-1">
@@ -153,7 +153,7 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
                           return (
                             <li key={n.id}>
                               {head && <p className="px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-wide text-slate-400">{head}</p>}
-                              <Link href={n.link || "/portal/notifications"} className="flex gap-2 rounded-xl px-3 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800">
+                              <Link href={n.link || "/mock-test/notifications"} className="flex gap-2 rounded-xl px-3 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800">
                                 {!n.read_at && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" aria-label="Unread" />}
                                 <span className="min-w-0">
                                   <span className="block text-sm font-semibold">{n.title}</span>
@@ -209,13 +209,13 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
         {/* Mobile bottom bar */}
         <nav aria-label="Portal" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white/95 pb-safe-b backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 lg:hidden">
           {[
-            { href: "/portal", label: "Home", Icon: Home },
-            { href: "/portal/practice", label: "Practice", Icon: BookOpen },
-            { href: "/portal/mock-tests", label: "Mock Tests", Icon: ClipboardCheck },
-            { href: "/portal/tools", label: "Study Tools", Icon: LayoutGrid },
-            { href: "/portal/progress", label: "Progress", Icon: LineChart },
+            { href: "/mock-test", label: "Home", Icon: Home },
+            { href: "/mock-test/practice", label: "Practice", Icon: BookOpen },
+            { href: "/mock-test/mock-tests", label: "Mock Tests", Icon: ClipboardCheck },
+            { href: "/mock-test/tools", label: "Study Tools", Icon: LayoutGrid },
+            { href: "/mock-test/progress", label: "Progress", Icon: LineChart },
           ].map(({ href, label, Icon }) => {
-            const on = href === "/portal/tools" ? toolsActive || active(href) : active(href);
+            const on = href === "/mock-test/tools" ? toolsActive || active(href) : active(href);
             return (
               <Link key={href} href={href} aria-current={on ? "page" : undefined}
                 className={`flex min-h-[58px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${on ? "text-indigo-700 dark:text-indigo-300" : "text-slate-500 dark:text-slate-400"}`}>

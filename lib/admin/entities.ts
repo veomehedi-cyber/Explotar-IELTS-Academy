@@ -337,7 +337,6 @@ export const ENTITIES: Record<EntityKey, Entity> = {
     order: { column: "created_at", ascending: false },
     search: ["title"],
     hasStatus: true,
-    publicHref: (r) => `/mock-test/${r.slug}`,
   },
 
   vocab_words: {
@@ -458,31 +457,67 @@ export const ENTITIES: Record<EntityKey, Entity> = {
 export const ENTITY_KEYS = Object.keys(ENTITIES) as EntityKey[];
 export const getEntity = (key: string): Entity | null => (ENTITY_KEYS as string[]).includes(key) ? ENTITIES[key as EntityKey] : null;
 
-/** Admin navigation, in order. */
-export const ADMIN_NAV: [string, string][] = [
-  ["/admin", "Overview"],
-  ["/admin/admissions", "Admissions"],
-  ["/admin/students", "Students"],
-  ["/admin/branches", "Branches"],
-  ["/admin/plans", "Plans"],
-  ["/admin/leads", "Leads"],
-  ["/admin/courses", "Courses"],
-  ["/admin/batches", "Batches"],
-  ["/admin/home-batches", "Home batch section"],
-  ["/admin/admission-settings", "Payment settings"],
-  ["/admin/class_sessions", "Classes"],
-  ["/admin/enrollments", "Enrollments"],
-  ["/admin/resources", "Resources"],
-  ["/admin/blog_posts", "Blog"],
-  ["/admin/success_stories", "Success stories"],
-  ["/admin/testimonials", "Video reviews"],
-  ["/admin/reviews", "Reviews"],
-  ["/admin/mock_tests", "Mock tests"],
-  ["/admin/practice_tests", "Practice library"],
-  ["/admin/vocab_words", "Flashcards"],
-  ["/admin/assessment_questions", "Assessment questions"],
-  ["/admin/assessment_courses", "Assessment courses"],
-  ["/admin/site-content", "About, contact & social"],
-  ["/admin/study-abroad-form", "Study abroad form"],
-  ["/admin/admins", "Admins"],
+export type AdminNavItem = { href: string; label: string; soon?: boolean; external?: boolean };
+export type AdminNavGroup = { title: string; items: AdminNavItem[] };
+
+/** Admin sidebar, grouped. "soon" items are part of the Mock Test portal plan and not built yet. */
+export const ADMIN_GROUPS: AdminNavGroup[] = [
+  { title: "", items: [{ href: "/admin", label: "Overview" }] },
+  {
+    title: "Mock Test portal",
+    items: [
+      { href: "/admin/students", label: "Students & access" },
+      { href: "/admin/batches", label: "Classes (batches)" },
+      { href: "/admin/branches", label: "Branches" },
+      { href: "/admin/plans", label: "Plans" },
+      { href: "/admin/question-bank", label: "Question bank", soon: true },
+      { href: "/admin/mock-builder", label: "Mock test builder", soon: true },
+      { href: "/admin/reviews-queue", label: "Writing & speaking reviews", soon: true },
+      { href: "/teacher", label: "Teacher panel", external: true },
+      { href: "/mock-test", label: "Open the portal", external: true },
+    ],
+  },
+  {
+    title: "Admissions & students",
+    items: [
+      { href: "/admin/admissions", label: "Admissions" },
+      { href: "/admin/leads", label: "Leads" },
+      { href: "/admin/enrollments", label: "Enrollments" },
+      { href: "/admin/admission-settings", label: "Payment settings" },
+    ],
+  },
+  {
+    title: "Courses",
+    items: [
+      { href: "/admin/courses", label: "Courses" },
+      { href: "/admin/class_sessions", label: "Class schedule" },
+      { href: "/admin/home-batches", label: "Home batch section" },
+    ],
+  },
+  {
+    title: "Website content",
+    items: [
+      { href: "/admin/resources", label: "Free resources" },
+      { href: "/admin/blog_posts", label: "Blog" },
+      { href: "/admin/success_stories", label: "Success stories" },
+      { href: "/admin/testimonials", label: "Video reviews" },
+      { href: "/admin/reviews", label: "Reviews" },
+      { href: "/admin/vocab_words", label: "Flashcards" },
+      { href: "/admin/assessment_questions", label: "Assessment questions" },
+      { href: "/admin/assessment_courses", label: "Assessment courses" },
+      { href: "/admin/site-content", label: "About, contact & social" },
+      { href: "/admin/study-abroad-form", label: "Study abroad form" },
+    ],
+  },
+  {
+    title: "Old system (hidden from site)",
+    items: [
+      { href: "/admin/mock_tests", label: "Old mock tests" },
+      { href: "/admin/practice_tests", label: "Old practice library" },
+    ],
+  },
+  { title: "Settings", items: [{ href: "/admin/admins", label: "Admins" }] },
 ];
+
+/** Flat list (kept for code that needs every admin link). */
+export const ADMIN_NAV: [string, string][] = ADMIN_GROUPS.flatMap((g) => g.items.filter((i) => !i.soon && !i.external).map((i) => [i.href, i.label] as [string, string]));

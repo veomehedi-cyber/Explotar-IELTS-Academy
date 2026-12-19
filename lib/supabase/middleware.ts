@@ -9,7 +9,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv, hasSupabaseEnv } from "./env";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/portal", "/teacher"];
+const PROTECTED_PREFIXES = ["/dashboard", "/mock-test", "/teacher"];
 const GUEST_ONLY_PATHS = ["/login", "/register", "/forgot-password"];
 
 const isProtected = (path: string) => PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
