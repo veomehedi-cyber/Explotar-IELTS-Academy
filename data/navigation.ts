@@ -41,8 +41,6 @@ export const navigation: NavItem[] = [
       { label: "Our philosophy", href: "/philosophy" },
       { label: "Study abroad counselling", href: "/study-abroad" },
       { label: "Success stories", href: "/success-stories" },
-      { label: "IELTS teacher", href: "/best-ielts-teacher-in-bangladesh" },
-      { label: "Test venue guide", href: "/british-council-test-venue" },
       { label: "Social links", href: "/social-links" },
     ],
   },
