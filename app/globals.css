@@ -229,3 +229,8 @@ input, select, textarea { scroll-margin-top: 96px; scroll-margin-bottom: 140px; 
 }
 .rich-dark h2, .rich-dark h3 { color: #fff; }
 .rich-dark a { color: #fda4af; }
+
+/* Top loading bar (components/nav-progress.tsx): runs quickly to 80 %, then creeps. */
+@keyframes nav-progress { 0% { width: 0; } 30% { width: 55%; } 100% { width: 88%; } }
+.nav-progress-run { animation: nav-progress 4s cubic-bezier(.1,.7,.2,1) forwards; }
+@media (prefers-reduced-motion: reduce) { .nav-progress-run { animation: none; width: 70%; } }

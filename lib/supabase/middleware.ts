@@ -12,7 +12,13 @@ import { getSupabaseEnv, hasSupabaseEnv } from "./env";
 const PROTECTED_PREFIXES = ["/dashboard", "/mock-test", "/teacher"];
 const GUEST_ONLY_PATHS = ["/login", "/register", "/forgot-password"];
 
+// Pages that read the session on the server. Every other page is static and checks sign-in in
+// the browser, so the middleware skips the Supabase round trip there (it made every click slow
+// for signed-in visitors).
+const SESSION_PREFIXES = [...PROTECTED_PREFIXES, "/admin", "/auth", "/account", "/admission/apply", "/reset-password", "/access-ended"];
+
 const isProtected = (path: string) => PROTECTED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+const needsSession = (path: string) => SESSION_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 const isGuestOnly = (path: string) => GUEST_ONLY_PATHS.includes(path);
 
 function redirectTo(request: NextRequest, pathname: string, params: Record<string, string> = {}, from?: NextResponse) {
@@ -42,6 +48,7 @@ export async function updateSession(request: NextRequest) {
   if (!hasSessionCookie) {
     return isProtected(path) ? loginRedirect(request) : NextResponse.next({ request });
   }
+  if (!needsSession(path) && !isGuestOnly(path)) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });
   const { url, key } = getSupabaseEnv();
