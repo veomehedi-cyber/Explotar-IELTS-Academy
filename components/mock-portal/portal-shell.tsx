@@ -18,6 +18,9 @@ type Props = {
   scale: number;
   unread: number;
   notifications: PortalNotification[];
+  /** Sections the admin has switched on (key = path segment, e.g. "practice"). */
+  enabled: Record<string, boolean>;
+  notice?: string;
   children: React.ReactNode;
 };
 
@@ -46,7 +49,12 @@ const dayLabel = (iso: string) => {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" });
 };
 
-export function PortalShell({ name, role, scale: initialScale, unread, notifications, children }: Props) {
+export function PortalShell({ name, role, scale: initialScale, unread, notifications, enabled, notice, children }: Props) {
+  const open = (href: string) => {
+    const key = href.split("/")[2];
+    return !key || enabled[key] !== false;
+  };
+  const tools = STUDY_TOOLS.filter((t) => open(t.href));
   const pathname = usePathname();
   const [menu, setMenu] = useState<"" | "tools" | "bell" | "account">("");
   const close = () => setMenu("");
@@ -75,7 +83,7 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
   };
 
   const active = (href: string) => (href === "/mock-test" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
-  const toolsActive = STUDY_TOOLS.some((t) => active(t.href));
+  const toolsActive = tools.some((t) => active(t.href));
   const link = (on: boolean) =>
     `inline-flex min-h-tap items-center rounded-full px-3.5 text-sm font-semibold transition ${on ? "bg-white text-indigo-950" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
   const pop = "absolute right-0 top-full z-50 mt-2 rounded-2xl border border-slate-200 bg-white p-2 text-slate-800 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
@@ -96,14 +104,14 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
             </Link>
 
             <nav aria-label="Portal" className="hidden items-center gap-1 lg:flex">
-              {PORTAL_MAIN.slice(0, 3).map((l) => <Link key={l.href} href={l.href} className={link(active(l.href))}>{l.label}</Link>)}
-              <div className="relative" ref={toolsRef}>
+              {PORTAL_MAIN.slice(0, 3).filter((l) => open(l.href)).map((l) => <Link key={l.href} href={l.href} className={link(active(l.href))}>{l.label}</Link>)}
+              {tools.length > 0 && <div className="relative" ref={toolsRef}>
                 <button type="button" className={link(toolsActive)} aria-expanded={menu === "tools"} onClick={() => setMenu(menu === "tools" ? "" : "tools")}>
                   Study Tools <ChevronDown size={15} className="ml-1" aria-hidden />
                 </button>
                 {menu === "tools" && (
                   <div className={`${pop} left-0 right-auto w-80`}>
-                    {STUDY_TOOLS.map((t) => (
+                    {tools.map((t) => (
                       <Link key={t.href} href={t.href} className="block rounded-xl px-3 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800">
                         <span className="block font-semibold">{t.label}</span>
                         <span className="block text-sm text-slate-500 dark:text-slate-400">{t.sub}</span>
@@ -111,8 +119,8 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
                     ))}
                   </div>
                 )}
-              </div>
-              <Link href="/mock-test/progress" className={link(active("/mock-test/progress"))}>My Progress</Link>
+              </div>}
+              {open("/mock-test/progress") && <Link href="/mock-test/progress" className={link(active("/mock-test/progress"))}>My Progress</Link>}
             </nav>
 
             <div className="ml-auto flex items-center gap-1">
@@ -204,6 +212,11 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
           </div>
         </div>
 
+        {notice && (
+          <div className="border-b border-amber-200 bg-amber-50 text-amber-900">
+            <p className="container-page py-2.5 text-sm font-medium">📢 {notice}</p>
+          </div>
+        )}
         <div className="container-page py-6 sm:py-8" style={{ zoom: scale / 100 }}>{children}</div>
 
         {/* Mobile bottom bar */}
@@ -214,7 +227,7 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
             { href: "/mock-test/mock-tests", label: "Mock Tests", Icon: ClipboardCheck },
             { href: "/mock-test/tools", label: "Study Tools", Icon: LayoutGrid },
             { href: "/mock-test/progress", label: "Progress", Icon: LineChart },
-          ].map(({ href, label, Icon }) => {
+          ].filter((x) => x.href === "/mock-test" || (x.href === "/mock-test/tools" ? tools.length > 0 : open(x.href))).map(({ href, label, Icon }) => {
             const on = href === "/mock-test/tools" ? toolsActive || active(href) : active(href);
             return (
               <Link key={href} href={href} aria-current={on ? "page" : undefined}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MockAdminTabs } from "@/components/admin/mock-admin-tabs";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { StudentAccessForm } from "@/components/admin/student-access-form";
@@ -21,6 +22,8 @@ export default async function StudentAccessPage({ params, searchParams }: { para
     : "";
 
   return (
+    <>
+    <MockAdminTabs />
     <div className="max-w-3xl space-y-5">
       <Link href="/admin/students" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-900"><ArrowLeft size={16} aria-hidden /> Students</Link>
       <div>
@@ -42,5 +45,6 @@ export default async function StudentAccessPage({ params, searchParams }: { para
         />
       )}
     </div>
+    </>
   );
 }

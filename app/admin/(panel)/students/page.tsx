@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MockAdminTabs } from "@/components/admin/mock-admin-tabs";
 import { Search } from "lucide-react";
 import { setStudentApproval } from "@/app/admin/students-actions";
 import { btnGhost, field, Notice } from "@/components/admin/ui";
@@ -40,6 +41,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: { q
 
   return (
     <>
+      <MockAdminTabs />
       <div>
         <h1 className="text-2xl font-bold">Students</h1>
         <p className="mt-1 text-sm text-slate-600">

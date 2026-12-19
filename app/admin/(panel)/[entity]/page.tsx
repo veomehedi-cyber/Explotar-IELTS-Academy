@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MockAdminTabs } from "@/components/admin/mock-admin-tabs";
 import { notFound } from "next/navigation";
 import { ExternalLink, Plus, Search } from "lucide-react";
 import { deleteEntity, setEntityStatus } from "@/app/admin/actions";
@@ -41,6 +42,7 @@ export default async function EntityList({ params, searchParams }: {
 
   return (
     <>
+      {entity.portal && <MockAdminTabs />}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">{entity.label} <span className="text-base font-normal text-slate-500">({count ?? 0})</span></h1>

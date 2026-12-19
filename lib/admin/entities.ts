@@ -23,18 +23,24 @@ export type Entity = {
   hasStatus: boolean;
   /** Public page for a row, for the "View" link. */
   publicHref?: (r: Row) => string | null;
+  /** Shown with the Mock Test portal tabs instead of the main admin list. */
+  portal?: boolean;
 };
 
 export type EntityKey =
   | "courses" | "batches" | "class_sessions" | "enrollments" | "resources"
   | "blog_posts" | "success_stories" | "testimonials" | "reviews" | "mock_tests" | "practice_tests"
-  | "vocab_words" | "assessment_questions" | "assessment_courses" | "branches" | "plans";
+  | "vocab_words" | "assessment_questions" | "assessment_courses" | "branches" | "plans"
+  | "practice_sets" | "portal_mock_tests" | "portal_tags";
 
 const STATUS: Field = {
   name: "status", label: "Status", kind: "select", required: true, defaultValue: "draft",
   options: [["draft", "Draft (hidden)"], ["published", "Published (live)"], ["archived", "Archived"]],
   help: "Only published items appear on the website.",
 };
+const SKILLS: [string, string][] = [["listening", "Listening"], ["reading", "Reading"], ["writing", "Writing"], ["speaking", "Speaking"]];
+const LEVELS: [string, string][] = [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]];
+const EXAMS: [string, string][] = [["academic", "IELTS Academic"], ["general", "IELTS General Training"], ["both", "Both"]];
 const SORT: Field = { name: "sort_order", label: "Sort order", kind: "int", defaultValue: "0", help: "Lower numbers appear first." };
 
 const date = (v: unknown) =>
@@ -407,7 +413,7 @@ export const ENTITIES: Record<EntityKey, Entity> = {
   },
 
   branches: {
-    key: "branches", table: "branches", label: "Branches", singular: "branch",
+    key: "branches", table: "branches", label: "Branches", singular: "branch", portal: true,
     description: "Academy branches. Students, classes and teachers can belong to a branch.",
     fields: [
       { name: "name", label: "Branch name", kind: "text", required: true, placeholder: "Sreemangal (main campus)" },
@@ -429,7 +435,7 @@ export const ENTITIES: Record<EntityKey, Entity> = {
   },
 
   plans: {
-    key: "plans", table: "plans", label: "Plans", singular: "plan",
+    key: "plans", table: "plans", label: "Plans", singular: "plan", portal: true,
     description: "Access plans for the student portal. Paid = full course access; Demo = short trial.",
     fields: [
       { name: "name", label: "Plan name", kind: "text", required: true, placeholder: "Full access" },
@@ -452,72 +458,125 @@ export const ENTITIES: Record<EntityKey, Entity> = {
     search: ["name"],
     hasStatus: false,
   },
+  practice_sets: {
+    key: "practice_sets", table: "practice_sets", label: "Practice sets", singular: "practice set", portal: true,
+    description: "One set = one Listening section, Reading passage, Writing task or Speaking part. Save the set, then add its questions below the form.",
+    fields: [
+      { name: "title", label: "Title", kind: "text", required: true, wide: true, placeholder: "Hotel booking enquiry" },
+      { name: "skill", label: "Skill", kind: "select", required: true, defaultValue: "listening", options: SKILLS },
+      { name: "part", label: "Part", kind: "select", required: true, defaultValue: "1",
+        options: [["1", "1 (Listening Section 1 · Reading Passage 1 · Writing Task 1 · Speaking Part 1)"], ["2", "2"], ["3", "3"], ["4", "4 (Listening only)"]] },
+      { name: "level", label: "Level", kind: "select", required: true, defaultValue: "medium", options: LEVELS },
+      { name: "source", label: "Source", kind: "relation", relation: "sources", help: "Edit the list under Mock Test portal → Sources & categories." },
+      { name: "exam_type", label: "Exam", kind: "select", required: true, defaultValue: "academic", options: EXAMS },
+      { name: "is_premium", label: "Premium (only students with a paid plan)", kind: "bool" },
+      { name: "instructions", label: "Instructions for students", kind: "textarea", rows: 2, wide: true, placeholder: "Write ONE WORD AND/OR A NUMBER for each answer." },
+      { name: "audio_url", label: "Audio (Listening)", kind: "media", wide: true, help: "Upload an MP3 or paste a link." },
+      { name: "transcript", label: "Transcript / script (Listening)", kind: "richtext", wide: true },
+      { name: "passage", label: "Reading passage", kind: "richtext", wide: true, help: "Start paragraphs with their letters (A, B, C…) if questions refer to them." },
+      { name: "prompt", label: "Task / cue card (Writing & Speaking)", kind: "richtext", wide: true },
+      { name: "image_url", label: "Chart, diagram or map image", kind: "image", wide: true },
+      { name: "time_limit_minutes", label: "Time limit (minutes)", kind: "int", min: 1, max: 180 },
+      { name: "min_words", label: "Minimum words (Writing)", kind: "int", min: 0 },
+      { name: "word_range", label: "Word range hint (Writing)", kind: "text", placeholder: "250–320, aim for 260–300" },
+      { name: "model_answer", label: "Model answer (shown after submitting)", kind: "richtext", wide: true },
+      STATUS, SORT,
+    ],
+    select: "id, title, skill, part, level, source, is_premium, status, sort_order, set_questions(count)",
+    columns: [
+      { label: "Set", value: (r) => r.title, strong: true },
+      { label: "Skill", value: (r) => `${cap(r.skill)} · ${r.skill === "listening" ? "Section" : r.skill === "reading" ? "Passage" : r.skill === "writing" ? "Task" : "Part"} ${r.part}` },
+      { label: "Level", value: (r) => cap(r.level) + (r.is_premium ? " · Premium" : "") },
+      { label: "Source", value: (r) => r.source },
+      { label: "Questions", value: (r) => r.set_questions?.[0]?.count ?? 0 },
+    ],
+    order: { column: "created_at", ascending: false },
+    search: ["title", "source"],
+    hasStatus: true,
+  },
+
+  portal_mock_tests: {
+    key: "portal_mock_tests", table: "portal_mock_tests", label: "Mock tests", singular: "mock test", portal: true,
+    description: "Build a full or sectional mock test from practice sets. Save the test, then choose its sets below the form.",
+    fields: [
+      { name: "title", label: "Title", kind: "text", required: true, wide: true, placeholder: "Explotar Mock Test 1" },
+      { name: "slug", label: "URL name", kind: "slug", from: "title", help: "Leave empty to create it from the title." },
+      { name: "mode", label: "Type", kind: "select", required: true, defaultValue: "full", options: [["full", "Full mock test (all 4 skills)"], ["sectional", "Sectional (one skill)"]] },
+      { name: "skill", label: "Skill (sectional tests only)", kind: "select", options: SKILLS },
+      { name: "category", label: "Category", kind: "relation", relation: "categories" },
+      { name: "level", label: "Difficulty", kind: "select", required: true, defaultValue: "medium", options: LEVELS },
+      { name: "exam_type", label: "Exam", kind: "select", required: true, defaultValue: "academic", options: EXAMS },
+      { name: "is_premium", label: "Premium (only students with a paid plan)", kind: "bool" },
+      { name: "max_attempts", label: "Attempts allowed per student", kind: "int", min: 1, max: 100, help: "Leave empty for no limit." },
+      { name: "opens_at", label: "Opens", kind: "datetime", help: "Optional. Students can start it from this time." },
+      { name: "closes_at", label: "Closes", kind: "datetime", help: "Optional." },
+      { name: "listening_minutes", label: "Listening time (min)", kind: "int", min: 1, defaultValue: "30" },
+      { name: "reading_minutes", label: "Reading time (min)", kind: "int", min: 1, defaultValue: "60" },
+      { name: "writing_minutes", label: "Writing time (min)", kind: "int", min: 1, defaultValue: "60" },
+      { name: "speaking_minutes", label: "Speaking time (min)", kind: "int", min: 1, defaultValue: "15" },
+      { name: "audio_once", label: "Listening audio plays only once (real exam)", kind: "bool", defaultValue: "on" },
+      { name: "show_answers", label: "Show correct answers", kind: "select", required: true, defaultValue: "after_submit",
+        options: [["after_submit", "Right after submitting"], ["after_review", "After a teacher reviews"], ["never", "Never"]] },
+      { name: "description", label: "Description", kind: "textarea", rows: 2, wide: true },
+      STATUS, SORT,
+    ],
+    select: "id, title, mode, skill, category, level, is_premium, status, sort_order, portal_mock_items(count)",
+    columns: [
+      { label: "Test", value: (r) => r.title, strong: true },
+      { label: "Type", value: (r) => (r.mode === "full" ? "Full" : `Sectional · ${cap(r.skill)}`) },
+      { label: "Category", value: (r) => r.category },
+      { label: "Level", value: (r) => cap(r.level) + (r.is_premium ? " · Premium" : "") },
+      { label: "Sets", value: (r) => r.portal_mock_items?.[0]?.count ?? 0 },
+    ],
+    order: { column: "sort_order", ascending: true },
+    search: ["title", "category"],
+    hasStatus: true,
+  },
+
+  portal_tags: {
+    key: "portal_tags", table: "portal_tags", label: "Sources & categories", singular: "source or category", portal: true,
+    description: "Sources label practice sets (e.g. Prediction, Recent exams). Categories group mock tests (e.g. Recent Exam).",
+    fields: [
+      { name: "kind", label: "Type", kind: "select", required: true, defaultValue: "source", options: [["source", "Source (for practice sets)"], ["category", "Category (for mock tests)"]] },
+      { name: "name", label: "Name", kind: "text", required: true },
+      SORT,
+    ],
+    select: "id, kind, name, sort_order",
+    columns: [
+      { label: "Name", value: (r) => r.name, strong: true },
+      { label: "Type", value: (r) => (r.kind === "source" ? "Source" : "Category") },
+    ],
+    order: { column: "sort_order", ascending: true },
+    search: ["name"],
+    hasStatus: false,
+  },
 };
 
 export const ENTITY_KEYS = Object.keys(ENTITIES) as EntityKey[];
 export const getEntity = (key: string): Entity | null => (ENTITY_KEYS as string[]).includes(key) ? ENTITIES[key as EntityKey] : null;
 
-export type AdminNavItem = { href: string; label: string; soon?: boolean; external?: boolean };
-export type AdminNavGroup = { title: string; items: AdminNavItem[] };
-
-/** Admin sidebar, grouped. "soon" items are part of the Mock Test portal plan and not built yet. */
-export const ADMIN_GROUPS: AdminNavGroup[] = [
-  { title: "", items: [{ href: "/admin", label: "Overview" }] },
-  {
-    title: "Mock Test portal",
-    items: [
-      { href: "/admin/students", label: "Students & access" },
-      { href: "/admin/batches", label: "Classes (batches)" },
-      { href: "/admin/branches", label: "Branches" },
-      { href: "/admin/plans", label: "Plans" },
-      { href: "/admin/question-bank", label: "Question bank", soon: true },
-      { href: "/admin/mock-builder", label: "Mock test builder", soon: true },
-      { href: "/admin/reviews-queue", label: "Writing & speaking reviews", soon: true },
-      { href: "/teacher", label: "Teacher panel", external: true },
-      { href: "/mock-test", label: "Open the portal", external: true },
-    ],
-  },
-  {
-    title: "Admissions & students",
-    items: [
-      { href: "/admin/admissions", label: "Admissions" },
-      { href: "/admin/leads", label: "Leads" },
-      { href: "/admin/enrollments", label: "Enrollments" },
-      { href: "/admin/admission-settings", label: "Payment settings" },
-    ],
-  },
-  {
-    title: "Courses",
-    items: [
-      { href: "/admin/courses", label: "Courses" },
-      { href: "/admin/class_sessions", label: "Class schedule" },
-      { href: "/admin/home-batches", label: "Home batch section" },
-    ],
-  },
-  {
-    title: "Website content",
-    items: [
-      { href: "/admin/resources", label: "Free resources" },
-      { href: "/admin/blog_posts", label: "Blog" },
-      { href: "/admin/success_stories", label: "Success stories" },
-      { href: "/admin/testimonials", label: "Video reviews" },
-      { href: "/admin/reviews", label: "Reviews" },
-      { href: "/admin/vocab_words", label: "Flashcards" },
-      { href: "/admin/assessment_questions", label: "Assessment questions" },
-      { href: "/admin/assessment_courses", label: "Assessment courses" },
-      { href: "/admin/site-content", label: "About, contact & social" },
-      { href: "/admin/study-abroad-form", label: "Study abroad form" },
-    ],
-  },
-  {
-    title: "Old system (hidden from site)",
-    items: [
-      { href: "/admin/mock_tests", label: "Old mock tests" },
-      { href: "/admin/practice_tests", label: "Old practice library" },
-    ],
-  },
-  { title: "Settings", items: [{ href: "/admin/admins", label: "Admins" }] },
+/** Admin navigation, in order. */
+export const ADMIN_NAV: [string, string][] = [
+  ["/admin", "Overview"],
+  ["/admin/mock-test", "Mock Test portal"],
+  ["/admin/admissions", "Admissions"],
+  ["/admin/students", "Students"],
+  ["/admin/leads", "Leads"],
+  ["/admin/courses", "Courses"],
+  ["/admin/batches", "Batches"],
+  ["/admin/home-batches", "Home batch section"],
+  ["/admin/admission-settings", "Payment settings"],
+  ["/admin/class_sessions", "Classes"],
+  ["/admin/enrollments", "Enrollments"],
+  ["/admin/resources", "Resources"],
+  ["/admin/blog_posts", "Blog"],
+  ["/admin/success_stories", "Success stories"],
+  ["/admin/testimonials", "Video reviews"],
+  ["/admin/reviews", "Reviews"],
+  ["/admin/vocab_words", "Flashcards"],
+  ["/admin/assessment_questions", "Assessment questions"],
+  ["/admin/assessment_courses", "Assessment courses"],
+  ["/admin/site-content", "About, contact & social"],
+  ["/admin/study-abroad-form", "Study abroad form"],
+  ["/admin/admins", "Admins"],
 ];
-
-/** Flat list (kept for code that needs every admin link). */
-export const ADMIN_NAV: [string, string][] = ADMIN_GROUPS.flatMap((g) => g.items.filter((i) => !i.soon && !i.external).map((i) => [i.href, i.label] as [string, string]));
