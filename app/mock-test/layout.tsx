@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PortalShell, type PortalNotification } from "@/components/mock-portal/portal-shell";
 import { requirePortal } from "@/lib/auth/session";
 import { getPortalSettings } from "@/lib/portal/settings-load";
+import { isEditMode } from "@/lib/portal/edit-mode";
 
 export const metadata: Metadata = {
   title: { default: "IELTS Mock Test Portal | Explotar IELTS Academy", template: "%s | Explotar Mock Test" },
@@ -19,7 +20,7 @@ export default async function PortalLayout({ children }: { children: React.React
   ]);
   const name = profile?.full_name || user.email?.split("@")[0] || "Student";
   return (
-    <PortalShell name={name} role={profile?.role ?? "student"} scale={profile?.ui_scale ?? 100} unread={count ?? 0} notifications={notes ?? []} enabled={settings.sections} notice={settings.notice || undefined}>
+    <PortalShell name={name} role={profile?.role ?? "student"} scale={profile?.ui_scale ?? 100} unread={count ?? 0} notifications={notes ?? []} enabled={settings.sections} notice={settings.notice || undefined} editMode={isEditMode(profile?.role)}>
       {children}
     </PortalShell>
   );

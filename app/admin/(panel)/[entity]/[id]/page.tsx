@@ -84,6 +84,12 @@ export default async function EditEntity({ params, searchParams }: { params: { e
       <Link href={`/admin/${entity.key}`} className="inline-flex min-h-tap items-center text-sm font-semibold text-primary">← {entity.label}</Link>
       <div className="mb-6 mt-2 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{title}</h1>
+        {entity.key === "practice_sets" && (
+          <Link href={`/mock-test/practice/${row.skill}?part=${row.part}`} className={btnGhost}><ExternalLink size={13} aria-hidden /> View in portal</Link>
+        )}
+        {entity.key === "portal_mock_tests" && (
+          <Link href={`/mock-test/mock-tests?mode=${row.mode}${row.mode === "sectional" && row.skill ? `&skill=${row.skill}` : ""}`} className={btnGhost}><ExternalLink size={13} aria-hidden /> View in portal</Link>
+        )}
         {href && row.status === "published" && (
           <a href={href} target="_blank" rel="noreferrer" className={btnGhost}><ExternalLink size={13} aria-hidden /> View on website</a>
         )}
