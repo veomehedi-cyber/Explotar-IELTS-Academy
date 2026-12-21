@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { BookOpen, Headphones, Lock, Mic, PenLine } from "lucide-react";
 import { StartButton } from "@/components/mock-portal/start-button";
+import { SectionalCard, type SectionalBest, type SectionalPart } from "@/components/mock-portal/sectional-card";
+import type { Skill } from "@/lib/portal/paper";
 import { requirePortal } from "@/lib/auth/session";
 import { getPortalSettings } from "@/lib/portal/settings-load";
 import { redirect } from "next/navigation";
@@ -29,11 +31,30 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
   const [{ data }, { data: attempts }, { data: plan }] = await Promise.all([
     supabase.from("portal_mock_tests").select("id, title, mode, skill, category, level, is_premium, max_attempts, opens_at, closes_at, listening_minutes, reading_minutes, writing_minutes, speaking_minutes, portal_mock_items(count)")
       .eq("status", "published").order("sort_order").order("created_at", { ascending: false }).returns<Mock[]>(),
-    supabase.from("portal_attempts").select("id, mock_id, status").eq("profile_id", user.id).eq("kind", "mock"),
+    supabase.from("portal_attempts").select("id, mock_id, status, listening_band, reading_band, listening_correct, listening_total, reading_correct, reading_total").eq("profile_id", user.id).eq("kind", "mock"),
     profile?.plan_id ? supabase.from("plans").select("plan_type").eq("id", profile.plan_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const paid = profile?.role !== "student" || plan?.plan_type === "paid";
   const list = (data ?? []).filter((m) => m.mode === mode && (mode === "full" || m.skill === skill) && (!searchParams.level || m.level === searchParams.level));
+
+  // Sectional cards show each test's parts (for "Practice a part") and the student's best result.
+  const partsByMock = new Map<string, SectionalPart[]>();
+  if (mode === "sectional" && list.length) {
+    const { data: items } = await supabase.from("portal_mock_items").select("mock_id, position, practice_sets(id, part, title)")
+      .in("mock_id", list.map((m) => m.id)).order("position")
+      .returns<{ mock_id: string; position: number; practice_sets: { id: string; part: number; title: string } | null }[]>();
+    for (const it of items ?? []) {
+      if (!it.practice_sets) continue;
+      partsByMock.set(it.mock_id, [...(partsByMock.get(it.mock_id) ?? []), { setId: it.practice_sets.id, part: it.practice_sets.part, title: it.practice_sets.title }]);
+    }
+  }
+  const bestFor = (mockId: string, sk: Skill): SectionalBest => {
+    const done = (attempts ?? []).filter((a) => a.mock_id === mockId && a.status === "submitted");
+    if (!done.length) return null;
+    const pick = (a: (typeof done)[number]) => sk === "listening" ? { band: a.listening_band, correct: a.listening_correct, total: a.listening_total } : { band: a.reading_band, correct: a.reading_correct, total: a.reading_total };
+    const best = done.map(pick).sort((x, y) => Number(y.band ?? -1) - Number(x.band ?? -1))[0];
+    return { ...best, tries: done.length };
+  };
   const q = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams(Object.entries({ mode, skill: mode === "sectional" ? skill : undefined, level: searchParams.level, ...patch }).filter(([, v]) => v) as [string, string][]);
     return `?${p}`;
@@ -75,6 +96,20 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
       {list.length === 0 ? (
         <p className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600 dark:border-slate-700 dark:bg-slate-900">No {mode === "full" ? "full" : `${skill}`} mock tests{searchParams.level ? ` at ${searchParams.level} level` : ""} yet.</p>
       ) : (
+        mode === "sectional" ? (
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {list.map((m, i) => {
+              const mine = (attempts ?? []).filter((a) => a.mock_id === m.id);
+              const used = mine.filter((a) => a.status === "submitted").length;
+              return (
+                <SectionalCard key={m.id} index={i + 1} id={m.id} title={m.title} skill={skill} level={m.level}
+                  minutes={m[`${skill}_minutes` as "reading_minutes"]} parts={partsByMock.get(m.id) ?? []} best={bestFor(m.id, skill)}
+                  locked={m.is_premium && !paid} inProgress={mine.some((a) => a.status === "in_progress")}
+                  attemptsLeft={m.max_attempts != null ? Math.max(0, m.max_attempts - used) : null} />
+              );
+            })}
+          </div>
+        ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((m) => {
             const mine = (attempts ?? []).filter((a) => a.mock_id === m.id);
@@ -113,6 +148,7 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
             );
           })}
         </div>
+        )
       )}
     </div>
   );
