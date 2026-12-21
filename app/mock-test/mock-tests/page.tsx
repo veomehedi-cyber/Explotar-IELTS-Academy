@@ -98,11 +98,11 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
           <summary className="no-marker flex cursor-pointer list-none items-center gap-3 p-4">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white" aria-hidden>⇪</span>
             <span className="flex-1"><span className="block font-bold">Upload a Reading test (PDF)</span>
-              <span className="text-sm text-slate-500">Passages and questions are detected automatically. Check them, fill in the answers, then press Publish.</span></span>
+              <span className="text-sm text-slate-500">Just choose the PDF: passages, questions and answers are detected automatically and the test is published.</span></span>
             <span className="rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700 group-open:hidden">Open</span>
           </summary>
           <div className="border-t border-slate-200 p-4 text-slate-900 dark:border-slate-800">
-            <PdfImporter afterSave="/mock-test/mock-tests?mode=sectional&skill=reading" />
+            <PdfImporter afterSave="/mock-test/mock-tests?mode=sectional&skill=reading" auto />
           </div>
         </details>
       ) : (

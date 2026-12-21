@@ -17,7 +17,7 @@ const textToOpts = (t: string) => t.split("\n").map((l) => l.trim()).filter(Bool
 
 /** Admin: upload an IELTS Reading PDF, check what was detected, add answers, save. */
 /** `afterSave`: where to go once saved (the portal uses this to stay on its own page). */
-export function PdfImporter({ afterSave }: { afterSave?: string } = {}) {
+export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; auto?: boolean } = {}) {
   const router = useRouter();
   const [stage, setStage] = useState<"pick" | "reading" | "review">("pick");
   const [fileName, setFileName] = useState("");
@@ -34,20 +34,29 @@ export function PdfImporter({ afterSave }: { afterSave?: string } = {}) {
   // Answers found automatically (Gemini reads the passages).
   const [ai, setAi] = useState<{ state: "idle" | "working" | "done" | "error"; text?: string }>({ state: "idle" });
   const [aiNums, setAiNums] = useState<Set<number>>(new Set());
-  const runAi = async (ps: DraftPassage[]) => {
+  const runAi = async (ps: DraftPassage[], autoTitle?: string) => {
     setAi({ state: "working" });
     const r = await autoAnswers(ps).catch(() => ({ error: "Could not reach the answer service.", answers: undefined }));
-    if (r.error || !r.answers) { setAi({ state: "error", text: r.error }); return; }
+    if (r.error || !r.answers) {
+      setAi({ state: "error", text: r.error });
+      if (auto) setMsg({ tone: "error", text: "The answers could not be found automatically. Press “Find again”, or fill in the red boxes and press Publish." });
+      return;
+    }
     const got = r.answers;
-    const filled = new Set<number>();
-    setPassages((cur) => cur.map((p) => ({ ...p, questions: p.questions.map((q) => {
+    const next = ps.map((p) => ({ ...p, questions: p.questions.map((q) => {
       const a = got[q.number];
-      if (!a || q.answer.trim() || q.type === "speaking_question") return q;
-      filled.add(q.number);
-      return { ...q, answer: a };
-    }) })));
+      return !a || q.answer.trim() || q.type === "speaking_question" ? q : { ...q, answer: a };
+    }) }));
+    setPassages(next);
     setAiNums(new Set(Object.keys(got).map(Number)));
     setAi({ state: "done", text: `${Object.keys(got).length} answers found automatically.` });
+    // Hands-free: if nothing is missing, publish straight away.
+    if (auto && autoTitle !== undefined && problemsOf(autoTitle, next) === 0) {
+      setMsg({ tone: "ok", text: "Everything was detected. Publishing…" });
+      save(autoTitle, next);
+    } else if (auto) {
+      setMsg({ tone: "error", text: "A few things could not be detected automatically — they are marked in red. Fill them in and press Publish." });
+    }
   };
 
   const onFile = async (file: File | undefined) => {
@@ -60,7 +69,9 @@ export function PdfImporter({ afterSave }: { afterSave?: string } = {}) {
       const draft = parseReadingPdf(await extractPdfLines(file));
       setTitle(draft.title); setPassages(draft.passages); setWarnings(draft.warnings); setStage("review");
       setAiNums(new Set());
-      if (draft.passages.some((p) => p.questions.length)) void runAi(draft.passages);
+      const t = draft.title || file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
+      if (!draft.title) setTitle(t);
+      if (draft.passages.some((p) => p.questions.length)) void runAi(draft.passages, t);
     } catch (e) {
       console.error(e);
       setMsg({ tone: "error", text: "Could not read this PDF. If it is a scanned image, it has no text to detect." });
@@ -83,7 +94,8 @@ export function PdfImporter({ afterSave }: { afterSave?: string } = {}) {
   const total = passages.reduce((a, p) => a + p.questions.length, 0);
   const missing = passages.reduce((a, p) => a + p.questions.filter((q) => q.type !== "speaking_question" && !q.answer.trim()).length, 0);
   const qBad = (q: DraftPassage["questions"][number]) => (q.type !== "speaking_question" && !q.answer.trim()) || !q.prompt.trim() || (QUESTION_TYPES[q.type]?.options && q.options.length < 2);
-  const problems = (title.trim() ? 0 : 1) + passages.reduce((a, p) => a + (p.title.trim() ? 0 : 1) + (p.paragraphs.length ? 0 : 1) + p.questions.filter(qBad).length, 0);
+  const problemsOf = (t: string, ps: DraftPassage[]) => (t.trim() ? 0 : 1) + ps.reduce((a, p) => a + (p.title.trim() ? 0 : 1) + (p.paragraphs.length ? 0 : 1) + p.questions.filter(qBad).length, 0);
+  const problems = problemsOf(title, passages);
 
   const publish = () => {
     if (ai.state === "working") { setMsg({ tone: "error", text: "Wait a moment — the answers are still being found." }); return; }
@@ -92,11 +104,11 @@ export function PdfImporter({ afterSave }: { afterSave?: string } = {}) {
       document.querySelector("[data-missing]")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    save();
+    save(title, passages);
   };
-  const save = () => startSave(async () => {
+  const save = (t: string, ps: DraftPassage[]) => startSave(async () => {
     setMsg(null);
-    const r = await importReadingTest({ title, level, status, makeMock, passages });
+    const r = await importReadingTest({ title: t, level, status, makeMock, passages: ps });
     if (r.error) { setMsg({ tone: "error", text: r.error }); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (afterSave) { setStage("pick"); setPassages([]); setTitle(""); setKey(""); router.push(afterSave); router.refresh(); return; }
     router.push(r.href ?? "/admin/practice_sets");
