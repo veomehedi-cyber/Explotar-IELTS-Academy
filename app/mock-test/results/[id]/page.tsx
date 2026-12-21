@@ -10,7 +10,7 @@ type Attempt = { id: string; kind: string; status: string; submitted_at: string 
   results: Record<string, boolean> | null; listening_correct: number | null; listening_total: number | null; reading_correct: number | null; reading_total: number | null;
   listening_band: number | null; reading_band: number | null; writing_band: number | null; speaking_band: number | null; overall_band: number | null; profile_id: string };
 
-export default async function ResultReport({ params }: { params: { id: string } }) {
+export default async function ResultReport({ params, searchParams }: { params: { id: string }; searchParams: { only?: string } }) {
   const { supabase } = await requirePortal(`/mock-test/results/${params.id}`);
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
   const { data: a } = await supabase.from("portal_attempts").select("*").eq("id", params.id).maybeSingle<Attempt>();
@@ -24,7 +24,18 @@ export default async function ResultReport({ params }: { params: { id: string } 
   const keys = (res as { keys: Record<string, { answers: string[]; explanation: string | null }> | null } | null)?.keys ?? null;
   const sets = paper?.sets ?? [];
   const title = paper?.mock?.title ?? sets[0]?.title ?? "Result";
-  const show = (v: string | string[] | undefined) => (Array.isArray(v) ? v.join(", ") : v) || "—";
+  const show = (v: string | string[] | undefined) => (Array.isArray(v) ? v.join(", ") : v) || "";
+  const onlyWrong = searchParams.only === "wrong";
+  const answered = (v: string | string[] | undefined) => (Array.isArray(v) ? v.length > 0 : Boolean(v && String(v).trim()));
+  // Correct / wrong / not answered, per set and overall (Listening + Reading only).
+  const tally = (qs: { id: string; type: string }[]) => {
+    const marked = qs.filter((q) => q.type !== "speaking_question");
+    const correct = marked.filter((q) => a.results?.[q.id]).length;
+    const blank = marked.filter((q) => !a.results?.[q.id] && !answered(a.answers?.[q.id])).length;
+    return { total: marked.length, correct, blank, wrong: marked.length - correct - blank };
+  };
+  const markedSets = sets.filter((x) => x.skill === "listening" || x.skill === "reading");
+  const overall = tally(markedSets.flatMap((x) => x.questions));
 
   const cards: { skill: Skill; band: number | null; sub: string }[] = [];
   if (a.listening_total != null) cards.push({ skill: "listening", band: a.listening_band, sub: `${a.listening_correct} of ${a.listening_total} correct` });
@@ -57,9 +68,30 @@ export default async function ResultReport({ params }: { params: { id: string } 
         )}
       </div>
 
+      {overall.total > 0 && (
+        <section className="flex flex-wrap items-center gap-3 rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <span className="inline-flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 font-bold text-emerald-700"><Check size={18} aria-hidden /> {overall.correct} correct</span>
+          <span className="inline-flex items-center gap-2 rounded-xl bg-rose-50 px-3 py-2 font-bold text-rose-700"><X size={18} aria-hidden /> {overall.wrong} wrong</span>
+          <span className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 font-bold text-slate-600">— {overall.blank} not answered</span>
+          <span className="ml-auto flex gap-1 rounded-xl bg-slate-100 p-1 text-sm font-semibold dark:bg-slate-800">
+            <Link href="?" className={`rounded-lg px-3 py-1.5 ${!onlyWrong ? "bg-white shadow-sm dark:bg-slate-900" : "text-slate-500"}`}>All questions</Link>
+            <Link href="?only=wrong" className={`rounded-lg px-3 py-1.5 ${onlyWrong ? "bg-white text-rose-700 shadow-sm dark:bg-slate-900" : "text-slate-500"}`}>Only my mistakes</Link>
+          </span>
+        </section>
+      )}
+
       {sets.map((s) => (
         <section key={s.id} className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-lg font-bold">{SKILL_LABEL[s.skill]} · {PART_LABEL[s.skill]} {s.part}{s.title ? ` · ${s.title}` : ""}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold">{SKILL_LABEL[s.skill]} · {PART_LABEL[s.skill]} {s.part}{s.title ? ` · ${s.title}` : ""}</h2>
+            {(s.skill === "listening" || s.skill === "reading") && (() => { const t = tally(s.questions); return (
+              <span className="flex gap-1.5 text-xs font-bold">
+                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700">{t.correct} ✓</span>
+                <span className="rounded-full bg-rose-50 px-2.5 py-1 text-rose-700">{t.wrong} ✗</span>
+                {t.blank > 0 && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">{t.blank} blank</span>}
+              </span>
+            ); })()}
+          </div>
           {s.skill === "writing" ? (
             <div className="mt-3">
               <p className="whitespace-pre-wrap rounded-xl bg-slate-50 p-4 leading-7 dark:bg-slate-800">{a.writing?.[s.id] || "No answer written."}</p>
@@ -69,18 +101,20 @@ export default async function ResultReport({ params }: { params: { id: string } 
             <ul className="mt-3 list-disc space-y-1 pl-5 text-slate-700 dark:text-slate-300">{s.questions.map((q) => <li key={q.id}>{q.prompt}</li>)}</ul>
           ) : (
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[520px] text-left text-sm">
-                <thead><tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700"><th className="py-2 pr-3">Q</th><th className="py-2 pr-3">Your answer</th><th className="py-2 pr-3">Correct answer</th><th className="py-2"></th></tr></thead>
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead><tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700"><th className="py-2 pl-2 pr-3">Q</th><th className="py-2 pr-3">Question</th><th className="py-2 pr-3">Your answer</th><th className="py-2 pr-3">Correct answer</th><th className="py-2 pr-2"></th></tr></thead>
                 <tbody>
-                  {s.questions.filter((q) => q.type !== "speaking_question").map((q) => {
+                  {s.questions.filter((q) => q.type !== "speaking_question" && (!onlyWrong || !a.results?.[q.id])).map((q) => {
                     const ok = a.results?.[q.id];
+                    const blank = !ok && !answered(a.answers?.[q.id]);
                     return (
-                      <tr key={q.id} className="border-b border-slate-100 align-top dark:border-slate-800">
-                        <td className="py-2 pr-3 font-bold">{q.number}</td>
-                        <td className="py-2 pr-3">{show(a.answers?.[q.id])}</td>
-                        <td className="py-2 pr-3">{keys ? (keys[q.id]?.answers ?? []).join(" / ") : <span className="text-slate-400">Shown after review</span>}
-                          {keys?.[q.id]?.explanation && <span className="mt-1 block text-xs text-slate-500">{keys[q.id].explanation}</span>}</td>
-                        <td className="py-2">{ok ? <Check size={18} className="text-emerald-600" aria-label="Correct" /> : <X size={18} className="text-rose-600" aria-label="Wrong" />}</td>
+                      <tr key={q.id} className={`border-b align-top ${ok ? "border-emerald-100 bg-emerald-50/50 dark:bg-emerald-950/20" : blank ? "border-slate-100 bg-slate-50 dark:bg-slate-800/40" : "border-rose-100 bg-rose-50/60 dark:bg-rose-950/20"}`}>
+                        <td className="py-2.5 pl-2 pr-3"><span className={`inline-flex h-7 min-w-7 items-center justify-center rounded-md px-1 text-xs font-bold text-white ${ok ? "bg-emerald-600" : blank ? "bg-slate-400" : "bg-rose-600"}`}>{q.number}</span></td>
+                        <td className="max-w-[18rem] py-2.5 pr-3 text-slate-600 dark:text-slate-400"><span className="line-clamp-2">{q.prompt}</span></td>
+                        <td className={`py-2.5 pr-3 font-semibold ${ok ? "text-emerald-700" : blank ? "italic text-slate-400" : "text-rose-700 line-through decoration-rose-300"}`}>{show(a.answers?.[q.id]) || "Not answered"}</td>
+                        <td className="py-2.5 pr-3 font-semibold text-emerald-700">{keys ? (keys[q.id]?.answers ?? []).join(" / ") : <span className="font-normal text-slate-400">Shown after review</span>}
+                          {keys?.[q.id]?.explanation && <span className="mt-1 block text-xs font-normal text-slate-500">{keys[q.id].explanation}</span>}</td>
+                        <td className="py-2.5 pr-2">{ok ? <Check size={18} className="text-emerald-600" aria-label="Correct" /> : <X size={18} className={blank ? "text-slate-400" : "text-rose-600"} aria-label={blank ? "Not answered" : "Wrong"} />}</td>
                       </tr>
                     );
                   })}
