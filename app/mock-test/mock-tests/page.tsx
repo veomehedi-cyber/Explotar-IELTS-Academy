@@ -21,22 +21,21 @@ const ICONS = { listening: Headphones, reading: BookOpen, writing: PenLine, spea
 const LEVEL_BARS = { easy: ["bg-emerald-500", "bg-slate-200", "bg-slate-200"], medium: ["bg-amber-500", "bg-amber-500", "bg-slate-200"], hard: ["bg-rose-500", "bg-rose-500", "bg-rose-500"] } as const;
 const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ${on ? "bg-indigo-950 text-white" : "bg-white text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"}`;
 
-export default async function MockTests({ searchParams }: { searchParams: { mode?: string; skill?: string; cat?: string; level?: string; error?: string } }) {
+export default async function MockTests({ searchParams }: { searchParams: { mode?: string; skill?: string; level?: string; error?: string } }) {
   const { supabase, user, profile } = await requirePortal("/mock-test/mock-tests");
   if ((await getPortalSettings()).sections["mock-tests"] === false) redirect("/mock-test");
   const mode = searchParams.mode === "sectional" ? "sectional" : "full";
   const skill = (["listening", "reading", "writing", "speaking"] as const).find((s) => s === searchParams.skill) ?? "listening";
-  const [{ data }, { data: attempts }, { data: cats }, { data: plan }] = await Promise.all([
+  const [{ data }, { data: attempts }, { data: plan }] = await Promise.all([
     supabase.from("portal_mock_tests").select("id, title, mode, skill, category, level, is_premium, max_attempts, opens_at, closes_at, listening_minutes, reading_minutes, writing_minutes, speaking_minutes, portal_mock_items(count)")
       .eq("status", "published").order("sort_order").order("created_at", { ascending: false }).returns<Mock[]>(),
     supabase.from("portal_attempts").select("id, mock_id, status").eq("profile_id", user.id).eq("kind", "mock"),
-    supabase.from("portal_tags").select("name").eq("kind", "category").order("sort_order"),
     profile?.plan_id ? supabase.from("plans").select("plan_type").eq("id", profile.plan_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const paid = profile?.role !== "student" || plan?.plan_type === "paid";
-  const list = (data ?? []).filter((m) => m.mode === mode && (mode === "full" || m.skill === skill) && (!searchParams.cat || m.category === searchParams.cat) && (!searchParams.level || m.level === searchParams.level));
+  const list = (data ?? []).filter((m) => m.mode === mode && (mode === "full" || m.skill === skill) && (!searchParams.level || m.level === searchParams.level));
   const q = (patch: Record<string, string | undefined>) => {
-    const p = new URLSearchParams(Object.entries({ mode, skill: mode === "sectional" ? skill : undefined, cat: searchParams.cat, level: searchParams.level, ...patch }).filter(([, v]) => v) as [string, string][]);
+    const p = new URLSearchParams(Object.entries({ mode, skill: mode === "sectional" ? skill : undefined, level: searchParams.level, ...patch }).filter(([, v]) => v) as [string, string][]);
     return `?${p}`;
   };
 
@@ -72,13 +71,6 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
           <Link key={l} href={q({ level: l })} className={`${chip(searchParams.level === l)} gap-2 capitalize`}><span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />{l}</Link>
         ))}
       </div>
-      {(cats ?? []).length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-sm font-semibold text-slate-500">Category</span>
-          <Link href={q({ cat: undefined })} className={chip(!searchParams.cat)}>All</Link>
-          {(cats ?? []).map((c) => <Link key={c.name} href={q({ cat: c.name })} className={chip(searchParams.cat === c.name)}>{c.name}</Link>)}
-        </div>
-      )}
 
       {list.length === 0 ? (
         <p className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600 dark:border-slate-700 dark:bg-slate-900">No {mode === "full" ? "full" : `${skill}`} mock tests{searchParams.level ? ` at ${searchParams.level} level` : ""} yet.</p>
