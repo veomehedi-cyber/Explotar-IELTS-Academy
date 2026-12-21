@@ -485,7 +485,7 @@ export const ENTITIES: Record<EntityKey, Entity> = {
       { name: "min_words", label: "Minimum words (Writing)", kind: "int", min: 0 },
       { name: "word_range", label: "Word range hint (Writing)", kind: "text", placeholder: "250–320, aim for 260–300" },
       { name: "model_answer", label: "Model answer (shown after submitting)", kind: "richtext", wide: true },
-      STATUS, SORT,
+      SORT,
     ],
     select: "id, title, skill, part, level, source, is_premium, status, sort_order, set_questions(count)",
     columns: [
@@ -523,7 +523,7 @@ export const ENTITIES: Record<EntityKey, Entity> = {
       { name: "show_answers", label: "Show correct answers", kind: "select", required: true, defaultValue: "after_submit",
         options: [["after_submit", "Right after submitting"], ["after_review", "After a teacher reviews"], ["never", "Never"]] },
       { name: "description", label: "Description", kind: "textarea", rows: 2, wide: true },
-      STATUS, SORT,
+      SORT,
     ],
     select: "id, title, mode, skill, category, level, is_premium, status, sort_order, portal_mock_items(count)",
     columns: [

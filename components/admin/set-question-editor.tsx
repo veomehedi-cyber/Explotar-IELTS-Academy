@@ -105,7 +105,7 @@ export function SetQuestionEditor({ setId, questions }: { setId: string; questio
   let lastGroup: string | null = null;
 
   return (
-    <section className="mt-10">
+    <section id="questions" className="mt-10 scroll-mt-28">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold">Questions ({questions.length})</h2>

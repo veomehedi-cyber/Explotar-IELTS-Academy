@@ -36,7 +36,8 @@ export default async function NewEntity({ params, searchParams }: { params: { en
       <h1 className="mb-6 mt-2 flex flex-wrap items-center gap-3 text-2xl font-bold">New {entity.singular}
         {context && <span className="rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold capitalize text-indigo-700">{context}</span>}</h1>
       {entity.description && <p className="-mt-4 mb-6 max-w-2xl text-sm text-slate-600">{entity.description}</p>}
-      <EntityForm entity={entity.key} id={null} fields={entity.fields} values={values} relations={relations} cancelHref={portalBack ?? `/admin/${entity.key}`} />
+      <EntityForm entity={entity.key} id={null} fields={entity.fields} values={values} relations={relations} cancelHref={portalBack ?? `/admin/${entity.key}`}
+        publish={entity.key === "practice_sets" || entity.key === "portal_mock_tests" ? { status: "draft", missing: {} } : undefined} />
     </>
   );
 }

@@ -15,7 +15,7 @@ export function MockBuilder({ mockId, mode, skill, items, sets }: { mockId: stri
   const skills = mode === "sectional" && skill ? [skill as (typeof SKILLS)[number]] : SKILLS;
   const used = new Set(items.map((i) => i.set.id));
   return (
-    <section className="mt-10">
+    <section id="builder" className="mt-10 scroll-mt-28">
       <h2 className="text-xl font-bold">Sections of this test</h2>
       <p className="text-sm text-slate-600">Add practice sets in exam order. A full test normally has Listening 4 sections, Reading 3 passages, Writing 2 tasks and Speaking 3 parts.</p>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">

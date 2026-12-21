@@ -5,15 +5,9 @@ import { StartButton } from "@/components/mock-portal/start-button";
 import { requirePortal } from "@/lib/auth/session";
 import { PART_LABEL, SKILL_LABEL, SKILLS, type Skill } from "@/lib/portal/paper";
 import { QUESTION_TYPES, type QuestionType } from "@/lib/portal/questions";
-import { AddTile, AdminButton, AdminRow, DraftBadge, EditPill, PdfIcon } from "@/components/mock-portal/admin-tools";
-import { ADMIN_IMPORT_PDF, adminEditSet, adminNewSet, isEditMode } from "@/lib/portal/edit-mode";
+import { ComingSoon, DraftBadge } from "@/components/mock-portal/admin-tools";
+import { isEditMode } from "@/lib/portal/edit-mode";
 
-const PART_SUB: Record<Skill, string[]> = {
-  listening: ["Conversation", "Monologue", "Discussion", "Lecture"],
-  reading: ["Academic text", "Academic text", "Academic text"],
-  writing: ["Chart, diagram or letter", "Essay"],
-  speaking: ["Questions & answers", "Cue card", "Discussion"],
-};
 
 export const metadata = { title: "Practice sets" };
 const PAGE = 18;
@@ -54,13 +48,7 @@ export default async function SkillSets({ params, searchParams }: { params: { sk
       <div className="flex flex-wrap gap-2">
         {Array.from({ length: maxPart }, (_, i) => i + 1).map((p) => <Link key={p} href={q({ part: String(p), page: undefined })} className={chip(p === part)}>{PART_LABEL[skill]} {p}</Link>)}
       </div>
-      {edit && (
-        <AdminRow>
-          <AdminButton href={adminNewSet(skill, part)}>+ Add new {PART_LABEL[skill]} {part}</AdminButton>
-          {skill === "reading" && <AdminButton href={ADMIN_IMPORT_PDF} tone="white"><PdfIcon /> Upload PDF</AdminButton>}
-          <AdminButton href={`/admin/practice_sets?q=`} tone="white">Manage all sets</AdminButton>
-        </AdminRow>
-      )}
+      {edit && <ComingSoon what={`Adding and editing ${SKILL_LABEL[skill]} practice sets from the portal.`} />}
       <form className="flex flex-wrap gap-2">
         <input type="hidden" name="part" value={part} />
         <input name="q" defaultValue={searchParams.q} placeholder="Search sets" className="min-h-10 rounded-full border border-slate-300 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900" />
@@ -75,14 +63,10 @@ export default async function SkillSets({ params, searchParams }: { params: { sk
         </select>
         <button className="min-h-10 rounded-full bg-indigo-950 px-5 text-sm font-semibold text-white">Filter</button>
       </form>
-      {shown.length === 0 && !edit ? (
+      {shown.length === 0 ? (
         <p className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600 dark:border-slate-700 dark:bg-slate-900">No sets here yet.</p>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
-          {edit && page === 1 && (
-            <AddTile href={adminNewSet(skill, part)} label={`Add new ${PART_LABEL[skill]} ${part}`}
-              sub={`${SKILL_LABEL[skill]} · ${PART_SUB[skill][part - 1] ?? ""} — give it any name, add questions${skill === "reading" ? " or upload a PDF" : ""}`} />
-          )}
           {shown.map((s, i) => {
             const types = Array.from(new Set(s.set_questions.map((x) => x.type))).slice(0, 3);
             return (
@@ -97,7 +81,6 @@ export default async function SkillSets({ params, searchParams }: { params: { sk
                     {s.is_premium && <span className="rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-800">★ Premium</span>}
                   </p>
                 </div>
-                {edit && <EditPill href={adminEditSet(s.id)} />}
                 <div className="w-28 shrink-0"><StartButton kind="practice" id={s.id} label={doneIds.has(s.id) ? "Again" : "Start"} /></div>
               </article>
             );

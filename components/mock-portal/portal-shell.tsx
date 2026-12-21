@@ -223,7 +223,7 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
             <div className="container-page flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white"><Pencil size={12} aria-hidden /> Edit mode</span>
               <span className="flex-1 sm:hidden" />
-              <p className="hidden min-w-0 flex-1 text-sm sm:block">You see <b>Add new</b> and <b>Edit</b> buttons and draft content on every page. Students don&apos;t see any of this.</p>
+              <p className="hidden min-w-0 flex-1 text-sm sm:block">Admin view: you see upload and publish controls and draft tests. Students don&apos;t see any of this.</p>
               <Link href="/admin/mock-test" className="inline-flex min-h-9 items-center rounded-full border border-indigo-300 bg-white px-3 text-sm font-semibold hover:border-indigo-500 dark:border-indigo-700 dark:bg-slate-900">Admin<span className="hidden sm:inline">&nbsp;panel</span></Link>
               <button type="button" disabled={editPending} onClick={() => toggleEdit(false)} className="inline-flex min-h-9 items-center rounded-full bg-indigo-950 px-3.5 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-60 dark:bg-white dark:text-indigo-950"><span className="hidden sm:inline">See as student</span><span className="sm:hidden">Student view</span></button>
             </div>

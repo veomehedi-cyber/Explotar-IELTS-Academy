@@ -1,6 +1,6 @@
 import { BookOpen, ChevronDown, Clock, Headphones, Layers, Lock, Mic, PenLine, Trophy } from "lucide-react";
 import { StartButton } from "./start-button";
-import { DraftBadge, EditPill } from "./admin-tools";
+import { DraftBadge, DraftButton, PublishButton } from "./admin-tools";
 import { fmtBand, PART_LABEL, type Skill } from "@/lib/portal/paper";
 
 export type SectionalPart = { setId: string; part: number; title: string };
@@ -15,12 +15,13 @@ const THEME: Record<Skill, { grad: string; soft: string; text: string; bar: stri
 const LEVEL_DOT = { easy: "bg-emerald-400", medium: "bg-amber-400", hard: "bg-rose-400" } as Record<string, string>;
 
 /** A sectional test card: take the whole timed section, or practise one part untimed. */
-export function SectionalCard({ index, id, title, skill, level, minutes, parts, best, locked, inProgress, attemptsLeft, editHref, status }: {
+export function SectionalCard({ index, id, title, skill, level, minutes, parts, best, locked, inProgress, attemptsLeft, admin }: {
   index: number; id: string; title: string; skill: Skill; level: string; minutes: number; parts: SectionalPart[];
   best: SectionalBest; locked: boolean; inProgress: boolean; attemptsLeft: number | null;
-  /** Admin edit mode: link to the editor and the test's status. */
-  editHref?: string; status?: string;
+  /** Admin edit mode: the test's status and whether it can be published from here. */
+  admin?: { status: string; back: string; canPublish: boolean };
 }) {
+  const status = admin?.status;
   const t = THEME[skill];
   const marked = skill === "listening" || skill === "reading";
   const pct = best?.band != null ? Math.min(100, (Number(best.band) / 9) * 100) : 0;
@@ -36,7 +37,11 @@ export function SectionalCard({ index, id, title, skill, level, minutes, parts, 
           {inProgress && <span className="rounded-full bg-amber-300 px-2.5 py-1 text-amber-950">In progress</span>}
           <DraftBadge status={status} />
         </div>
-        {editHref && <EditPill href={editHref} className="absolute right-3 top-3 z-10" />}
+        {admin?.canPublish && (
+          <div className="absolute right-3 top-3 z-10 flex gap-1.5">
+            {admin.status === "published" ? <DraftButton kind="mock" id={id} back={admin.back} /> : <PublishButton kind="mock" id={id} back={admin.back} />}
+          </div>
+        )}
         <h2 className="relative mt-3 pr-14 text-xl font-bold leading-snug">{title}</h2>
       </div>
 
