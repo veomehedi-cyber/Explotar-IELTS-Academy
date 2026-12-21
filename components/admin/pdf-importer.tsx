@@ -36,20 +36,23 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
   const [aiNums, setAiNums] = useState<Set<number>>(new Set());
   const runAi = async (ps: DraftPassage[], autoTitle?: string) => {
     setAi({ state: "working" });
-    const r = await autoAnswers(ps).catch(() => ({ error: "Could not reach the answer service.", answers: undefined }));
-    if (r.error || !r.answers) {
-      setAi({ state: "error", text: r.error });
+    // One request per passage (each gets the full time limit); answers from the passages that worked are kept.
+    const parts = await Promise.all(ps.filter((p) => p.questions.length).map((p) =>
+      autoAnswers([p]).catch(() => ({ error: "Could not reach the answer service.", answers: undefined }))));
+    const got: Record<number, string> = Object.assign({}, ...parts.map((x) => x.answers ?? {}));
+    const failed = parts.filter((x) => !x.answers).length;
+    if (!Object.keys(got).length) {
+      setAi({ state: "error", text: parts.find((x) => x.error)?.error });
       if (auto) setMsg({ tone: "error", text: "The answers could not be found automatically. Press “Find again”, or fill in the red boxes and press Publish." });
       return;
     }
-    const got = r.answers;
     const next = ps.map((p) => ({ ...p, questions: p.questions.map((q) => {
       const a = got[q.number];
       return !a || q.answer.trim() || q.type === "speaking_question" ? q : { ...q, answer: a };
     }) }));
     setPassages(next);
     setAiNums(new Set(Object.keys(got).map(Number)));
-    setAi({ state: "done", text: `${Object.keys(got).length} answers found automatically.` });
+    setAi({ state: failed ? "error" : "done", text: failed ? `${Object.keys(got).length} answers found; ${failed} passage${failed > 1 ? "s" : ""} did not answer in time — press “Find again”.` : `${Object.keys(got).length} answers found automatically.` });
     // Hands-free: if nothing is missing, publish straight away.
     if (auto && autoTitle !== undefined && problemsOf(autoTitle, next) === 0) {
       setMsg({ tone: "ok", text: "Everything was detected. Publishing…" });
@@ -159,7 +162,7 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
       <section className={`flex flex-wrap items-center gap-3 rounded-2xl border p-4 ${ai.state === "error" ? "border-rose-200 bg-rose-50 text-rose-800" : ai.state === "done" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-indigo-200 bg-indigo-50 text-indigo-950"}`}>
         {ai.state === "working" ? <Loader2 size={20} className="animate-spin" aria-hidden /> : <Sparkles size={20} aria-hidden />}
         <p className="min-w-0 flex-1 text-sm" aria-live="polite">
-          {ai.state === "working" && <b>Reading the passages and finding the answers automatically… (about 10–30 seconds)</b>}
+          {ai.state === "working" && <b>Reading the passages and finding the answers automatically… (usually under a minute)</b>}
           {ai.state === "done" && <><b>{ai.text}</b> They are marked <span className="rounded bg-violet-100 px-1 text-xs font-bold text-violet-700">AI</span> — have a quick look, then Publish.</>}
           {ai.state === "error" && <><b>Automatic answers didn&apos;t work.</b> {ai.text}</>}
           {ai.state === "idle" && <b>Answers can be found automatically from the passages.</b>}
