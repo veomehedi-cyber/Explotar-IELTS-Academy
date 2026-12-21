@@ -53,6 +53,8 @@ function passagePrompt(p: DraftPassage): string {
   return `${RULES}\n\nPASSAGE ${p.part}: ${p.title}\n${paras}\n\nQUESTIONS\n${qs}`;
 }
 
+// Ask for little "thinking" (much faster); dropped automatically if a model does not accept it.
+let lowThinking = true;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** One call; busy (429/5xx) → short pause and retry, then the next available model. */
@@ -60,10 +62,10 @@ async function askGemini(prompt: string): Promise<{ number: number; answer: stri
   await pickModel();
   const models = Array.from(new Set([chosen!, ...ranked])).slice(0, 3);
   let last = "Gemini did not answer.";
-  const deadline = Date.now() + 50000; // stay inside the 60 s function limit
+  const deadline = Date.now() + 55000; // one passage per request, inside the 60 s function limit
   for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt++) {
-      if (Date.now() > deadline - 8000) throw new Error(last);
+      if (Date.now() > deadline - 5000) throw new Error(last);
       let res: Response;
       try {
         res = await fetch(`${API}/models/${model}:generateContent`, {
@@ -72,6 +74,7 @@ async function askGemini(prompt: string): Promise<{ number: number; answer: stri
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text: prompt }] }],
             generationConfig: {
+              ...(lowThinking ? { thinkingConfig: { thinkingLevel: "low" } } : {}),
               temperature: 0,
               responseMimeType: "application/json",
               responseSchema: {
@@ -82,7 +85,7 @@ async function askGemini(prompt: string): Promise<{ number: number; answer: stri
             },
           }),
           cache: "no-store",
-          signal: AbortSignal.timeout(Math.max(5000, Math.min(30000, deadline - Date.now()))),
+          signal: AbortSignal.timeout(Math.max(5000, deadline - Date.now())),
         });
       } catch {
         last = "Gemini took too long."; continue;
@@ -95,6 +98,7 @@ async function askGemini(prompt: string): Promise<{ number: number; answer: stri
         return Array.isArray(parsed?.answers) ? parsed.answers : [];
       }
       const body = await res.text().catch(() => "");
+      if (res.status === 400 && lowThinking && /thinking/i.test(body)) { lowThinking = false; attempt--; continue; }
       if (res.status === 400 && /API key/i.test(body)) throw new Error("The Gemini API key is not valid.");
       if (res.status === 403) throw new Error("The Gemini API key is not allowed to use Gemini.");
       last = res.status === 429 ? "Gemini limit reached for now. Try again in a minute." : res.status >= 500 ? "Gemini is busy right now. Press “Find again” in a moment." : `Gemini error ${res.status}.`;
