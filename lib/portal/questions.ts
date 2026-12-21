@@ -26,6 +26,13 @@ const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /** Option lines → [{id, label}]. A line may start with its own id: "A. text", "iv) text", "B: text". */
 export function parseOptions(lines: string[]): { id: string; label: string }[] {
+  const opts = parseOptionLines(lines);
+  // A list of roman numerals (i, ii, iii, iv, v…) stays lower case, even the one-letter ones.
+  const roman = opts.length > 1 && opts.every((o) => /^[ivxlc]+$/i.test(o.id)) && opts.some((o) => o.id.length > 1);
+  return roman ? opts.map((o) => ({ ...o, id: o.id.toLowerCase() })) : opts;
+}
+
+function parseOptionLines(lines: string[]): { id: string; label: string }[] {
   return lines.map((l) => l.trim()).filter(Boolean).slice(0, 26).map((line, i) => {
     const m = line.match(/^([A-Z]|[ivxlc]{1,6})[.):]\s+(.+)$/i);
     if (!m) return { id: LETTERS[i], label: line };
