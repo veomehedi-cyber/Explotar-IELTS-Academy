@@ -1,0 +1,87 @@
+import { BookOpen, ChevronDown, Clock, Headphones, Layers, Lock, Mic, PenLine, Trophy } from "lucide-react";
+import { StartButton } from "./start-button";
+import { fmtBand, PART_LABEL, type Skill } from "@/lib/portal/paper";
+
+export type SectionalPart = { setId: string; part: number; title: string };
+export type SectionalBest = { band: number | null; correct: number | null; total: number | null; tries: number } | null;
+
+const THEME: Record<Skill, { grad: string; soft: string; text: string; bar: string; Icon: typeof BookOpen }> = {
+  listening: { grad: "from-sky-500 via-blue-600 to-indigo-700", soft: "bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300", text: "text-sky-700", bar: "bg-sky-500", Icon: Headphones },
+  reading: { grad: "from-emerald-500 via-teal-600 to-cyan-700", soft: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300", text: "text-emerald-700", bar: "bg-emerald-500", Icon: BookOpen },
+  writing: { grad: "from-amber-400 via-orange-500 to-rose-500", soft: "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300", text: "text-orange-700", bar: "bg-orange-500", Icon: PenLine },
+  speaking: { grad: "from-pink-500 via-rose-500 to-fuchsia-600", soft: "bg-pink-50 text-pink-700 dark:bg-pink-950 dark:text-pink-300", text: "text-pink-700", bar: "bg-pink-500", Icon: Mic },
+};
+const LEVEL_DOT = { easy: "bg-emerald-400", medium: "bg-amber-400", hard: "bg-rose-400" } as Record<string, string>;
+
+/** A sectional test card: take the whole timed section, or practise one part untimed. */
+export function SectionalCard({ index, id, title, skill, level, minutes, parts, best, locked, inProgress, attemptsLeft }: {
+  index: number; id: string; title: string; skill: Skill; level: string; minutes: number; parts: SectionalPart[];
+  best: SectionalBest; locked: boolean; inProgress: boolean; attemptsLeft: number | null;
+}) {
+  const t = THEME[skill];
+  const marked = skill === "listening" || skill === "reading";
+  const pct = best?.band != null ? Math.min(100, (Number(best.band) / 9) * 100) : 0;
+  return (
+    <article className="group relative flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:bg-slate-900 dark:ring-slate-800">
+      {/* Header */}
+      <div className={`relative overflow-hidden bg-gradient-to-br ${t.grad} px-5 pb-5 pt-4 text-white`}>
+        <span className="pointer-events-none absolute -right-2 -top-6 select-none text-[6.5rem] font-black leading-none text-white/15" aria-hidden>{String(index).padStart(2, "0")}</span>
+        <span className="pointer-events-none absolute -bottom-10 -left-8 h-28 w-28 rounded-full bg-white/10 blur-xl" aria-hidden />
+        <div className="relative flex items-center gap-2 text-xs font-semibold">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 backdrop-blur"><t.Icon size={13} aria-hidden /> {skill[0].toUpperCase() + skill.slice(1)}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/15 px-2.5 py-1 capitalize"><span className={`h-1.5 w-1.5 rounded-full ${LEVEL_DOT[level] ?? "bg-white"}`} aria-hidden />{level}</span>
+          {inProgress && <span className="rounded-full bg-amber-300 px-2.5 py-1 text-amber-950">In progress</span>}
+        </div>
+        <h2 className="relative mt-3 pr-14 text-xl font-bold leading-snug">{title}</h2>
+      </div>
+
+      {/* Body */}
+      <div className="flex flex-1 flex-col gap-4 p-5">
+        <div className="flex flex-wrap gap-2 text-xs font-semibold">
+          <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 ${t.soft}`}><Layers size={13} aria-hidden /> {parts.length} {PART_LABEL[skill].toLowerCase()}{parts.length === 1 ? "" : "s"}</span>
+          <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 ${t.soft}`}><Clock size={13} aria-hidden /> {minutes} min</span>
+          {attemptsLeft != null && <span className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{attemptsLeft} attempt{attemptsLeft === 1 ? "" : "s"} left</span>}
+        </div>
+
+        {/* Best result */}
+        <div>
+          <div className="flex items-center justify-between text-sm">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300"><Trophy size={14} className="text-amber-500" aria-hidden /> Your best</span>
+            <span className="font-bold">
+              {best?.tries ? (marked ? `Band ${fmtBand(best.band)}${best.total ? ` · ${best.correct}/${best.total}` : ""}` : `${best.tries} done`) : <span className="font-medium text-slate-400">Not taken yet</span>}
+            </span>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div className={`h-full rounded-full ${t.bar} transition-all`} style={{ width: `${best?.tries ? (marked ? pct : 100) : 0}%` }} />
+          </div>
+        </div>
+
+        <div className="mt-auto space-y-2">
+          {locked ? (
+            <p className="flex items-center justify-center gap-2 rounded-xl bg-slate-100 py-3 text-sm font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"><Lock size={15} /> Premium — ask the academy</p>
+          ) : (
+            <>
+              <StartButton kind="mock" id={id} label={inProgress ? "Resume test" : "Take test"} tone="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900" />
+              {parts.length > 0 && (
+                <details className="group/p rounded-xl ring-1 ring-slate-200 dark:ring-slate-700">
+                  <summary className={`no-marker flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-xl text-sm font-semibold ${t.text} hover:bg-slate-50 dark:hover:bg-slate-800 [&::-webkit-details-marker]:hidden`}>
+                    Practice a {PART_LABEL[skill].toLowerCase()} <ChevronDown size={16} className="transition group-open/p:rotate-180" aria-hidden />
+                  </summary>
+                  <ul className="space-y-1.5 p-2 pt-0">
+                    {parts.map((p) => (
+                      <li key={p.setId} className="flex items-center gap-2 rounded-lg bg-slate-50 p-2 dark:bg-slate-800">
+                        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${t.soft}`}>{p.part}</span>
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium" title={p.title}>{p.title}</span>
+                        <span className="w-24 shrink-0"><StartButton kind="practice" id={p.setId} label="Start" tone="bg-slate-700 hover:bg-slate-600 !min-h-9 !text-xs" /></span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}

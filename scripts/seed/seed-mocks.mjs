@@ -9,10 +9,15 @@ import { MOCK_1 } from "./mock-test-1.mjs";
 import { MOCK_2 } from "./mock-test-2.mjs";
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const toOptions = (opts) => opts?.map((line, i) => {
-  const m = line.match(/^([A-Z]|[ivxlc]{1,6})\.\s+(.+)$/i);
-  return m ? { id: m[1].length === 1 ? m[1].toUpperCase() : m[1].toLowerCase(), label: m[2] } : { id: LETTERS[i], label: line };
-}) ?? null;
+const toOptions = (opts) => {
+  const list = opts?.map((line, i) => {
+    const m = line.match(/^([A-Z]|[ivxlc]{1,6})\.\s+(.+)$/i);
+    return m ? { id: m[1].length === 1 ? m[1].toUpperCase() : m[1].toLowerCase(), label: m[2] } : { id: LETTERS[i], label: line };
+  }) ?? null;
+  // Roman numeral lists (headings) stay lower case.
+  if (list && list.length > 1 && list.every((o) => /^[ivxlc]+$/i.test(o.id)) && list.some((o) => o.id.length > 1)) return list.map((o) => ({ ...o, id: o.id.toLowerCase() }));
+  return list;
+};
 const toAnswers = (a) => (Array.isArray(a) ? a : String(a).split("|").map((x) => x.trim()).filter(Boolean));
 
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });

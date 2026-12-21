@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Clock, Flag, Headphones, Loader2, Pause, Play, Send, Volume2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Clock, Flag, Headphones, Loader2, MoveHorizontal, Pause, Play, Send, Volume2 } from "lucide-react";
 import { saveAttempt, submitAttempt } from "@/app/mock-test/attempt-actions";
 import {
   countWords, PART_LABEL, SKILL_COLOR, SKILL_LABEL, SKILLS,
@@ -9,6 +9,11 @@ import {
 } from "@/lib/portal/paper";
 
 const stripHtml = (html: string) => html.replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ").trim();
+const isAnswered = (a: string | string[] | undefined) => (Array.isArray(a) ? a.length > 0 : Boolean(a && String(a).trim()));
+const qRange = (qs: PaperQuestion[]) => {
+  const n = qs.filter((q) => q.type !== "speaking_question").map((q) => q.number);
+  return n.length ? (n.length === 1 ? `question ${n[0]}` : `questions ${Math.min(...n)}–${Math.max(...n)}`) : "the questions";
+};
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
 /* ---------------- Audio: uploaded file, or the transcript read aloud ---------------- */
@@ -72,6 +77,20 @@ function ListeningAudio({ set, once, storageKey }: { set: PaperSet; once: boolea
 
 /* ---------------- One question ---------------- */
 
+/** One selectable option with a letter badge (radio or checkbox look). */
+function Choice({ name, letter, label, checked, multi, onChange }: { name: string; letter: string; label: string; checked: boolean; multi?: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className={`group/c flex min-h-[46px] cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 transition ${checked ? "border-indigo-500 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-950" : "border-transparent hover:border-slate-200 hover:bg-slate-50 dark:hover:border-slate-700 dark:hover:bg-slate-800"}`}>
+      <input type={multi ? "checkbox" : "radio"} name={name} className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold transition ${checked ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 group-hover/c:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"}`}>{letter}</span>
+      <span className={`flex h-5 w-5 shrink-0 items-center justify-center ${multi ? "rounded-md" : "rounded-full"} border-2 ${checked ? "border-indigo-600" : "border-slate-300 dark:border-slate-600"} peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-300`}>
+        {checked && <span className={`h-2.5 w-2.5 ${multi ? "rounded-sm" : "rounded-full"} bg-indigo-600`} />}
+      </span>
+      <span className="leading-6">{label}</span>
+    </label>
+  );
+}
+
 const input = "min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-base outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800";
 
 function Question({ q, value, onChange }: { q: PaperQuestion; value: string | string[] | undefined; onChange: (v: string | string[]) => void }) {
@@ -92,13 +111,12 @@ function Question({ q, value, onChange }: { q: PaperQuestion; value: string | st
   if (q.type === "tfng" || q.type === "ynng") {
     const opts = q.type === "tfng" ? ["TRUE", "FALSE", "NOT GIVEN"] : ["YES", "NO", "NOT GIVEN"];
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <p className="min-w-0 flex-1 leading-7">{num}{q.prompt}</p>
-        <select value={v} onChange={(e) => onChange(e.target.value)} aria-label={`Question ${q.number}`} className={`${input} w-40`}>
-          <option value="">Choose</option>
-          {opts.map((o) => <option key={o}>{o}</option>)}
-        </select>
-      </div>
+      <fieldset>
+        <legend className="leading-7">{num}{q.prompt}</legend>
+        <div className="mt-2 grid gap-1 sm:pl-9" role="radiogroup" aria-label={`Question ${q.number}`}>
+          {opts.map((o, i) => <Choice key={o} name={q.id} letter={"ABC"[i]} label={o} checked={v === o} onChange={() => onChange(o)} />)}
+        </div>
+      </fieldset>
     );
   }
 
@@ -107,14 +125,9 @@ function Question({ q, value, onChange }: { q: PaperQuestion; value: string | st
     return (
       <fieldset>
         <legend className="leading-7">{num}{q.prompt}</legend>
-        <div className="mt-2 grid gap-1.5 pl-9">
-          {options.map((o) => (
-            <label key={o.id} className="flex cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-800">
-              <input type="checkbox" className="mt-1 h-4 w-4 accent-indigo-700" checked={arr.includes(o.id)}
-                onChange={(e) => onChange(e.target.checked ? [...arr, o.id] : arr.filter((x) => x !== o.id))} />
-              <span><b className="mr-1">{o.id}</b>{o.label}</span>
-            </label>
-          ))}
+        <div className="mt-2 grid gap-1 sm:pl-9">
+          {options.map((o) => <Choice key={o.id} name={q.id} multi letter={o.id} label={o.label} checked={arr.includes(o.id)}
+            onChange={(on) => onChange(on ? [...arr, o.id] : arr.filter((x) => x !== o.id))} />)}
         </div>
       </fieldset>
     );
@@ -123,13 +136,8 @@ function Question({ q, value, onChange }: { q: PaperQuestion; value: string | st
     return (
       <fieldset>
         <legend className="leading-7">{num}{q.prompt}</legend>
-        <div className="mt-2 grid gap-1.5 pl-9">
-          {options.map((o) => (
-            <label key={o.id} className="flex cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-800">
-              <input type="radio" name={q.id} className="mt-1 h-4 w-4 accent-indigo-700" checked={v === o.id} onChange={() => onChange(o.id)} />
-              <span><b className="mr-1">{o.id}</b>{o.label}</span>
-            </label>
-          ))}
+        <div className="mt-2 grid gap-1 sm:pl-9" role="radiogroup" aria-label={`Question ${q.number}`}>
+          {options.map((o) => <Choice key={o.id} name={q.id} letter={o.id} label={o.label} checked={v === o.id} onChange={() => onChange(o.id)} />)}
         </div>
       </fieldset>
     );
@@ -157,6 +165,21 @@ function OptionList({ qs }: { qs: PaperQuestion[] }) {
   );
 }
 
+/** "Questions 1–7" heading plus the instruction text. */
+function GroupHead({ head, items }: { head: string | null; items: PaperQuestion[] }) {
+  const nums = items.map((q) => q.number).filter((n) => items[0].type !== "speaking_question");
+  const m = head?.match(/^\s*Questions?\s+[\d–\-\s]+[:.]\s*(.*)$/i);
+  const text = m ? m[1] : head;
+  if (!nums.length && !text) return null;
+  const range = nums.length ? (nums.length === 1 ? `Question ${nums[0]}` : `Questions ${Math.min(...nums)}–${Math.max(...nums)}`) : null;
+  return (
+    <div className="border-b border-slate-100 pb-3 dark:border-slate-800">
+      {range && <h3 className="text-xl font-bold text-slate-900 dark:text-white">{range}</h3>}
+      {text && <p className="mt-1 text-[0.95rem] leading-6 text-slate-600 dark:text-slate-300">{text}</p>}
+    </div>
+  );
+}
+
 function QuestionList({ qs, answers, setAnswer }: { qs: PaperQuestion[]; answers: Answers; setAnswer: (id: string, v: string | string[]) => void }) {
   const groups: { head: string | null; items: PaperQuestion[] }[] = [];
   for (const q of qs) {
@@ -168,7 +191,7 @@ function QuestionList({ qs, answers, setAnswer }: { qs: PaperQuestion[]; answers
     <div className="space-y-6">
       {groups.map((g, i) => (
         <div key={i} className="space-y-4">
-          {g.head && <p className="rounded-lg bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-900 dark:bg-indigo-950 dark:text-indigo-200">{g.head}</p>}
+          <GroupHead head={g.head} items={g.items} />
           <OptionList qs={g.items} />
           {g.items.map((q) => <div key={q.id} id={`q-${q.id}`} className="scroll-mt-40"><Question q={q} value={answers[q.id]} onChange={(v) => setAnswer(q.id, v)} /></div>)}
         </div>
@@ -191,6 +214,19 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
   const [error, setError] = useState("");
   const [submitting, startSubmit] = useTransition();
   const [now, setNow] = useState(() => Date.now());
+  // Reading: passage / questions split (percent of width), dragged with the handle.
+  const [split, setSplit] = useState(50);
+  const splitBox = useRef<HTMLDivElement>(null);
+  const qPane = useRef<HTMLDivElement>(null);
+  const startDrag = (e: React.PointerEvent) => {
+    e.preventDefault();
+    const box = splitBox.current?.getBoundingClientRect();
+    if (!box) return;
+    const move = (ev: PointerEvent) => setSplit(Math.min(70, Math.max(30, ((ev.clientX - box.left) / box.width) * 100)));
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
   const key = (k: string) => `att:${attempt.id}:${k}`;
 
   // Restore where the student was (same device).
@@ -202,6 +238,7 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
     } catch { /* storage blocked */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => { qPane.current?.scrollTo?.({ top: 0 }); }, [part]);
   useEffect(() => { try { localStorage.setItem(key("sec"), String(sec)); } catch { /* storage blocked */ } setPart(0); window.scrollTo({ top: 0 }); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sec]);
 
@@ -260,6 +297,12 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
   if (!current) return <p className="rounded-2xl bg-white p-8 text-center">This test has no questions yet.</p>;
 
   const setAnswer = (id: string, v: string | string[]) => setAnswers((a) => ({ ...a, [id]: v }));
+  const is = (k: string): boolean => current.skill === k;
+  const goTo = (qid: string) => {
+    const el = document.getElementById(`q-${qid}`);
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    el?.querySelector<HTMLElement>("input, select, textarea")?.focus({ preventScroll: true });
+  };
   const set = current.sets[Math.min(part, current.sets.length - 1)];
   const sectionQs = current.sets.flatMap((s) => s.questions);
   const answered = sectionQs.filter((q) => { const a = answers[q.id]; return Array.isArray(a) ? a.length > 0 : Boolean(a && a.trim()); }).length;
@@ -308,34 +351,34 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
         </span>
       </div>
 
-      {current.sets.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto" role="tablist">
-          {current.sets.map((s, i) => (
-            <button key={s.id} type="button" role="tab" aria-selected={i === part} onClick={() => setPart(i)}
-              className={`inline-flex min-h-tap shrink-0 items-center rounded-full px-4 text-sm font-semibold ${i === part ? "bg-indigo-950 text-white" : "bg-white text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"}`}>
-              {PART_LABEL[current.skill]} {s.part}
-            </button>
-          ))}
-        </div>
-      )}
 
       {error && <p role="alert" className="flex items-center gap-2 rounded-xl bg-rose-50 p-3 text-rose-800"><AlertTriangle size={18} aria-hidden /> {error}</p>}
 
       {/* Section body */}
-      <div className={`grid gap-4 ${current.skill === "reading" ? "lg:grid-cols-2" : ""}`}>
-        {current.skill === "reading" && (
-          <article className="max-h-[75vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 leading-8 dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-[200px]">
-            <h2 className="text-xl font-bold">{set.title}</h2>
-            {set.passage && <div className="rich-content mt-3" dangerouslySetInnerHTML={{ __html: set.passage }} />}
-          </article>
-        )}
-
-        <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          {current.skill !== "reading" && <h2 className="text-xl font-bold">{PART_LABEL[current.skill]} {set.part}{set.title ? ` · ${set.title}` : ""}</h2>}
+      {is("reading") ? (
+        <>
+          <div className="rounded-2xl border border-slate-200 bg-white px-5 py-3 dark:border-slate-800 dark:bg-slate-900">
+            <p className="font-semibold">Read the text and answer {qRange(set.questions)}</p>
+            <p className="text-sm italic text-slate-500">You should spend about 20 minutes on {qRange(set.questions)}, which are based on Reading Passage {set.part} below.</p>
+          </div>
+          <div ref={splitBox} className="flex flex-col gap-4 lg:h-[calc(100vh-330px)] lg:min-h-[460px] lg:flex-row lg:gap-0">
+            <article style={{ flexBasis: `${split}%` }} className="min-w-0 shrink-0 grow-0 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-[1.02rem] leading-8 dark:border-slate-800 dark:bg-slate-900 max-lg:!basis-auto lg:p-7">
+              <h2 className="text-2xl font-bold leading-snug">{set.title}</h2>
+              {set.passage && <div className="rich-content mt-4" dangerouslySetInnerHTML={{ __html: set.passage }} />}
+            </article>
+            <button type="button" aria-label="Drag to resize the passage and questions" onPointerDown={startDrag}
+              className="group hidden w-5 shrink-0 cursor-col-resize items-center justify-center lg:flex">
+              <span className="flex h-12 w-5 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition group-hover:border-indigo-400 group-hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800">
+                <MoveHorizontal size={14} aria-hidden />
+              </span>
+            </button>
+            <div ref={qPane} className="min-w-0 flex-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <section className="space-y-5 p-5 lg:p-7">
+          {!is("reading") && <h2 className="text-xl font-bold">{PART_LABEL[current.skill]} {set.part}{set.title ? ` · ${set.title}` : ""}</h2>}
           {set.instructions && <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{set.instructions}</p>}
-          {current.skill === "listening" && <ListeningAudio set={set} once={Boolean(mock?.audio_once)} storageKey={key(`played:${set.id}`)} />}
+          {is("listening") && <ListeningAudio set={set} once={Boolean(mock?.audio_once)} storageKey={key(`played:${set.id}`)} />}
 
-          {(current.skill === "writing" || current.skill === "speaking") && set.prompt && (
+          {(is("writing") || is("speaking")) && set.prompt && (
             <div className="rich-content rounded-xl bg-slate-50 p-4 leading-7 dark:bg-slate-800" dangerouslySetInnerHTML={{ __html: set.prompt }} />
           )}
           {set.image_url && (
@@ -343,7 +386,7 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
             <img src={set.image_url} alt={`${PART_LABEL[current.skill]} ${set.part} chart or diagram`} className="max-h-[420px] w-auto rounded-xl border border-slate-200 bg-white" />
           )}
 
-          {current.skill === "writing" ? (
+          {is("writing") ? (
             <div>
               <textarea value={writing[set.id] ?? ""} onChange={(e) => setWriting((w) => ({ ...w, [set.id]: e.target.value }))}
                 rows={16} spellCheck={false} aria-label={`Your answer for ${PART_LABEL.writing} ${set.part}`}
@@ -355,34 +398,87 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
           ) : (
             <QuestionList qs={set.questions} answers={answers} setAnswer={setAnswer} />
           )}
-          {current.skill === "speaking" && (
+          {is("speaking") && (
             <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-900">Practise answering aloud. Your teacher takes the Speaking test live and gives your band.</p>
           )}
         </section>
-      </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div ref={qPane}>
+        <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          {!is("reading") && <h2 className="text-xl font-bold">{PART_LABEL[current.skill]} {set.part}{set.title ? ` · ${set.title}` : ""}</h2>}
+          {set.instructions && <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{set.instructions}</p>}
+          {is("listening") && <ListeningAudio set={set} once={Boolean(mock?.audio_once)} storageKey={key(`played:${set.id}`)} />}
 
-      {/* Question palette + navigation */}
-      <div className="sticky bottom-[64px] z-30 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 lg:bottom-3">
-        <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
-          {set.questions.filter((q) => q.type !== "speaking_question").map((q) => {
-            const a = answers[q.id];
-            const done = Array.isArray(a) ? a.length > 0 : Boolean(a && String(a).trim());
+          {(is("writing") || is("speaking")) && set.prompt && (
+            <div className="rich-content rounded-xl bg-slate-50 p-4 leading-7 dark:bg-slate-800" dangerouslySetInnerHTML={{ __html: set.prompt }} />
+          )}
+          {set.image_url && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={set.image_url} alt={`${PART_LABEL[current.skill]} ${set.part} chart or diagram`} className="max-h-[420px] w-auto rounded-xl border border-slate-200 bg-white" />
+          )}
+
+          {is("writing") ? (
+            <div>
+              <textarea value={writing[set.id] ?? ""} onChange={(e) => setWriting((w) => ({ ...w, [set.id]: e.target.value }))}
+                rows={16} spellCheck={false} aria-label={`Your answer for ${PART_LABEL.writing} ${set.part}`}
+                className="w-full rounded-xl border border-slate-300 p-4 text-base leading-7 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800" />
+              <p className={`mt-1 text-sm font-semibold ${set.min_words && countWords(writing[set.id] ?? "") < set.min_words ? "text-amber-600" : "text-emerald-600"}`}>
+                {countWords(writing[set.id] ?? "")} words{set.min_words ? ` · at least ${set.min_words}` : ""}{set.word_range ? ` · ${set.word_range}` : ""}
+              </p>
+            </div>
+          ) : (
+            <QuestionList qs={set.questions} answers={answers} setAnswer={setAnswer} />
+          )}
+          {is("speaking") && (
+            <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-900">Practise answering aloud. Your teacher takes the Speaking test live and gives your band.</p>
+          )}
+        </section>
+        </div>
+      )}
+
+      {/* Part navigator */}
+      <div className="sticky bottom-[64px] z-30 flex items-stretch gap-2 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-lg backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 lg:bottom-3">
+        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:thin]">
+          {current.sets.map((ps, i) => {
+            const qs = ps.questions.filter((q) => q.type !== "speaking_question");
+            const isOn = i === part;
+            const doneN = qs.filter((q) => isAnswered(answers[q.id])).length + (current.skill === "writing" && (writing[ps.id] ?? "").trim() ? 1 : 0);
             return (
-              <a key={q.id} href={`#q-${q.id}`} className={`flex h-8 min-w-8 shrink-0 items-center justify-center rounded-md px-1 text-xs font-bold ${done ? "bg-indigo-950 text-white" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`}>{q.number}</a>
+              <div key={ps.id} className={`flex shrink-0 items-center gap-2 rounded-xl border px-3 py-1.5 transition ${isOn ? "border-indigo-300 bg-indigo-50/70 dark:border-indigo-700 dark:bg-indigo-950/50" : "border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"} ${isOn ? "" : "cursor-pointer"}`}
+                onClick={() => !isOn && setPart(i)} role={isOn ? undefined : "button"} tabIndex={isOn ? undefined : 0}
+                onKeyDown={(e) => { if (!isOn && (e.key === "Enter" || e.key === " ")) setPart(i); }}>
+                <span className="whitespace-nowrap text-sm font-bold">{PART_LABEL[current.skill]} {ps.part}{isOn && qs.length ? ":" : ""}</span>
+                {isOn && qs.length > 0 ? (
+                  <span className="flex gap-1">
+                    {qs.map((q) => (
+                      <button key={q.id} type="button" onClick={() => goTo(q.id)} aria-label={`Question ${q.number}${isAnswered(answers[q.id]) ? ", answered" : ""}`}
+                        className={`flex h-8 min-w-8 items-center justify-center rounded-lg px-1 text-xs font-bold transition ${isAnswered(answers[q.id]) ? "bg-indigo-600 text-white" : "border border-slate-300 bg-white text-slate-700 hover:border-indigo-400 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"}`}>
+                        {q.number}
+                      </button>
+                    ))}
+                  </span>
+                ) : (
+                  <span className="whitespace-nowrap text-sm text-slate-500">{qs.length ? `${doneN}/${qs.length} answered` : current.skill === "writing" ? (doneN ? "written" : "not started") : `${ps.questions.length} questions`}</span>
+                )}
+              </div>
             );
           })}
         </div>
-        {part > 0 && <button type="button" onClick={() => setPart(part - 1)} className="inline-flex min-h-tap items-center gap-1 rounded-full border border-slate-300 px-4 text-sm font-semibold"><ChevronLeft size={16} /> Back</button>}
-        {part < current.sets.length - 1 ? (
-          <button type="button" onClick={() => setPart(part + 1)} className="inline-flex min-h-tap items-center gap-1 rounded-full bg-indigo-950 px-5 text-sm font-semibold text-white">Next {PART_LABEL[current.skill].toLowerCase()} <ChevronRight size={16} /></button>
-        ) : (
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button type="button" disabled={part === 0} onClick={() => setPart(part - 1)} aria-label="Previous part"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition hover:bg-slate-200 disabled:opacity-30 dark:bg-slate-800 dark:text-slate-200"><ChevronLeft size={18} /></button>
+          <button type="button" disabled={part >= current.sets.length - 1} onClick={() => setPart(part + 1)} aria-label="Next part"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white transition hover:bg-slate-700 disabled:opacity-30 dark:bg-white dark:text-slate-900"><ChevronRight size={18} /></button>
           <button type="button" disabled={submitting}
             onClick={() => { if (confirm(lastSection ? "Submit the test now?" : `Finish ${SKILL_LABEL[current.skill]} and go to the next section? You cannot come back.`)) next(); }}
-            className="inline-flex min-h-tap items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white disabled:opacity-60">
+            className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60">
             {submitting ? <Loader2 size={16} className="animate-spin" /> : lastSection ? <Send size={16} /> : <Flag size={16} />}
-            {lastSection ? "Submit" : "Finish section"}
+            <span className="hidden sm:inline">{lastSection ? "Submit" : "Finish section"}</span>
           </button>
-        )}
+        </div>
       </div>
       {submitting && <p className="flex items-center justify-center gap-2 text-sm text-slate-500"><CheckCircle2 size={16} /> Marking your answers…</p>}
     </div>

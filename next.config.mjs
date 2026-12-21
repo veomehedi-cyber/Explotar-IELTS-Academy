@@ -1,6 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // pdf.js (admin PDF import) optionally loads "canvas" in Node; the browser build never needs it.
+  webpack(config) {
+    config.resolve.alias = { ...(config.resolve.alias ?? {}), canvas: false };
+    return config;
+  },
   // Old placeholder addresses now point at the real pages.
   async redirects() {
     return [
