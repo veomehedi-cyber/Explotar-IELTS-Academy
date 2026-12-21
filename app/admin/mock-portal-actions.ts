@@ -194,7 +194,7 @@ export async function importReadingTest(payload: ImportPayload): Promise<{ error
   let href = "/admin/practice_sets?saved=1";
   if (payload.makeMock) {
     const { data: m, error } = await supabase.from("portal_mock_tests").insert({
-      title, mode: "sectional", skill: "reading", level, exam_type: "academic", status, reading_minutes: 60, sort_order: -1,
+      title, mode: "sectional", skill: "reading", level, exam_type: "academic", status, reading_minutes: 60, sort_order: -1, show_answers: "never",
       description: "Imported from PDF.",
     }).select("id").single();
     if (error) return { error: "Passages saved, but the mock test could not be created. Build it under Mock tests." };

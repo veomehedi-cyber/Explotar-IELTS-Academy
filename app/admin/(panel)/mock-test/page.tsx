@@ -77,6 +77,7 @@ export default async function MockTestAdmin() {
           ["/admin/mock-test/import", "Import a Reading PDF", "Upload a PDF: passages and questions are detected automatically.", BookOpen],
           ["/admin/portal_tags", "Sources & categories", "Labels like Prediction or Recent Exam used in filters.", Tags],
           ["/admin/mock-test/settings", "Portal settings", "Open or close sections, welcome text, notice and band tables.", Settings2],
+          ["/admin/mock-test/results", "Test results", "Every submitted test: student, score, right and wrong answers.", ClipboardCheck],
           ["/admin/students", "Students & access", "Plans, access end dates, suspend, make teachers.", Users],
         ].map(([href, title, text, Icon]) => {
           const I = Icon as typeof BookOpen;
