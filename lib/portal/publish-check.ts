@@ -13,7 +13,7 @@ const plain = (html: string | null | undefined) => (html ?? "").replace(/<[^>]*>
 type SetRow = { id: string; title: string | null; skill: string; part: number; audio_url: string | null; transcript: string | null; passage: string | null; prompt: string | null };
 type QRow = { number: number; type: QuestionType; prompt: string | null; options: unknown[] | null; answers: string[] | null };
 
-export function setIssues(set: SetRow, questions: QRow[]): PublishIssue[] {
+export function setIssues(set: SetRow, questions: QRow[], needAnswers = true): PublishIssue[] {
   const out: PublishIssue[] = [];
   if (!set.title?.trim()) out.push({ text: "Give the set a title.", field: "title" });
   if (set.skill === "listening" && !set.audio_url && !plain(set.transcript)) out.push({ text: "Add the audio file (or at least a transcript to read aloud).", field: "audio_url" });
@@ -24,7 +24,7 @@ export function setIssues(set: SetRow, questions: QRow[]): PublishIssue[] {
   for (const q of questions) {
     if (q.type === "speaking_question") continue;
     if (!q.prompt?.trim()) out.push({ text: `Question ${q.number}: the question text is empty.`, href: "#questions" });
-    if (!(q.answers ?? []).some((a) => a.trim())) out.push({ text: `Question ${q.number}: add the correct answer.`, href: "#questions" });
+    if (needAnswers && !(q.answers ?? []).some((a) => a.trim())) out.push({ text: `Question ${q.number}: add the correct answer.`, href: "#questions" });
     if (QUESTION_TYPES[q.type]?.options && (q.options ?? []).length < 2) out.push({ text: `Question ${q.number}: add the answer options (at least two).`, href: "#questions" });
   }
   return out;
@@ -41,7 +41,7 @@ export async function checkPracticeSet(db: SupabaseClient, id: string): Promise<
 
 /** Checks the test itself, then every set inside it. Returns the ids of draft sets that are ready, so they can go live with it. */
 export async function checkMockTest(db: SupabaseClient, id: string): Promise<{ issues: PublishIssue[]; draftSets: string[] }> {
-  const { data: mock } = await db.from("portal_mock_tests").select("id, title, mode, skill").eq("id", id).maybeSingle();
+  const { data: mock } = await db.from("portal_mock_tests").select("id, title, mode, skill, manual_marking").eq("id", id).maybeSingle();
   if (!mock) return { issues: [{ text: "This test no longer exists." }], draftSets: [] };
   const issues: PublishIssue[] = [];
   if (!mock.title?.trim()) issues.push({ text: "Give the test a title.", field: "title" });
@@ -66,7 +66,7 @@ export async function checkMockTest(db: SupabaseClient, id: string): Promise<{ i
   for (const s of sets ?? []) {
     const label = `${s.skill[0].toUpperCase()}${s.skill.slice(1)} ${PART[s.skill]} ${s.part} · ${s.title || "Untitled"}`;
     if (mock.mode === "sectional" && mock.skill && s.skill !== mock.skill) issues.push({ text: `${label}: this is not a ${mock.skill} set — remove it from this test.`, href: "#builder" });
-    const own = setIssues(s, (qs ?? []).filter((q) => q.set_id === s.id));
+    const own = setIssues(s, (qs ?? []).filter((q) => q.set_id === s.id), !mock.manual_marking);
     if (own.length) issues.push({ text: `${label}: ${own[0].text}${own.length > 1 ? ` (+${own.length - 1} more)` : ""}`, href: `/admin/practice_sets/${s.id}` });
     else if (s.status !== "published") draftSets.push(s.id);
   }

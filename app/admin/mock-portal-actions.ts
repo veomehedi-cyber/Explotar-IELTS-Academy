@@ -131,7 +131,7 @@ export async function savePortalSettings(_: QState, f: FormData): Promise<QState
 
 type ImportQuestion = { number: number; type: string; prompt: string; options: { id: string; label: string }[]; answer: string; group: string };
 type ImportPassage = { part: number; title: string; paragraphs: string[]; questions: ImportQuestion[] };
-export type ImportPayload = { title: string; level: string; status: "draft" | "published"; makeMock: boolean; passages: ImportPassage[] };
+export type ImportPayload = { title: string; level: string; status: "draft" | "published"; makeMock: boolean; passages: ImportPassage[]; manual?: boolean };
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -162,7 +162,7 @@ export async function importReadingTest(payload: ImportPayload): Promise<{ error
         const checked = checkQuestion(q.type, options, raw.split(/\s*\/\s*/));
         if (checked.error) return { error: `Question ${n}: ${checked.error}` };
         answers = checked.answers ?? [];
-      } else if (status === "published") {
+      } else if (status === "published" && !payload.manual) {
         return { error: `Question ${n} has no answer. Add all answers, or save as draft.` };
       } else if (!(QUESTION_TYPE_KEYS as string[]).includes(q.type)) {
         return { error: `Question ${n}: choose a question type.` };
@@ -194,7 +194,9 @@ export async function importReadingTest(payload: ImportPayload): Promise<{ error
   let href = "/admin/practice_sets?saved=1";
   if (payload.makeMock) {
     const { data: m, error } = await supabase.from("portal_mock_tests").insert({
-      title, mode: "sectional", skill: "reading", level, exam_type: "academic", status, reading_minutes: 60, sort_order: -1, show_answers: "never",
+      title, mode: "sectional", skill: "reading", level, exam_type: "academic", status, reading_minutes: 60, sort_order: -1,
+      // Teacher-marked tests (no answer key): students see their result after a teacher marks it.
+      show_answers: payload.manual ? "after_review" : "never", manual_marking: Boolean(payload.manual),
       description: "Imported from PDF.",
     }).select("id").single();
     if (error) return { error: "Passages saved, but the mock test could not be created. Build it under Mock tests." };

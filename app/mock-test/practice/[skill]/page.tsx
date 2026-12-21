@@ -23,7 +23,7 @@ export default async function SkillSets({ params, searchParams }: { params: { sk
   const maxPart = skill === "listening" ? 4 : skill === "writing" ? 2 : 3;
   const part = Math.min(maxPart, Math.max(1, Number(searchParams.part) || 1));
   let query = supabase.from("practice_sets").select("id, title, status, part, level, source, is_premium, set_questions(type)")
-    .in("status", edit ? ["published", "draft"] : ["published"]).eq("skill", skill).eq("part", part).order("sort_order").order("created_at");
+    .in("status", edit ? ["published", "draft"] : ["published"]).eq("skill", skill).or("source.is.null,source.neq.Imported PDF").eq("part", part).order("sort_order").order("created_at");
   if (searchParams.level) query = query.eq("level", searchParams.level);
   if (searchParams.source) query = query.eq("source", searchParams.source);
   if (searchParams.q) query = query.ilike("title", `%${searchParams.q.replace(/[%,()]/g, " ")}%`);

@@ -74,7 +74,11 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
       setAiNums(new Set());
       const t = draft.title || file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
       if (!draft.title) setTitle(t);
-      if (draft.passages.some((p) => p.questions.length)) void runAi(draft.passages, t);
+      if (auto) {
+        // Teacher-marked: no answers needed. Publish straight away when passages and questions were found.
+        if (problemsOf(t, draft.passages) === 0) { setMsg({ tone: "ok", text: "Passages and questions found. Publishing…" }); save(t, draft.passages); }
+        else setMsg({ tone: "error", text: "A few things could not be detected — they are marked in red. Fill them in and press Publish." });
+      } else if (draft.passages.some((p) => p.questions.length)) void runAi(draft.passages, t);
     } catch (e) {
       console.error(e);
       setMsg({ tone: "error", text: "Could not read this PDF. If it is a scanned image, it has no text to detect." });
@@ -96,7 +100,8 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
 
   const total = passages.reduce((a, p) => a + p.questions.length, 0);
   const missing = passages.reduce((a, p) => a + p.questions.filter((q) => q.type !== "speaking_question" && !q.answer.trim()).length, 0);
-  const qBad = (q: DraftPassage["questions"][number]) => (q.type !== "speaking_question" && !q.answer.trim()) || !q.prompt.trim() || (QUESTION_TYPES[q.type]?.options && q.options.length < 2);
+  const needAnswers = !auto;
+  const qBad = (q: DraftPassage["questions"][number]) => (needAnswers && q.type !== "speaking_question" && !q.answer.trim()) || !q.prompt.trim() || (QUESTION_TYPES[q.type]?.options && q.options.length < 2);
   const problemsOf = (t: string, ps: DraftPassage[]) => (t.trim() ? 0 : 1) + ps.reduce((a, p) => a + (p.title.trim() ? 0 : 1) + (p.paragraphs.length ? 0 : 1) + p.questions.filter(qBad).length, 0);
   const problems = problemsOf(title, passages);
 
@@ -111,7 +116,7 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
   };
   const save = (t: string, ps: DraftPassage[]) => startSave(async () => {
     setMsg(null);
-    const r = await importReadingTest({ title: t, level, status, makeMock, passages: ps });
+    const r = await importReadingTest({ title: t, level, status, makeMock, passages: ps, manual: auto });
     if (r.error) { setMsg({ tone: "error", text: r.error }); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (afterSave) { setStage("pick"); setPassages([]); setTitle(""); setKey(""); router.push(afterSave); router.refresh(); return; }
     router.push(r.href ?? "/admin/practice_sets");
@@ -159,7 +164,7 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
         </label>
       </section>
 
-      <section className={`flex flex-wrap items-center gap-3 rounded-2xl border p-4 ${ai.state === "error" ? "border-rose-200 bg-rose-50 text-rose-800" : ai.state === "done" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-indigo-200 bg-indigo-50 text-indigo-950"}`}>
+      <section className={`${auto ? "hidden" : "flex"} flex-wrap items-center gap-3 rounded-2xl border p-4 ${ai.state === "error" ? "border-rose-200 bg-rose-50 text-rose-800" : ai.state === "done" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-indigo-200 bg-indigo-50 text-indigo-950"}`}>
         {ai.state === "working" ? <Loader2 size={20} className="animate-spin" aria-hidden /> : <Sparkles size={20} aria-hidden />}
         <p className="min-w-0 flex-1 text-sm" aria-live="polite">
           {ai.state === "working" && <b>Reading the passages and finding the answers automatically… (usually under a minute)</b>}
@@ -172,7 +177,7 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
         </button>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5">
+      <section className={`rounded-2xl border border-slate-200 bg-white p-5 ${auto ? "hidden" : ""}`}>
         <h2 className="flex items-center gap-2 font-bold"><KeyRound size={18} aria-hidden /> Answer key (optional)</h2>
         <p className="mt-1 text-sm text-slate-600">The PDF has no answers. Paste them here (one per line, e.g. <code className="rounded bg-slate-100 px-1">1 TRUE</code>, <code className="rounded bg-slate-100 px-1">8 cow dung</code>, <code className="rounded bg-slate-100 px-1">27 G</code>) and press Fill — or type each answer below. Spelling variants: <code className="rounded bg-slate-100 px-1">colour / color</code>.</p>
         <textarea className={`${field} mt-2 font-mono`} rows={5} value={key} onChange={(e) => setKey(e.target.value)} placeholder={"1 TRUE\n2 FALSE\n3 NOT GIVEN"} />
@@ -205,7 +210,7 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
                           onChange={(e) => updateQ(pi, qi, { type: e.target.value as QuestionType })}>
                           {QUESTION_TYPE_KEYS.map((k) => <option key={k} value={k}>{QUESTION_TYPES[k].label}</option>)}
                         </select>
-                        <input className={`min-h-9 min-w-[8rem] flex-1 rounded-lg border px-2 text-sm font-semibold ${q.type !== "speaking_question" && !q.answer.trim() ? "border-rose-500 bg-white placeholder:text-rose-500" : "border-slate-300"}`} placeholder="Fill in the answer" value={q.answer}
+                        <input className={`${auto ? "hidden" : ""} min-h-9 min-w-[8rem] flex-1 rounded-lg border px-2 text-sm font-semibold ${q.type !== "speaking_question" && !q.answer.trim() ? "border-rose-500 bg-white placeholder:text-rose-500" : "border-slate-300"}`} placeholder="Fill in the answer" value={q.answer}
                           aria-label={`Answer for question ${q.number}`} onChange={(e) => updateQ(pi, qi, { answer: e.target.value })} />
                         {aiNums.has(q.number) && q.answer.trim() && <span className="rounded bg-violet-100 px-1.5 py-0.5 text-xs font-bold text-violet-700" title="Found automatically">AI</span>}
                         <button type="button" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label={`Remove question ${q.number}`}
@@ -226,7 +231,7 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
       ))}
 
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur">
-        <p className="flex-1 text-sm text-slate-600">{problems ? <><b className="text-rose-700">{problems} thing{problems === 1 ? "" : "s"} to fill in</b> (marked in red){missing ? ` — ${missing} answer${missing === 1 ? "" : "s"} missing` : ""}.</> : <b className="text-emerald-700">Everything is filled in. Ready to publish.</b>}</p>
+        <p className="flex-1 text-sm text-slate-600">{problems ? <><b className="text-rose-700">{problems} thing{problems === 1 ? "" : "s"} to fill in</b> (marked in red){missing && needAnswers ? ` — ${missing} answer${missing === 1 ? "" : "s"} missing` : ""}.</> : <b className="text-emerald-700">Everything is filled in. Ready to publish.</b>}</p>
         <button type="button" disabled={saving} onClick={publish}
           className="inline-flex min-h-11 items-center gap-2 rounded-full bg-emerald-600 px-8 font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60">
           {saving ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Send size={16} aria-hidden />} Publish

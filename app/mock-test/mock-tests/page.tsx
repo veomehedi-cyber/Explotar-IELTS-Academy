@@ -15,7 +15,7 @@ import { checkMockTest } from "@/lib/portal/publish-check";
 export const maxDuration = 60;
 export const metadata = { title: "Mock Tests" };
 
-type Mock = { id: string; title: string; status: string; mode: string; skill: string | null; category: string | null; level: string; is_premium: boolean; max_attempts: number | null;
+type Mock = { id: string; title: string; status: string; manual_marking: boolean; mode: string; skill: string | null; category: string | null; level: string; is_premium: boolean; max_attempts: number | null;
   opens_at: string | null; closes_at: string | null; listening_minutes: number; reading_minutes: number; writing_minutes: number; speaking_minutes: number; portal_mock_items: { count: number }[] };
 
 const SECTION_TABS = [
@@ -36,7 +36,7 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
   const mode = searchParams.mode === "sectional" ? "sectional" : "full";
   const skill = (["listening", "reading", "writing", "speaking"] as const).find((s) => s === searchParams.skill) ?? "listening";
   const [{ data }, { data: attempts }, { data: plan }] = await Promise.all([
-    supabase.from("portal_mock_tests").select("id, title, status, mode, skill, category, level, is_premium, max_attempts, opens_at, closes_at, listening_minutes, reading_minutes, writing_minutes, speaking_minutes, portal_mock_items(count)")
+    supabase.from("portal_mock_tests").select("id, title, status, manual_marking, mode, skill, category, level, is_premium, max_attempts, opens_at, closes_at, listening_minutes, reading_minutes, writing_minutes, speaking_minutes, portal_mock_items(count)")
       .in("status", edit ? ["published", "draft"] : ["published"]).order("sort_order").order("created_at", { ascending: false }).returns<Mock[]>(),
     supabase.from("portal_attempts").select("id, mock_id, status, listening_band, reading_band, listening_correct, listening_total, reading_correct, reading_total").eq("profile_id", user.id).eq("kind", "mock"),
     profile?.plan_id ? supabase.from("plans").select("plan_type").eq("id", profile.plan_id).maybeSingle() : Promise.resolve({ data: null }),
@@ -98,7 +98,7 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
           <summary className="no-marker flex cursor-pointer list-none items-center gap-3 p-4">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white" aria-hidden>⇪</span>
             <span className="flex-1"><span className="block font-bold">Upload a Reading test (PDF)</span>
-              <span className="text-sm text-slate-500">Just choose the PDF: passages, questions and answers are detected automatically and the test is published.</span></span>
+              <span className="text-sm text-slate-500">Just choose the PDF: passages and questions are separated and the test is published. Students' answers come to Admin → Results for a teacher to mark.</span></span>
             <span className="rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700 group-open:hidden">Open</span>
           </summary>
           <div className="border-t border-slate-200 p-4 text-slate-900 dark:border-slate-800">
@@ -132,7 +132,7 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
               const used = mine.filter((a) => a.status === "submitted").length;
               return (
                 <SectionalCard key={m.id} index={i + 1} id={m.id} title={m.title} skill={skill} level={m.level}
-                  minutes={m[`${skill}_minutes` as "reading_minutes"]} parts={partsByMock.get(m.id) ?? []} best={bestFor(m.id, skill)}
+                  minutes={m[`${skill}_minutes` as "reading_minutes"]} parts={partsByMock.get(m.id) ?? []} noPractice={m.manual_marking} best={bestFor(m.id, skill)}
                   locked={m.is_premium && !paid} inProgress={mine.some((a) => a.status === "in_progress")}
                   attemptsLeft={m.max_attempts != null ? Math.max(0, m.max_attempts - used) : null}
                   admin={edit ? { status: m.status, back: `/mock-test/mock-tests?mode=sectional&skill=${skill}`, canPublish: skill === "reading" } : undefined} />
