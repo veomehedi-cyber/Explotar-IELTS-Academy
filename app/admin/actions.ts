@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth/session";
 import { getEntity } from "@/lib/admin/entities";
 import { decode, FieldError, slugify } from "@/lib/admin/fields";
 import { sanitizeRichText } from "@/lib/sanitize";
+import { tryPublish } from "@/lib/portal/publish";
 
 // Every action re-checks that the caller is an admin and runs with the caller's own
 // session, so Row Level Security in the database is a second lock.
@@ -103,6 +104,12 @@ export async function saveEntity(_prev: FormState, f: FormData): Promise<FormSta
     if (!current?.published_at) data.published_at = new Date().toISOString();
   }
 
+  // Practice sets and portal mock tests: two buttons, "Save as draft" and "Publish".
+  // Publishing only happens when nothing is missing (checked after saving).
+  const portalItem = entity.key === "practice_sets" || entity.key === "portal_mock_tests";
+  const intent = text(f, "_publish");
+  if (portalItem && (intent === "draft" || !id)) data.status = "draft";
+
   const result = id
     ? await supabase.from(entity.table).update(data).eq("id", id).select("id").single()
     : await supabase.from(entity.table).insert(data).select("id").single();
@@ -112,7 +119,15 @@ export async function saveEntity(_prev: FormState, f: FormData): Promise<FormSta
   // New mock test: go straight to its page so questions can be added.
   if (entity.key === "mock_tests" && !id) redirect(`/admin/mock_tests/${result.data.id}?saved=1`);
   // Practice sets and portal mock tests have more to fill in below the form: stay on the page.
-  if (entity.key === "practice_sets" || entity.key === "portal_mock_tests") redirect(`/admin/${entity.key}/${result.data.id}?saved=1`);
+  if (portalItem) {
+    const newId = result.data.id as string;
+    if (intent === "published") {
+      const ok = await tryPublish(supabase, entity.key === "practice_sets" ? "set" : "mock", newId);
+      refreshSite();
+      redirect(`/admin/${entity.key}/${newId}?publish=${ok ? "done" : "blocked"}`);
+    }
+    redirect(`/admin/${entity.key}/${newId}?saved=1`);
+  }
   redirect(`/admin/${entity.key}?saved=1`);
 }
 
@@ -135,6 +150,14 @@ export async function setEntityStatus(f: FormData): Promise<void> {
   const entity = getEntity(text(f, "_entity"));
   const status = text(f, "status");
   if (!entity?.hasStatus || !["draft", "published", "archived"].includes(status)) return;
+  if (status === "published" && (entity.key === "practice_sets" || entity.key === "portal_mock_tests")) {
+    const id = text(f, "id");
+    const ok = await tryPublish(supabase, entity.key === "practice_sets" ? "set" : "mock", id);
+    refreshSite();
+    revalidatePath(`/admin/${entity.key}`);
+    if (!ok) redirect(`/admin/${entity.key}/${id}?publish=blocked`);
+    return;
+  }
   const patch: Record<string, unknown> = { status };
   if (status === "published" && (entity.key === "blog_posts" || entity.key === "resources")) {
     const { data } = await supabase.from(entity.table).select("published_at").eq("id", text(f, "id")).maybeSingle();

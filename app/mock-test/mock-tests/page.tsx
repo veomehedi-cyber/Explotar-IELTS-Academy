@@ -6,8 +6,10 @@ import type { Skill } from "@/lib/portal/paper";
 import { requirePortal } from "@/lib/auth/session";
 import { getPortalSettings } from "@/lib/portal/settings-load";
 import { redirect } from "next/navigation";
-import { AddTile, AdminButton, AdminRow, DraftBadge, EditPill, PdfIcon } from "@/components/mock-portal/admin-tools";
-import { ADMIN_IMPORT_PDF, adminEditMock, adminNewMock, isEditMode } from "@/lib/portal/edit-mode";
+import { ComingSoon, DraftBadge } from "@/components/mock-portal/admin-tools";
+import { PdfImporter } from "@/components/admin/pdf-importer";
+import { isEditMode } from "@/lib/portal/edit-mode";
+import { checkMockTest } from "@/lib/portal/publish-check";
 
 export const metadata = { title: "Mock Tests" };
 
@@ -25,7 +27,7 @@ const ICONS = { listening: Headphones, reading: BookOpen, writing: PenLine, spea
 const LEVEL_BARS = { easy: ["bg-emerald-500", "bg-slate-200", "bg-slate-200"], medium: ["bg-amber-500", "bg-amber-500", "bg-slate-200"], hard: ["bg-rose-500", "bg-rose-500", "bg-rose-500"] } as const;
 const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ${on ? "bg-indigo-950 text-white" : "bg-white text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"}`;
 
-export default async function MockTests({ searchParams }: { searchParams: { mode?: string; skill?: string; level?: string; error?: string } }) {
+export default async function MockTests({ searchParams }: { searchParams: { mode?: string; skill?: string; level?: string; error?: string; blocked?: string } }) {
   const { supabase, user, profile } = await requirePortal("/mock-test/mock-tests");
   const edit = isEditMode(profile?.role);
   if ((await getPortalSettings()).sections["mock-tests"] === false && !edit) redirect("/mock-test");
@@ -58,6 +60,7 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
     const best = done.map(pick).sort((x, y) => Number(y.band ?? -1) - Number(x.band ?? -1))[0];
     return { ...best, tries: done.length };
   };
+  const blockedIssues = edit && searchParams.blocked && /^[0-9a-f-]{36}$/i.test(searchParams.blocked) ? (await checkMockTest(supabase, searchParams.blocked)).issues : [];
   const q = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams(Object.entries({ mode, skill: mode === "sectional" ? skill : undefined, level: searchParams.level, ...patch }).filter(([, v]) => v) as [string, string][]);
     return `?${p}`;
@@ -88,15 +91,26 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
           })}
         </div>
       )}
-      {edit && (
-        <AdminRow>
-          {mode === "full"
-            ? <AdminButton href={adminNewMock("full")}>+ Add new full mock test</AdminButton>
-            : <AdminButton href={adminNewMock("sectional", skill)}>+ Add new {skill} test</AdminButton>}
-          {mode === "sectional" && <AdminButton href={`/admin/practice_sets/new?skill=${skill}&part=1`} tone="white">+ Add a {skill} part</AdminButton>}
-          {(mode === "full" || skill === "reading") && <AdminButton href={ADMIN_IMPORT_PDF} tone="white"><PdfIcon /> Upload Reading PDF</AdminButton>}
-          <AdminButton href="/admin/portal_mock_tests" tone="white">Manage all tests</AdminButton>
-        </AdminRow>
+      {edit && (mode === "sectional" && skill === "reading" ? (
+        <details className="group rounded-2xl border-2 border-indigo-200 bg-white shadow-sm dark:border-indigo-900 dark:bg-slate-900" open={!list.length}>
+          <summary className="no-marker flex cursor-pointer list-none items-center gap-3 p-4">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white" aria-hidden>⇪</span>
+            <span className="flex-1"><span className="block font-bold">Upload a Reading test (PDF)</span>
+              <span className="text-sm text-slate-500">Passages and questions are detected automatically. Check them, fill in the answers, then press Publish.</span></span>
+            <span className="rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700 group-open:hidden">Open</span>
+          </summary>
+          <div className="border-t border-slate-200 p-4 text-slate-900 dark:border-slate-800">
+            <PdfImporter afterSave="/mock-test/mock-tests?mode=sectional&skill=reading" />
+          </div>
+        </details>
+      ) : (
+        <ComingSoon what={`Adding ${mode === "full" ? "full mock tests" : `${skill} tests`} from the portal. For now only Reading tests can be added (Sectional → Reading → Upload PDF).`} />
+      ))}
+      {blockedIssues.length > 0 && (
+        <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-800">
+          <p className="font-bold">Not published yet — fill these in first:</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{blockedIssues.map((i, n) => <li key={n}>{i.text}</li>)}</ul>
+        </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <span className="mr-1 text-sm font-semibold text-slate-500">Difficulty</span>
@@ -106,12 +120,11 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
         ))}
       </div>
 
-      {list.length === 0 && !edit ? (
+      {list.length === 0 ? (
         <p className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600 dark:border-slate-700 dark:bg-slate-900">No {mode === "full" ? "full" : `${skill}`} mock tests{searchParams.level ? ` at ${searchParams.level} level` : ""} yet.</p>
       ) : (
         mode === "sectional" ? (
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {edit && <AddTile href={adminNewMock("sectional", skill)} label={`Add new ${skill} test`} sub={`A sectional ${skill} test: name it, then pick its parts${skill === "reading" ? " — or upload a PDF" : ""}.`} className="min-h-[220px] flex-col justify-center text-center" />}
             {list.map((m, i) => {
               const mine = (attempts ?? []).filter((a) => a.mock_id === m.id);
               const used = mine.filter((a) => a.status === "submitted").length;
@@ -120,13 +133,12 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
                   minutes={m[`${skill}_minutes` as "reading_minutes"]} parts={partsByMock.get(m.id) ?? []} best={bestFor(m.id, skill)}
                   locked={m.is_premium && !paid} inProgress={mine.some((a) => a.status === "in_progress")}
                   attemptsLeft={m.max_attempts != null ? Math.max(0, m.max_attempts - used) : null}
-                  editHref={edit ? adminEditMock(m.id) : undefined} status={edit ? m.status : undefined} />
+                  admin={edit ? { status: m.status, back: `/mock-test/mock-tests?mode=sectional&skill=${skill}`, canPublish: skill === "reading" } : undefined} />
               );
             })}
           </div>
         ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {edit && <AddTile href={adminNewMock("full")} label="Add new full mock test" sub="Listening, Reading, Writing and Speaking — name it, set the timing, then choose the sets." className="min-h-[220px] flex-col justify-center text-center" />}
           {list.map((m) => {
             const mine = (attempts ?? []).filter((a) => a.mock_id === m.id);
             const open = mine.find((a) => a.status === "in_progress");
@@ -152,7 +164,6 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
                   {skills.map((s) => { const I = ICONS[s]; return <span key={s} title={s} className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><I size={15} aria-hidden /></span>; })}
                   {m.mode === "sectional" && <span className="ml-1 self-center text-sm text-slate-500">{m[`${m.skill}_minutes` as "reading_minutes"]} min</span>}
                 </div>
-                {edit && <EditPill href={adminEditMock(m.id)} label="Edit test & sets" className="mt-3 self-start" />}
                 {left != null && <p className="mt-2 text-sm text-slate-500">{left} attempt{left === 1 ? "" : "s"} left</p>}
                 <div className="mt-auto pt-4">
                   {locked ? <p className="flex items-center justify-center gap-2 rounded-xl bg-slate-100 py-3 text-sm font-semibold text-slate-600"><Lock size={15} /> Premium — ask the academy</p>

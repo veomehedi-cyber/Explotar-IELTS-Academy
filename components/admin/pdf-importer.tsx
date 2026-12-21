@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, FileUp, KeyRound, Loader2, Save, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, FileUp, KeyRound, Loader2, Send, Trash2 } from "lucide-react";
 import { importReadingTest } from "@/app/admin/mock-portal-actions";
 import { parseAnswerKey, parseReadingPdf, type DraftPassage, type DraftQuestion } from "@/lib/portal/pdf-import";
 import { QUESTION_TYPE_KEYS, QUESTION_TYPES, type QuestionType } from "@/lib/portal/questions";
@@ -16,14 +16,16 @@ const textToOpts = (t: string) => t.split("\n").map((l) => l.trim()).filter(Bool
 });
 
 /** Admin: upload an IELTS Reading PDF, check what was detected, add answers, save. */
-export function PdfImporter() {
+/** `afterSave`: where to go once saved (the portal uses this to stay on its own page). */
+export function PdfImporter({ afterSave }: { afterSave?: string } = {}) {
   const router = useRouter();
   const [stage, setStage] = useState<"pick" | "reading" | "review">("pick");
   const [fileName, setFileName] = useState("");
   const [title, setTitle] = useState("");
   const [level, setLevel] = useState("medium");
-  const [status, setStatus] = useState<"draft" | "published">("draft");
-  const [makeMock, setMakeMock] = useState(true);
+  // One button: Publish. Everything still missing is marked red first.
+  const status = "published" as const;
+  const makeMock = true;
   const [passages, setPassages] = useState<DraftPassage[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [key, setKey] = useState("");
@@ -60,11 +62,22 @@ export function PdfImporter() {
 
   const total = passages.reduce((a, p) => a + p.questions.length, 0);
   const missing = passages.reduce((a, p) => a + p.questions.filter((q) => q.type !== "speaking_question" && !q.answer.trim()).length, 0);
+  const qBad = (q: DraftPassage["questions"][number]) => (q.type !== "speaking_question" && !q.answer.trim()) || !q.prompt.trim() || (QUESTION_TYPES[q.type]?.options && q.options.length < 2);
+  const problems = (title.trim() ? 0 : 1) + passages.reduce((a, p) => a + (p.title.trim() ? 0 : 1) + (p.paragraphs.length ? 0 : 1) + p.questions.filter(qBad).length, 0);
 
+  const publish = () => {
+    if (problems) {
+      setMsg({ tone: "error", text: `${problems} thing${problems === 1 ? "" : "s"} still to fill in — they are marked in red.` });
+      document.querySelector("[data-missing]")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    save();
+  };
   const save = () => startSave(async () => {
     setMsg(null);
     const r = await importReadingTest({ title, level, status, makeMock, passages });
     if (r.error) { setMsg({ tone: "error", text: r.error }); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (afterSave) { setStage("pick"); setPassages([]); setTitle(""); setKey(""); router.push(afterSave); router.refresh(); return; }
     router.push(r.href ?? "/admin/practice_sets");
   });
 
@@ -100,21 +113,13 @@ export function PdfImporter() {
 
       <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
         <label className={`${label} sm:col-span-2`}>Test title
-          <input className={`${field} mt-1`} value={title} maxLength={150} onChange={(e) => setTitle(e.target.value)} />
+          <input className={`${field} mt-1 ${title.trim() ? "" : "border-rose-400 bg-rose-50 ring-2 ring-rose-200"}`} data-missing={title.trim() ? undefined : ""} value={title} maxLength={150} onChange={(e) => setTitle(e.target.value)} />
+          {!title.trim() && <span className="mt-1 block text-xs font-semibold text-rose-600">Fill in the test title</span>}
         </label>
         <label className={label}>Difficulty
           <select className={`${field} mt-1`} value={level} onChange={(e) => setLevel(e.target.value)}>
             <option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
           </select>
-        </label>
-        <label className={label}>Save as
-          <select className={`${field} mt-1`} value={status} onChange={(e) => setStatus(e.target.value as "draft" | "published")}>
-            <option value="draft">Draft (hidden)</option><option value="published">Published (students see it)</option>
-          </select>
-        </label>
-        <label className="flex items-center gap-2 text-sm font-medium text-slate-700 sm:col-span-2 lg:col-span-4">
-          <input type="checkbox" className="h-4 w-4 accent-indigo-700" checked={makeMock} onChange={(e) => setMakeMock(e.target.checked)} />
-          Also create a sectional Reading mock test with these passages (shown first in Mock Tests → Sectional → Reading)
         </label>
       </section>
 
@@ -129,7 +134,7 @@ export function PdfImporter() {
         <section key={pi} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-emerald-50 to-white p-4">
             <span className="rounded-lg bg-emerald-600 px-2.5 py-1 text-sm font-bold text-white">Passage {p.part}</span>
-            <input className={`${field} min-w-[16rem] flex-1 font-semibold`} value={p.title} onChange={(e) => updateP(pi, { title: e.target.value })} aria-label="Passage title" />
+            <input className={`${field} min-w-[16rem] flex-1 font-semibold ${p.title.trim() ? "" : "border-rose-400 bg-rose-50 ring-2 ring-rose-200"}`} data-missing={p.title.trim() ? undefined : ""} placeholder="Passage title (required)" value={p.title} onChange={(e) => updateP(pi, { title: e.target.value })} aria-label="Passage title" />
             <span className="text-sm text-slate-500">{p.paragraphs.length} paragraphs · {p.questions.length} questions</span>
           </div>
           <div className="grid gap-5 p-4 lg:grid-cols-2">
@@ -144,14 +149,14 @@ export function PdfImporter() {
                 return (
                   <div key={qi}>
                     {head && <p className="mb-2 rounded-lg bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-900">{head}</p>}
-                    <div className={`rounded-xl border p-3 ${q.answer.trim() ? "border-slate-200" : "border-amber-300 bg-amber-50/40"}`}>
+                    <div data-missing={qBad(q) ? "" : undefined} className={`rounded-xl border p-3 ${qBad(q) ? "border-rose-400 bg-rose-50/60 ring-1 ring-rose-200" : "border-slate-200"}`}>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-slate-900 px-1.5 text-sm font-bold text-white">{q.number}</span>
                         <select className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm" value={q.type} aria-label={`Type of question ${q.number}`}
                           onChange={(e) => updateQ(pi, qi, { type: e.target.value as QuestionType })}>
                           {QUESTION_TYPE_KEYS.map((k) => <option key={k} value={k}>{QUESTION_TYPES[k].label}</option>)}
                         </select>
-                        <input className="min-h-9 min-w-[8rem] flex-1 rounded-lg border border-slate-300 px-2 text-sm font-semibold" placeholder="Answer" value={q.answer}
+                        <input className={`min-h-9 min-w-[8rem] flex-1 rounded-lg border px-2 text-sm font-semibold ${q.type !== "speaking_question" && !q.answer.trim() ? "border-rose-500 bg-white placeholder:text-rose-500" : "border-slate-300"}`} placeholder="Fill in the answer" value={q.answer}
                           aria-label={`Answer for question ${q.number}`} onChange={(e) => updateQ(pi, qi, { answer: e.target.value })} />
                         <button type="button" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label={`Remove question ${q.number}`}
                           onClick={() => setPassages((ps) => ps.map((x, i) => (i !== pi ? x : { ...x, questions: x.questions.filter((_, j) => j !== qi) })))}><Trash2 size={15} /></button>
@@ -171,9 +176,10 @@ export function PdfImporter() {
       ))}
 
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur">
-        <p className="flex-1 text-sm text-slate-600">{missing ? <><b className="text-amber-700">{missing} answers missing.</b> You can save as draft and add them later.</> : <b className="text-emerald-700">All answers added.</b>}</p>
-        <button type="button" disabled={saving} onClick={save} className={`${btn} px-7`}>
-          {saving ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Save size={16} aria-hidden />} Save to the website
+        <p className="flex-1 text-sm text-slate-600">{problems ? <><b className="text-rose-700">{problems} thing{problems === 1 ? "" : "s"} to fill in</b> (marked in red){missing ? ` — ${missing} answer${missing === 1 ? "" : "s"} missing` : ""}.</> : <b className="text-emerald-700">Everything is filled in. Ready to publish.</b>}</p>
+        <button type="button" disabled={saving} onClick={publish}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-emerald-600 px-8 font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60">
+          {saving ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Send size={16} aria-hidden />} Publish
         </button>
       </div>
     </div>

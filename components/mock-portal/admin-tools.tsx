@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { FileUp, Pencil, Plus } from "lucide-react";
+import { FileUp, Pencil, Plus, Send } from "lucide-react";
+import { publishPortalItem, unpublishPortalItem } from "@/app/admin/publish-actions";
 
 /** Dashed "Add new …" tile shown to admins in portal edit mode. */
 export function AddTile({ href, label, sub, className = "" }: { href: string; label: string; sub?: string; className?: string }) {
@@ -44,5 +45,37 @@ export function AdminRow({ children, note }: { children: React.ReactNode; note?:
       {children}
       {note && <span className="text-xs text-slate-500">{note}</span>}
     </div>
+  );
+}
+
+/** Publish a draft straight from the portal. If something is missing the admin lands on the editor with it marked red. */
+export function PublishButton({ kind, id, back, className = "" }: { kind: "set" | "mock"; id: string; back: string; className?: string }) {
+  return (
+    <form action={publishPortalItem} className={className}>
+      <input type="hidden" name="kind" value={kind} /><input type="hidden" name="id" value={id} /><input type="hidden" name="back" value={back} />
+      <button className="inline-flex min-h-8 items-center gap-1 rounded-full bg-emerald-600 px-3 text-xs font-bold text-white shadow-md transition hover:bg-emerald-700">
+        <Send size={12} aria-hidden /> Publish
+      </button>
+    </form>
+  );
+}
+
+/** Admin features that are not built yet. */
+export function ComingSoon({ what }: { what: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white/70 px-4 py-3 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
+      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-amber-800">Coming soon</span>
+      {what}
+    </div>
+  );
+}
+
+/** Move a live item back to draft, staying on the same portal page. */
+export function DraftButton({ kind, id, back }: { kind: "set" | "mock"; id: string; back: string }) {
+  return (
+    <form action={unpublishPortalItem}>
+      <input type="hidden" name="kind" value={kind} /><input type="hidden" name="id" value={id} /><input type="hidden" name="back" value={back} />
+      <button className="inline-flex min-h-8 items-center rounded-full bg-slate-900/85 px-3 text-xs font-bold text-white shadow-md backdrop-blur transition hover:bg-slate-700">Move to draft</button>
+    </form>
   );
 }

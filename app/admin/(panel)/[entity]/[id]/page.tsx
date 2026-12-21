@@ -13,10 +13,12 @@ import { getEntity } from "@/lib/admin/entities";
 import { encode } from "@/lib/admin/fields";
 import { loadRelations } from "@/lib/admin/relations";
 import { requireAdmin } from "@/lib/auth/session";
+import { PublishPanel } from "@/components/admin/publish-panel";
+import { checkMockTest, checkPracticeSet, type PublishIssue } from "@/lib/portal/publish-check";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function EditEntity({ params, searchParams }: { params: { entity: string; id: string }; searchParams: { saved?: string; access?: string; missing?: string } }) {
+export default async function EditEntity({ params, searchParams }: { params: { entity: string; id: string }; searchParams: { saved?: string; access?: string; missing?: string; publish?: string } }) {
   const entity = getEntity(params.entity);
   if (!entity || !UUID.test(params.id)) notFound();
   const { supabase } = await requireAdmin(`/admin/${entity.key}/${params.id}`);
@@ -75,6 +77,11 @@ export default async function EditEntity({ params, searchParams }: { params: { e
     : searchParams.access === "empty" ? "Enter at least one email."
     : searchParams.access ? `Access given to ${searchParams.access} student(s).${searchParams.missing ? ` No account found for: ${searchParams.missing}` : ""}` : null;
 
+  const portalKind = entity.key === "practice_sets" ? "set" : entity.key === "portal_mock_tests" ? "mock" : null;
+  const issues: PublishIssue[] = portalKind === "set" ? await checkPracticeSet(supabase, params.id)
+    : portalKind === "mock" ? (await checkMockTest(supabase, params.id)).issues : [];
+  const missing = Object.fromEntries(issues.filter((i) => i.field).map((i) => [i.field!, `Needed before publishing: ${i.text}`]));
+
   const href = entity.publicHref?.(row);
   const title = row.title ?? row.name ?? row.student_name ?? row.author_name ?? `Edit ${entity.singular}`;
 
@@ -94,8 +101,10 @@ export default async function EditEntity({ params, searchParams }: { params: { e
           <a href={href} target="_blank" rel="noreferrer" className={btnGhost}><ExternalLink size={13} aria-hidden /> View on website</a>
         )}
       </div>
+      {portalKind && <PublishPanel kind={portalKind} id={params.id} status={row.status} issues={issues} flash={searchParams.publish} />}
       {searchParams.saved && <div className="mb-6"><Notice>Saved. {entity.key === "mock_tests" || entity.key === "practice_sets" ? "Now add the questions below." : entity.key === "portal_mock_tests" ? "Now choose the sets below." : ""}</Notice></div>}
-      <EntityForm entity={entity.key} id={params.id} fields={entity.fields} values={values} relations={relations} cancelHref={`/admin/${entity.key}`} />
+      <EntityForm entity={entity.key} id={params.id} fields={entity.fields} values={values} relations={relations} cancelHref={`/admin/${entity.key}`}
+        publish={portalKind ? { status: row.status, missing: row.status === "published" ? {} : missing } : undefined} />
       {entity.key === "mock_tests" && (
         <MockAccessPanel testId={params.id} visibility={row.visibility} allApproved={Boolean(row.all_approved)} granted={granted} approvedEmails={approvedEmails} message={accessMsg} />
       )}

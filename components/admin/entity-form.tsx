@@ -27,16 +27,39 @@ function Save({ isNew }: { isNew: boolean }) {
   );
 }
 
-export function EntityForm({ entity, id, fields, values, relations, cancelHref }: {
+/** Draft / Publish pair used by practice sets and portal mock tests. */
+function PublishButtons({ live }: { live: boolean }) {
+  const { pending, data } = useFormStatus();
+  const which = data?.get("_publish");
+  return (
+    <>
+      {/* Publish comes first so pressing Enter publishes. */}
+      <button type="submit" name="_publish" value="published" disabled={pending}
+        className="order-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-emerald-600 px-7 font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60">
+        {pending && which === "published" && <Loader2 size={16} className="animate-spin" aria-hidden />}
+        {live ? "Save & keep live" : "Publish"}
+      </button>
+      <button type="submit" name="_publish" value="draft" disabled={pending}
+        className="order-1 inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-300 bg-white px-6 font-semibold text-slate-700 transition hover:border-slate-400 disabled:opacity-60">
+        {pending && which === "draft" && <Loader2 size={16} className="animate-spin" aria-hidden />}
+        {live ? "Move to draft" : "Save as draft"}
+      </button>
+    </>
+  );
+}
+
+export function EntityForm({ entity, id, fields, values, relations, cancelHref, publish }: {
   entity: string;
   id: string | null;
   fields: Field[];
   values: Record<string, string>;
   relations: RelationOptions;
   cancelHref: string;
+  /** Practice sets / portal mock tests: current status and fields still needed before publishing. */
+  publish?: { status: string; missing: Record<string, string> };
 }) {
   const [state, action] = useFormState<FormState, FormData>(saveEntity, {});
-  const err = (n: string) => state.fieldErrors?.[n];
+  const err = (n: string) => state.fieldErrors?.[n] ?? publish?.missing[n];
 
   return (
     <form action={action} noValidate className="space-y-6">
@@ -45,7 +68,7 @@ export function EntityForm({ entity, id, fields, values, relations, cancelHref }
 
       <div className="grid gap-5 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2 sm:p-6">
         {fields.map((f) => (
-          <div key={f.name} className={f.wide || f.kind === "richtext" ? "sm:col-span-2" : ""}>
+          <div key={f.name} id={`field-${f.name}`} className={`scroll-mt-28 ${f.wide || f.kind === "richtext" ? "sm:col-span-2" : ""} ${err(f.name) ? "-m-2 rounded-xl bg-rose-50 p-2 ring-2 ring-rose-300" : ""}`}>
             {f.kind === "bool" ? (
               <label className="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold">
                 <input type="checkbox" name={f.name} defaultChecked={values[f.name] === "on"} className="h-4 w-4 accent-[#DC143C]" />
@@ -60,7 +83,7 @@ export function EntityForm({ entity, id, fields, values, relations, cancelHref }
               </>
             )}
             {err(f.name) ? (
-              <p id={`f-${f.name}-err`} className="mt-1.5 text-sm text-rose-700">{err(f.name)}</p>
+              <p id={`f-${f.name}-err`} className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-rose-700"><span aria-hidden>●</span>{err(f.name)}</p>
             ) : (
               f.help && <p className="mt-1.5 text-xs text-slate-500">{f.help}</p>
             )}
@@ -69,9 +92,9 @@ export function EntityForm({ entity, id, fields, values, relations, cancelHref }
       </div>
 
       {state.error && <Notice tone="error">{state.error}</Notice>}
-      <div className="flex items-center gap-3">
-        <Save isNew={!id} />
-        <Link href={cancelHref} className="inline-flex min-h-tap items-center px-2 text-sm font-semibold text-slate-600 hover:text-slate-900">Cancel</Link>
+      <div className="flex flex-wrap items-center gap-3">
+        {publish ? <PublishButtons live={publish.status === "published"} /> : <Save isNew={!id} />}
+        <Link href={cancelHref} className="order-3 inline-flex min-h-tap items-center px-2 text-sm font-semibold text-slate-600 hover:text-slate-900">Cancel</Link>
       </div>
     </form>
   );

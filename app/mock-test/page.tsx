@@ -3,7 +3,7 @@ import { ArrowRight, BookA, BookOpen, ClipboardCheck, FileText, Keyboard, Librar
 import { CopyButton } from "@/components/mock-portal/copy-button";
 import { ExamCountdown } from "@/components/mock-portal/exam-countdown";
 import { requirePortal } from "@/lib/auth/session";
-import { AdminButton, AdminRow } from "@/components/mock-portal/admin-tools";
+import { ComingSoon } from "@/components/mock-portal/admin-tools";
 import { isEditMode } from "@/lib/portal/edit-mode";
 import { accessLabel } from "@/lib/portal/access";
 import { getPortalSettings } from "@/lib/portal/settings-load";
@@ -52,13 +52,7 @@ export default async function PortalDashboard() {
 
   return (
     <div className="space-y-5">
-      {isEditMode(profile?.role) && (
-        <AdminRow>
-          <AdminButton href="/admin/mock-test/settings">Welcome text, notice & sections</AdminButton>
-          <AdminButton href="/admin/vocab_words/new" tone="white">+ Add vocabulary word</AdminButton>
-          <AdminButton href="/admin/students" tone="white">Students & access</AdminButton>
-        </AdminRow>
-      )}
+      {isEditMode(profile?.role) && <ComingSoon what="Editing the dashboard from the portal." />}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">{settings.welcome || "Welcome back"}</p>
