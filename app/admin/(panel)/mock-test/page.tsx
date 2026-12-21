@@ -32,8 +32,17 @@ export default async function MockTestAdmin() {
           <h1 className="text-2xl font-bold">Mock Test portal</h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-600">Everything students see under Mock Test is controlled here: practice sets and their questions, mock tests, sources and categories, which sections are open, band tables and student access.</p>
         </div>
-        <Link href="/mock-test" target="_blank" className={btnGhost}><ExternalLink size={15} aria-hidden /> Open the portal</Link>
+        <Link href="/mock-test" target="_blank" className={btnGhost}><ExternalLink size={15} aria-hidden /> Open in new tab</Link>
       </div>
+
+      <Link href="/mock-test" className="group mt-6 flex flex-wrap items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-800 p-5 text-white shadow-lg transition hover:shadow-xl sm:p-6">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-2xl" aria-hidden>✏️</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-bold">Edit the portal live</span>
+          <span className="block text-sm text-white/75">Open the same portal students see, with <b>Add new</b>, <b>Edit</b> and <b>Upload PDF</b> buttons in every section: Practice (each Section / Passage / Task / Part), Full mock tests and Sectional tests.</span>
+        </span>
+        <span className="inline-flex min-h-11 items-center rounded-full bg-white px-5 font-semibold text-indigo-950 transition group-hover:scale-[1.03]">Open portal →</span>
+      </Link>
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {SKILLS.map(({ key, label, Icon, tone }) => (

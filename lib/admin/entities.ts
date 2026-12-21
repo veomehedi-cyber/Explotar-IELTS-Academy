@@ -564,6 +564,7 @@ export const getEntity = (key: string): Entity | null => (ENTITY_KEYS as string[
 export const ADMIN_NAV: [string, string][] = [
   ["/admin", "Overview"],
   ["/admin/mock-test", "Mock Test portal"],
+  ["/mock-test", "✏️ Edit portal live"],
   ["/admin/admissions", "Admissions"],
   ["/admin/students", "Students"],
   ["/admin/leads", "Leads"],

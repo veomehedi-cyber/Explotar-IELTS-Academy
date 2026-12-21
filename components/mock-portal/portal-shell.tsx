@@ -5,8 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   Bell, BookOpen, ChevronDown, ClipboardCheck, Home, LayoutGrid, LineChart, LogOut, Minus, Moon, Plus,
-  Shield, Sun, UserRound, Users,
+  Pencil, Shield, Sun, UserRound, Users,
 } from "lucide-react";
+import { setPortalEditMode } from "@/app/mock-test/edit-mode-actions";
 import { markAllNotificationsRead, saveUiScale } from "@/app/mock-test/actions";
 import { PORTAL_MAIN, STUDY_TOOLS } from "@/lib/portal/nav";
 
@@ -21,6 +22,8 @@ type Props = {
   /** Sections the admin has switched on (key = path segment, e.g. "practice"). */
   enabled: Record<string, boolean>;
   notice?: string;
+  /** Admins: whether Add / Edit controls are shown across the portal. */
+  editMode?: boolean;
   children: React.ReactNode;
 };
 
@@ -49,7 +52,10 @@ const dayLabel = (iso: string) => {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" });
 };
 
-export function PortalShell({ name, role, scale: initialScale, unread, notifications, enabled, notice, children }: Props) {
+export function PortalShell({ name, role, scale: initialScale, unread, notifications, enabled, notice, editMode = false, children }: Props) {
+  const [editPending, startEdit] = useTransition();
+  // A full reload so every server-rendered section picks up the new mode at once.
+  const toggleEdit = (on: boolean) => startEdit(async () => { await setPortalEditMode(on); window.location.reload(); });
   const open = (href: string) => {
     const key = href.split("/")[2];
     return !key || enabled[key] !== false;
@@ -211,6 +217,25 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
             </div>
           </div>
         </div>
+
+        {role === "admin" && (editMode ? (
+          <div className="border-b border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-violet-50 text-indigo-950 dark:border-indigo-900 dark:from-indigo-950 dark:via-slate-900 dark:to-violet-950 dark:text-indigo-100">
+            <div className="container-page flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white"><Pencil size={12} aria-hidden /> Edit mode</span>
+              <span className="flex-1 sm:hidden" />
+              <p className="hidden min-w-0 flex-1 text-sm sm:block">You see <b>Add new</b> and <b>Edit</b> buttons and draft content on every page. Students don&apos;t see any of this.</p>
+              <Link href="/admin/mock-test" className="inline-flex min-h-9 items-center rounded-full border border-indigo-300 bg-white px-3 text-sm font-semibold hover:border-indigo-500 dark:border-indigo-700 dark:bg-slate-900">Admin<span className="hidden sm:inline">&nbsp;panel</span></Link>
+              <button type="button" disabled={editPending} onClick={() => toggleEdit(false)} className="inline-flex min-h-9 items-center rounded-full bg-indigo-950 px-3.5 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-60 dark:bg-white dark:text-indigo-950"><span className="hidden sm:inline">See as student</span><span className="sm:hidden">Student view</span></button>
+            </div>
+          </div>
+        ) : (
+          <div className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+            <div className="container-page flex items-center justify-end gap-2 py-1.5 text-sm text-slate-500">
+              Viewing as a student.
+              <button type="button" disabled={editPending} onClick={() => toggleEdit(true)} className="inline-flex min-h-8 items-center gap-1 rounded-full bg-indigo-600 px-3 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-60"><Pencil size={12} aria-hidden /> Turn on edit mode</button>
+            </div>
+          </div>
+        ))}
 
         {notice && (
           <div className="border-b border-amber-200 bg-amber-50 text-amber-900">

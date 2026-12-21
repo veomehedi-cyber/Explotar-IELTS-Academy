@@ -1,5 +1,6 @@
 import { BookOpen, ChevronDown, Clock, Headphones, Layers, Lock, Mic, PenLine, Trophy } from "lucide-react";
 import { StartButton } from "./start-button";
+import { DraftBadge, EditPill } from "./admin-tools";
 import { fmtBand, PART_LABEL, type Skill } from "@/lib/portal/paper";
 
 export type SectionalPart = { setId: string; part: number; title: string };
@@ -14,9 +15,11 @@ const THEME: Record<Skill, { grad: string; soft: string; text: string; bar: stri
 const LEVEL_DOT = { easy: "bg-emerald-400", medium: "bg-amber-400", hard: "bg-rose-400" } as Record<string, string>;
 
 /** A sectional test card: take the whole timed section, or practise one part untimed. */
-export function SectionalCard({ index, id, title, skill, level, minutes, parts, best, locked, inProgress, attemptsLeft }: {
+export function SectionalCard({ index, id, title, skill, level, minutes, parts, best, locked, inProgress, attemptsLeft, editHref, status }: {
   index: number; id: string; title: string; skill: Skill; level: string; minutes: number; parts: SectionalPart[];
   best: SectionalBest; locked: boolean; inProgress: boolean; attemptsLeft: number | null;
+  /** Admin edit mode: link to the editor and the test's status. */
+  editHref?: string; status?: string;
 }) {
   const t = THEME[skill];
   const marked = skill === "listening" || skill === "reading";
@@ -31,7 +34,9 @@ export function SectionalCard({ index, id, title, skill, level, minutes, parts, 
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 backdrop-blur"><t.Icon size={13} aria-hidden /> {skill[0].toUpperCase() + skill.slice(1)}</span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-black/15 px-2.5 py-1 capitalize"><span className={`h-1.5 w-1.5 rounded-full ${LEVEL_DOT[level] ?? "bg-white"}`} aria-hidden />{level}</span>
           {inProgress && <span className="rounded-full bg-amber-300 px-2.5 py-1 text-amber-950">In progress</span>}
+          <DraftBadge status={status} />
         </div>
+        {editHref && <EditPill href={editHref} className="absolute right-3 top-3 z-10" />}
         <h2 className="relative mt-3 pr-14 text-xl font-bold leading-snug">{title}</h2>
       </div>
 
