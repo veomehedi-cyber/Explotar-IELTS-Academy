@@ -10,14 +10,22 @@ export const metadata = { title: "Mock Tests" };
 type Mock = { id: string; title: string; mode: string; skill: string | null; category: string | null; level: string; is_premium: boolean; max_attempts: number | null;
   opens_at: string | null; closes_at: string | null; listening_minutes: number; reading_minutes: number; writing_minutes: number; speaking_minutes: number; portal_mock_items: { count: number }[] };
 
+const SECTION_TABS = [
+  { key: "listening", label: "Listening", Icon: Headphones, tone: "from-sky-500 to-blue-600", ring: "border-sky-500" },
+  { key: "reading", label: "Reading", Icon: BookOpen, tone: "from-emerald-500 to-green-600", ring: "border-emerald-500" },
+  { key: "writing", label: "Writing", Icon: PenLine, tone: "from-orange-400 to-orange-600", ring: "border-orange-500" },
+  { key: "speaking", label: "Speaking", Icon: Mic, tone: "from-pink-500 to-rose-600", ring: "border-pink-500" },
+] as const;
+const LEVELS = [["easy", "bg-emerald-500"], ["medium", "bg-amber-500"], ["hard", "bg-rose-500"]] as const;
 const ICONS = { listening: Headphones, reading: BookOpen, writing: PenLine, speaking: Mic } as const;
 const LEVEL_BARS = { easy: ["bg-emerald-500", "bg-slate-200", "bg-slate-200"], medium: ["bg-amber-500", "bg-amber-500", "bg-slate-200"], hard: ["bg-rose-500", "bg-rose-500", "bg-rose-500"] } as const;
 const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ${on ? "bg-indigo-950 text-white" : "bg-white text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"}`;
 
-export default async function MockTests({ searchParams }: { searchParams: { mode?: string; cat?: string; level?: string; error?: string } }) {
+export default async function MockTests({ searchParams }: { searchParams: { mode?: string; skill?: string; cat?: string; level?: string; error?: string } }) {
   const { supabase, user, profile } = await requirePortal("/mock-test/mock-tests");
   if ((await getPortalSettings()).sections["mock-tests"] === false) redirect("/mock-test");
   const mode = searchParams.mode === "sectional" ? "sectional" : "full";
+  const skill = (["listening", "reading", "writing", "speaking"] as const).find((s) => s === searchParams.skill) ?? "listening";
   const [{ data }, { data: attempts }, { data: cats }, { data: plan }] = await Promise.all([
     supabase.from("portal_mock_tests").select("id, title, mode, skill, category, level, is_premium, max_attempts, opens_at, closes_at, listening_minutes, reading_minutes, writing_minutes, speaking_minutes, portal_mock_items(count)")
       .eq("status", "published").order("sort_order").order("created_at", { ascending: false }).returns<Mock[]>(),
@@ -26,9 +34,9 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
     profile?.plan_id ? supabase.from("plans").select("plan_type").eq("id", profile.plan_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const paid = profile?.role !== "student" || plan?.plan_type === "paid";
-  const list = (data ?? []).filter((m) => m.mode === mode && (!searchParams.cat || m.category === searchParams.cat) && (!searchParams.level || m.level === searchParams.level));
+  const list = (data ?? []).filter((m) => m.mode === mode && (mode === "full" || m.skill === skill) && (!searchParams.cat || m.category === searchParams.cat) && (!searchParams.level || m.level === searchParams.level));
   const q = (patch: Record<string, string | undefined>) => {
-    const p = new URLSearchParams(Object.entries({ mode, cat: searchParams.cat, level: searchParams.level, ...patch }).filter(([, v]) => v) as [string, string][]);
+    const p = new URLSearchParams(Object.entries({ mode, skill: mode === "sectional" ? skill : undefined, cat: searchParams.cat, level: searchParams.level, ...patch }).filter(([, v]) => v) as [string, string][]);
     return `?${p}`;
   };
 
@@ -42,15 +50,38 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
       <div className="inline-flex rounded-2xl bg-white p-1 shadow-sm dark:bg-slate-900">
         {(["full", "sectional"] as const).map((m) => <Link key={m} href={q({ mode: m })} className={`rounded-xl px-5 py-2.5 font-semibold ${mode === m ? "bg-indigo-950 text-white" : "text-slate-700 dark:text-slate-300"}`}>{m === "full" ? "Full mock test" : "Sectional"}</Link>)}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Link href={q({ cat: undefined })} className={chip(!searchParams.cat)}>All</Link>
-        {(cats ?? []).map((c) => <Link key={c.name} href={q({ cat: c.name })} className={chip(searchParams.cat === c.name)}>{c.name}</Link>)}
-        <span className="mx-1 w-px bg-slate-300" aria-hidden />
-        {["easy", "medium", "hard"].map((l) => <Link key={l} href={q({ level: searchParams.level === l ? undefined : l })} className={`${chip(searchParams.level === l)} capitalize`}>{l}</Link>)}
+      {mode === "sectional" && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" role="tablist" aria-label="Skill">
+          {SECTION_TABS.map(({ key, label, Icon, tone, ring }) => {
+            const on = skill === key;
+            const n = (data ?? []).filter((m) => m.mode === "sectional" && m.skill === key).length;
+            return (
+              <Link key={key} href={q({ skill: key, mode: "sectional" })} role="tab" aria-selected={on}
+                className={`flex items-center gap-3 rounded-2xl border-2 bg-white p-4 transition dark:bg-slate-900 ${on ? `${ring} shadow-md` : "border-transparent hover:border-slate-200 dark:hover:border-slate-700"}`}>
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${tone} text-white`}><Icon size={20} aria-hidden /></span>
+                <span><span className="block font-bold">{label}</span><span className="text-sm text-slate-500">{n} test{n === 1 ? "" : "s"}</span></span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="mr-1 text-sm font-semibold text-slate-500">Difficulty</span>
+        <Link href={q({ level: undefined })} className={chip(!searchParams.level)}>All</Link>
+        {LEVELS.map(([l, dot]) => (
+          <Link key={l} href={q({ level: l })} className={`${chip(searchParams.level === l)} gap-2 capitalize`}><span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />{l}</Link>
+        ))}
       </div>
+      {(cats ?? []).length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 text-sm font-semibold text-slate-500">Category</span>
+          <Link href={q({ cat: undefined })} className={chip(!searchParams.cat)}>All</Link>
+          {(cats ?? []).map((c) => <Link key={c.name} href={q({ cat: c.name })} className={chip(searchParams.cat === c.name)}>{c.name}</Link>)}
+        </div>
+      )}
 
       {list.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600 dark:border-slate-700 dark:bg-slate-900">No {mode === "full" ? "full" : "sectional"} mock tests here yet.</p>
+        <p className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600 dark:border-slate-700 dark:bg-slate-900">No {mode === "full" ? "full" : `${skill}`} mock tests{searchParams.level ? ` at ${searchParams.level} level` : ""} yet.</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((m) => {
