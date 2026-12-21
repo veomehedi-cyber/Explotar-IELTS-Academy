@@ -125,3 +125,81 @@ export async function savePortalSettings(_: QState, f: FormData): Promise<QState
   revalidatePath("/mock-test", "layout");
   redirect("/admin/mock-test/settings?saved=1");
 }
+
+/* ---------------- PDF import (Reading) ---------------- */
+
+type ImportQuestion = { number: number; type: string; prompt: string; options: { id: string; label: string }[]; answer: string; group: string };
+type ImportPassage = { part: number; title: string; paragraphs: string[]; questions: ImportQuestion[] };
+export type ImportPayload = { title: string; level: string; status: "draft" | "published"; makeMock: boolean; passages: ImportPassage[] };
+
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** Saves a checked PDF import: one practice set per passage, its questions, and (optionally) a sectional Reading test. */
+export async function importReadingTest(payload: ImportPayload): Promise<{ error?: string; href?: string }> {
+  const { supabase } = await requireAdmin("/admin/mock-test/import");
+  const title = String(payload?.title ?? "").trim().slice(0, 150);
+  const level = ["easy", "medium", "hard"].includes(payload?.level) ? payload.level : "medium";
+  const status = payload?.status === "published" ? "published" : "draft";
+  const passages = Array.isArray(payload?.passages) ? payload.passages.slice(0, 4) : [];
+  if (title.length < 2) return { error: "Give the test a title." };
+  if (!passages.length) return { error: "Nothing to save — no passages were found." };
+
+  // Check everything first, so nothing is half-saved.
+  const prepared: { set: Record<string, unknown>; questions: Record<string, unknown>[] }[] = [];
+  for (const p of passages) {
+    const qs: Record<string, unknown>[] = [];
+    const seen = new Set<number>();
+    for (const q of p.questions ?? []) {
+      const n = Number(q.number);
+      if (!Number.isInteger(n) || n < 1 || n > 200 || seen.has(n)) return { error: `Passage ${p.part}: question number ${q.number} is missing or repeated.` };
+      seen.add(n);
+      if (!String(q.prompt ?? "").trim()) return { error: `Question ${n}: the question text is empty.` };
+      const options = (q.options ?? []).filter((o) => o?.id && o?.label).map((o) => ({ id: String(o.id).slice(0, 6), label: String(o.label).slice(0, 400) }));
+      const raw = String(q.answer ?? "").trim();
+      let answers: string[] = [];
+      if (raw) {
+        const checked = checkQuestion(q.type, options, raw.split(/\s*\/\s*/));
+        if (checked.error) return { error: `Question ${n}: ${checked.error}` };
+        answers = checked.answers ?? [];
+      } else if (status === "published") {
+        return { error: `Question ${n} has no answer. Add all answers, or save as draft.` };
+      } else if (!(QUESTION_TYPE_KEYS as string[]).includes(q.type)) {
+        return { error: `Question ${n}: choose a question type.` };
+      }
+      qs.push({ number: n, type: q.type, prompt: String(q.prompt).slice(0, 3000), options: options.length ? options : null, answers, group_instructions: String(q.group ?? "").slice(0, 600) || null });
+    }
+    const paragraphs = (p.paragraphs ?? []).map((t) => String(t).trim()).filter(Boolean);
+    if (!paragraphs.length) return { error: `Passage ${p.part} has no text.` };
+    prepared.push({
+      set: {
+        skill: "reading", part: Math.min(3, Math.max(1, Number(p.part) || 1)), title: String(p.title || `Reading Passage ${p.part}`).slice(0, 160),
+        passage: paragraphs.map((t) => `<p>${esc(t)}</p>`).join("\n"), level, source: "Imported PDF", exam_type: "academic", status,
+      },
+      questions: qs,
+    });
+  }
+
+  const setIds: string[] = [];
+  for (const { set, questions } of prepared) {
+    const { data, error } = await supabase.from("practice_sets").insert(set).select("id").single();
+    if (error) return { error: "Could not save a passage. Please try again." };
+    setIds.push(data.id);
+    if (questions.length) {
+      const { error: qe } = await supabase.from("set_questions").insert(questions.map((q) => ({ ...q, set_id: data.id })));
+      if (qe) return { error: "Could not save the questions. Please try again." };
+    }
+  }
+
+  let href = "/admin/practice_sets?saved=1";
+  if (payload.makeMock) {
+    const { data: m, error } = await supabase.from("portal_mock_tests").insert({
+      title, mode: "sectional", skill: "reading", level, exam_type: "academic", status, reading_minutes: 60, sort_order: -1,
+      description: "Imported from PDF.",
+    }).select("id").single();
+    if (error) return { error: "Passages saved, but the mock test could not be created. Build it under Mock tests." };
+    await supabase.from("portal_mock_items").insert(setIds.map((set_id, position) => ({ mock_id: m.id, set_id, position })));
+    href = `/admin/portal_mock_tests/${m.id}?saved=1`;
+  }
+  revalidatePath("/mock-test", "layout");
+  return { href };
+}

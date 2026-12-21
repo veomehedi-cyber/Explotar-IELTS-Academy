@@ -7,6 +7,7 @@ const TABS: [string, string][] = [
   ["/admin/mock-test", "Overview"],
   ["/admin/practice_sets", "Practice sets & questions"],
   ["/admin/portal_mock_tests", "Mock tests"],
+  ["/admin/mock-test/import", "Import PDF"],
   ["/admin/portal_tags", "Sources & categories"],
   ["/admin/mock-test/settings", "Portal settings"],
   ["/admin/students", "Students & access"],

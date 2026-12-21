@@ -1,0 +1,181 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { AlertTriangle, CheckCircle2, FileUp, KeyRound, Loader2, Save, Trash2 } from "lucide-react";
+import { importReadingTest } from "@/app/admin/mock-portal-actions";
+import { parseAnswerKey, parseReadingPdf, type DraftPassage, type DraftQuestion } from "@/lib/portal/pdf-import";
+import { QUESTION_TYPE_KEYS, QUESTION_TYPES, type QuestionType } from "@/lib/portal/questions";
+import { btn, btnGhost, field, Notice } from "./ui";
+
+const label = "block text-sm font-semibold text-slate-700";
+const optsToText = (o: DraftQuestion["options"]) => o.map((x) => `${x.id}. ${x.label}`).join("\n");
+const textToOpts = (t: string) => t.split("\n").map((l) => l.trim()).filter(Boolean).map((l, i) => {
+  const m = l.match(/^([A-Z]|[ivxlc]{1,6})[.)]\s+(.+)$/i);
+  return m ? { id: m[1].length === 1 ? m[1].toUpperCase() : m[1].toLowerCase(), label: m[2] } : { id: String.fromCharCode(65 + i), label: l };
+});
+
+/** Admin: upload an IELTS Reading PDF, check what was detected, add answers, save. */
+export function PdfImporter() {
+  const router = useRouter();
+  const [stage, setStage] = useState<"pick" | "reading" | "review">("pick");
+  const [fileName, setFileName] = useState("");
+  const [title, setTitle] = useState("");
+  const [level, setLevel] = useState("medium");
+  const [status, setStatus] = useState<"draft" | "published">("draft");
+  const [makeMock, setMakeMock] = useState(true);
+  const [passages, setPassages] = useState<DraftPassage[]>([]);
+  const [warnings, setWarnings] = useState<string[]>([]);
+  const [key, setKey] = useState("");
+  const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [saving, startSave] = useTransition();
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) { setMsg({ tone: "error", text: "Please choose a PDF file." }); return; }
+    if (file.size > 25 * 1024 * 1024) { setMsg({ tone: "error", text: "The PDF is larger than 25 MB." }); return; }
+    setMsg(null); setStage("reading"); setFileName(file.name);
+    try {
+      const { extractPdfLines } = await import("@/lib/portal/pdf-extract");
+      const draft = parseReadingPdf(await extractPdfLines(file));
+      setTitle(draft.title); setPassages(draft.passages); setWarnings(draft.warnings); setStage("review");
+    } catch (e) {
+      console.error(e);
+      setMsg({ tone: "error", text: "Could not read this PDF. If it is a scanned image, it has no text to detect." });
+      setStage("pick");
+    }
+  };
+
+  const updateQ = (pi: number, qi: number, patch: Partial<DraftQuestion>) =>
+    setPassages((ps) => ps.map((p, i) => (i !== pi ? p : { ...p, questions: p.questions.map((q, j) => (j === qi ? { ...q, ...patch } : q)) })));
+  const updateP = (pi: number, patch: Partial<DraftPassage>) => setPassages((ps) => ps.map((p, i) => (i === pi ? { ...p, ...patch } : p)));
+
+  const applyKey = () => {
+    const map = parseAnswerKey(key);
+    let n = 0;
+    setPassages((ps) => ps.map((p) => ({ ...p, questions: p.questions.map((q) => { const a = map.get(q.number); if (a) { n++; return { ...q, answer: a }; } return q; }) })));
+    setMsg({ tone: map.size ? "ok" : "error", text: map.size ? `Answers filled for ${map.size} question numbers.` : "No answers found. Write one per line, like: 1 TRUE" });
+    void n;
+  };
+
+  const total = passages.reduce((a, p) => a + p.questions.length, 0);
+  const missing = passages.reduce((a, p) => a + p.questions.filter((q) => q.type !== "speaking_question" && !q.answer.trim()).length, 0);
+
+  const save = () => startSave(async () => {
+    setMsg(null);
+    const r = await importReadingTest({ title, level, status, makeMock, passages });
+    if (r.error) { setMsg({ tone: "error", text: r.error }); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    router.push(r.href ?? "/admin/practice_sets");
+  });
+
+  if (stage !== "review") {
+    return (
+      <div className="space-y-4">
+        {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
+        <label className={`flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed p-8 text-center transition ${stage === "reading" ? "border-indigo-300 bg-indigo-50" : "border-slate-300 bg-white hover:border-indigo-400 hover:bg-indigo-50/40"}`}>
+          <input type="file" accept="application/pdf,.pdf" className="sr-only" disabled={stage === "reading"} onChange={(e) => onFile(e.target.files?.[0])} />
+          {stage === "reading" ? <Loader2 size={40} className="animate-spin text-indigo-600" aria-hidden /> : <FileUp size={40} className="text-indigo-600" aria-hidden />}
+          <span className="text-lg font-bold">{stage === "reading" ? `Reading ${fileName}…` : "Choose an IELTS Reading PDF"}</span>
+          <span className="max-w-lg text-sm text-slate-600">Passages (“Passage 1 / Reading Passage 1”), question groups (“Questions 1–7”), question types and options are detected automatically. You check the result and add the answers before saving.</span>
+        </label>
+        <p className="text-xs text-slate-500">Only upload material your academy owns or has permission to use.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
+        <CheckCircle2 size={22} aria-hidden />
+        <p className="flex-1 font-semibold">Found {passages.length} passage{passages.length === 1 ? "" : "s"} and {total} questions in {fileName}.</p>
+        <button type="button" className={btnGhost} onClick={() => { setStage("pick"); setPassages([]); }}>Choose another PDF</button>
+      </div>
+      {warnings.length > 0 && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="mb-1 flex items-center gap-2 font-bold"><AlertTriangle size={16} aria-hidden /> Please check</p>
+          <ul className="list-disc pl-5">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+        </div>
+      )}
+
+      <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
+        <label className={`${label} sm:col-span-2`}>Test title
+          <input className={`${field} mt-1`} value={title} maxLength={150} onChange={(e) => setTitle(e.target.value)} />
+        </label>
+        <label className={label}>Difficulty
+          <select className={`${field} mt-1`} value={level} onChange={(e) => setLevel(e.target.value)}>
+            <option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
+          </select>
+        </label>
+        <label className={label}>Save as
+          <select className={`${field} mt-1`} value={status} onChange={(e) => setStatus(e.target.value as "draft" | "published")}>
+            <option value="draft">Draft (hidden)</option><option value="published">Published (students see it)</option>
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-sm font-medium text-slate-700 sm:col-span-2 lg:col-span-4">
+          <input type="checkbox" className="h-4 w-4 accent-indigo-700" checked={makeMock} onChange={(e) => setMakeMock(e.target.checked)} />
+          Also create a sectional Reading mock test with these passages (shown first in Mock Tests → Sectional → Reading)
+        </label>
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 className="flex items-center gap-2 font-bold"><KeyRound size={18} aria-hidden /> Answer key</h2>
+        <p className="mt-1 text-sm text-slate-600">The PDF has no answers. Paste them here (one per line, e.g. <code className="rounded bg-slate-100 px-1">1 TRUE</code>, <code className="rounded bg-slate-100 px-1">8 cow dung</code>, <code className="rounded bg-slate-100 px-1">27 G</code>) and press Fill — or type each answer below. Spelling variants: <code className="rounded bg-slate-100 px-1">colour / color</code>.</p>
+        <textarea className={`${field} mt-2 font-mono`} rows={5} value={key} onChange={(e) => setKey(e.target.value)} placeholder={"1 TRUE\n2 FALSE\n3 NOT GIVEN"} />
+        <button type="button" onClick={applyKey} className={`${btnGhost} mt-2`}>Fill answers</button>
+      </section>
+
+      {passages.map((p, pi) => (
+        <section key={pi} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-emerald-50 to-white p-4">
+            <span className="rounded-lg bg-emerald-600 px-2.5 py-1 text-sm font-bold text-white">Passage {p.part}</span>
+            <input className={`${field} min-w-[16rem] flex-1 font-semibold`} value={p.title} onChange={(e) => updateP(pi, { title: e.target.value })} aria-label="Passage title" />
+            <span className="text-sm text-slate-500">{p.paragraphs.length} paragraphs · {p.questions.length} questions</span>
+          </div>
+          <div className="grid gap-5 p-4 lg:grid-cols-2">
+            <label className={label}>Passage text (blank line between paragraphs)
+              <textarea className={`${field} mt-1 min-h-[28rem] font-normal leading-7`} value={p.paragraphs.join("\n\n")}
+                onChange={(e) => updateP(pi, { paragraphs: e.target.value.split(/\n\s*\n/).map((x) => x.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean) })} />
+            </label>
+            <div className="max-h-[34rem] space-y-3 overflow-y-auto pr-1">
+              {p.questions.map((q, qi) => {
+                const head = qi === 0 || p.questions[qi - 1].group !== q.group ? q.group : null;
+                const needsOptions = QUESTION_TYPES[q.type]?.options;
+                return (
+                  <div key={qi}>
+                    {head && <p className="mb-2 rounded-lg bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-900">{head}</p>}
+                    <div className={`rounded-xl border p-3 ${q.answer.trim() ? "border-slate-200" : "border-amber-300 bg-amber-50/40"}`}>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-slate-900 px-1.5 text-sm font-bold text-white">{q.number}</span>
+                        <select className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-sm" value={q.type} aria-label={`Type of question ${q.number}`}
+                          onChange={(e) => updateQ(pi, qi, { type: e.target.value as QuestionType })}>
+                          {QUESTION_TYPE_KEYS.map((k) => <option key={k} value={k}>{QUESTION_TYPES[k].label}</option>)}
+                        </select>
+                        <input className="min-h-9 min-w-[8rem] flex-1 rounded-lg border border-slate-300 px-2 text-sm font-semibold" placeholder="Answer" value={q.answer}
+                          aria-label={`Answer for question ${q.number}`} onChange={(e) => updateQ(pi, qi, { answer: e.target.value })} />
+                        <button type="button" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label={`Remove question ${q.number}`}
+                          onClick={() => setPassages((ps) => ps.map((x, i) => (i !== pi ? x : { ...x, questions: x.questions.filter((_, j) => j !== qi) })))}><Trash2 size={15} /></button>
+                      </div>
+                      <textarea className={`${field} mt-2 text-sm`} rows={2} value={q.prompt} onChange={(e) => updateQ(pi, qi, { prompt: e.target.value })} aria-label={`Question ${q.number}`} />
+                      {needsOptions && (
+                        <textarea className={`${field} mt-2 font-mono text-xs`} rows={Math.min(8, Math.max(3, q.options.length))} value={optsToText(q.options)}
+                          onChange={(e) => updateQ(pi, qi, { options: textToOpts(e.target.value) })} aria-label={`Options for question ${q.number}`} />
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      ))}
+
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur">
+        <p className="flex-1 text-sm text-slate-600">{missing ? <><b className="text-amber-700">{missing} answers missing.</b> You can save as draft and add them later.</> : <b className="text-emerald-700">All answers added.</b>}</p>
+        <button type="button" disabled={saving} onClick={save} className={`${btn} px-7`}>
+          {saving ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Save size={16} aria-hidden />} Save to the website
+        </button>
+      </div>
+    </div>
+  );
+}
