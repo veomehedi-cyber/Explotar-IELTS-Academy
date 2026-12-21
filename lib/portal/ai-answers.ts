@@ -5,7 +5,28 @@ import type { DraftPassage } from "./pdf-import";
  * Needs GEMINI_API_KEY in the server environment (Vercel → Settings → Environment Variables).
  * Each passage is sent separately (in parallel) so a full test finishes well inside the time limit.
  */
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const API = "https://generativelanguage.googleapis.com/v1beta";
+const key = () => process.env.GEMINI_API_KEY ?? "";
+let chosen: string | null = process.env.GEMINI_MODEL || null;
+
+/** Picks the newest available "flash" model (fast and cheap), so retired model names never break this. */
+async function pickModel(): Promise<string> {
+  if (chosen) return chosen;
+  const res = await fetch(`${API}/models?pageSize=200`, { headers: { "x-goog-api-key": key() }, cache: "no-store" });
+  if (!res.ok) throw new Error(res.status === 400 || res.status === 403 ? "The Gemini API key is not valid." : `Gemini error ${res.status}.`);
+  const { models = [] } = (await res.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
+  const names = models
+    .filter((m) => m.supportedGenerationMethods?.includes("generateContent"))
+    .map((m) => m.name.replace(/^models\//, ""))
+    .filter((n) => /^gemini-[\d.]+-flash/.test(n) && !/(lite|image|tts|audio|live|thinking|exp|preview)/.test(n));
+  const ver = (n: string) => parseFloat(n.match(/^gemini-([\d.]+)/)?.[1] ?? "0");
+  names.sort((a, b) => ver(b) - ver(a) || a.length - b.length);
+  const anyFlash = models.map((m) => m.name.replace(/^models\//, "")).filter((n) => n.includes("flash") && models.find((m) => m.name.endsWith(n))?.supportedGenerationMethods?.includes("generateContent"));
+  chosen = names[0] ?? anyFlash[0] ?? null;
+  if (!chosen) throw new Error("No Gemini model is available for this key.");
+  return chosen;
+}
+export const currentModel = () => chosen;
 
 export const aiAnswersReady = () => Boolean(process.env.GEMINI_API_KEY);
 
@@ -30,10 +51,11 @@ function passagePrompt(p: DraftPassage): string {
   return `${RULES}\n\nPASSAGE ${p.part}: ${p.title}\n${paras}\n\nQUESTIONS\n${qs}`;
 }
 
-async function askGemini(prompt: string): Promise<{ number: number; answer: string }[]> {
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+async function askGemini(prompt: string, retry = true): Promise<{ number: number; answer: string }[]> {
+  const model = await pickModel();
+  const res = await fetch(`${API}/models/${model}:generateContent`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY ?? "" },
+    headers: { "content-type": "application/json", "x-goog-api-key": key() },
     body: JSON.stringify({
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
@@ -52,6 +74,7 @@ async function askGemini(prompt: string): Promise<{ number: number; answer: stri
     const body = await res.text().catch(() => "");
     if (res.status === 400 && /API key/i.test(body)) throw new Error("The Gemini API key is not valid.");
     if (res.status === 403) throw new Error("The Gemini API key is not allowed to use this model.");
+    if (res.status === 404 && retry) { chosen = null; process.env.GEMINI_MODEL = ""; return askGemini(prompt, false); }
     if (res.status === 429) throw new Error("Gemini limit reached for now. Try again in a minute.");
     throw new Error(`Gemini error ${res.status}.`);
   }

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { aiAnswersReady, generateAnswers } from "@/lib/portal/ai-answers";
+import { aiAnswersReady, currentModel, generateAnswers } from "@/lib/portal/ai-answers";
 
 // TEMPORARY self-test of automatic answers (removed after checking). Needs a secret token.
 export const dynamic = "force-dynamic";
@@ -27,8 +27,8 @@ export async function GET(req: Request) {
         { number: 5, type: "mcq_single", prompt: "Most of the tea is", options: [{ id: "A", label: "sent to Britain" }, { id: "B", label: "drunk in Bangladesh" }, { id: "C", label: "sold to tourists" }], answer: "", group: "Question 5: Choose the correct letter, A, B or C." },
       ],
     }]);
-    return NextResponse.json({ ready: true, answers });
+    return NextResponse.json({ ready: true, model: currentModel(), answers });
   } catch (e) {
-    return NextResponse.json({ ready: true, error: e instanceof Error ? e.message : "failed" });
+    return NextResponse.json({ ready: true, model: currentModel(), error: e instanceof Error ? e.message : "failed" });
   }
 }
