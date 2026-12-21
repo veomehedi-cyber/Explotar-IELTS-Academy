@@ -5,6 +5,7 @@ import { ExamCountdown } from "@/components/mock-portal/exam-countdown";
 import { requirePortal } from "@/lib/auth/session";
 import { accessLabel } from "@/lib/portal/access";
 import { getPortalSettings } from "@/lib/portal/settings-load";
+import { VOCAB_COLUMNS, wordsForDay, type VocabCard } from "@/lib/portal/vocab";
 
 export const metadata = { title: "Dashboard" };
 
@@ -31,14 +32,18 @@ export default async function PortalDashboard() {
   const { user, profile, supabase } = await requirePortal("/mock-test");
   const name = profile?.full_name?.split(" ")[0] || user.email?.split("@")[0] || "Student";
   const settings = await getPortalSettings();
+  const on = (href: string) => settings.sections[href.split("/")[2]] !== false;
   const { data: last5 } = await supabase.from("portal_attempts").select("listening_band, reading_band, writing_band, speaking_band, overall_band")
     .eq("profile_id", user.id).eq("kind", "mock").eq("status", "submitted").order("submitted_at", { ascending: false }).limit(5);
   const avg = (k: "listening_band" | "reading_band" | "writing_band" | "speaking_band" | "overall_band") => {
     const v = (last5 ?? []).map((r) => r[k]).filter((x): x is number => x != null).map(Number);
     return v.length ? (Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 2) / 2).toFixed(1) : "—";
   };
+  const { data: vocabAll } = on("/mock-test/vocabulary")
+    ? await supabase.from("vocab_words").select(VOCAB_COLUMNS).eq("status", "published").order("sort_order").order("word").returns<VocabCard[]>()
+    : { data: [] as VocabCard[] };
+  const wotd = wordsForDay(vocabAll ?? [])[0];
   const bandKey = { Listening: "listening_band", Reading: "reading_band", Writing: "writing_band", Speaking: "speaking_band", Overall: "overall_band" } as const;
-  const on = (href: string) => settings.sections[href.split("/")[2]] !== false;
   const { data: plan } = profile?.plan_id
     ? await supabase.from("plans").select("name, plan_type").eq("id", profile.plan_id).maybeSingle()
     : { data: null };
@@ -113,6 +118,22 @@ export default async function PortalDashboard() {
           </div>
         </section>
       </div>
+
+      {wotd && (
+        <section className={card} aria-labelledby="wotd">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="wotd" className="text-lg font-bold">Word of the day</h2>
+            <Link href="/mock-test/vocabulary" className="text-sm font-semibold text-primary">Today&apos;s 10 words →</Link>
+          </div>
+          <div className="mt-3 rounded-2xl border-t-4 border-primary bg-rose-50/50 p-5 dark:bg-slate-800">
+            <p className="flex flex-wrap items-baseline gap-x-3"><span className="text-3xl font-bold">{wotd.word}</span><span className="font-mono text-slate-500">{wotd.ipa}</span>
+              {wotd.topic && <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-900">{wotd.topic}</span>}</p>
+            {wotd.meaning && <p className="mt-2 text-slate-700 dark:text-slate-300">{wotd.meaning}</p>}
+            <p className="mt-1 font-bangla text-lg font-semibold text-primary">{wotd.bangla}</p>
+            {wotd.example && <p className="mt-2 italic text-slate-600 dark:text-slate-400">“{wotd.example}”</p>}
+          </div>
+        </section>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         {on("/mock-test/practice") && <Link href="/mock-test/practice" className={`${card} group flex items-center gap-4`}>
