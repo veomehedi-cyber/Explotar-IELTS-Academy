@@ -20,7 +20,7 @@ export default async function PracticeHub({ searchParams }: { searchParams: { er
   const edit = isEditMode(profile?.role);
   if ((await getPortalSettings()).sections.practice === false) redirect("/mock-test");
   const [{ data: sets }, { data: done }] = await Promise.all([
-    edit ? supabase.from("practice_sets").select("id, skill, part").neq("status", "archived") : supabase.from("practice_sets").select("id, skill, part").eq("status", "published"),
+    edit ? supabase.from("practice_sets").select("id, skill, part").neq("status", "archived").or("source.is.null,source.neq.Imported PDF") : supabase.from("practice_sets").select("id, skill, part").eq("status", "published").or("source.is.null,source.neq.Imported PDF"),
     supabase.from("portal_attempts").select("set_id").eq("profile_id", user.id).eq("kind", "practice").eq("status", "submitted"),
   ]);
   const doneIds = new Set((done ?? []).map((d) => d.set_id));

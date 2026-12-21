@@ -8,20 +8,36 @@ export const metadata = { title: "Result report" };
 
 type Attempt = { id: string; kind: string; status: string; submitted_at: string | null; answers: Record<string, string | string[]>; writing: Record<string, string>;
   results: Record<string, boolean> | null; listening_correct: number | null; listening_total: number | null; reading_correct: number | null; reading_total: number | null;
-  listening_band: number | null; reading_band: number | null; writing_band: number | null; speaking_band: number | null; overall_band: number | null; profile_id: string };
+  listening_band: number | null; reading_band: number | null; writing_band: number | null; speaking_band: number | null; overall_band: number | null; profile_id: string;
+  mock_id: string | null; marked_at: string | null; teacher_keys: Record<string, string> | null };
 
 export default async function ResultReport({ params, searchParams }: { params: { id: string }; searchParams: { only?: string } }) {
   const { supabase } = await requirePortal(`/mock-test/results/${params.id}`);
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
   const { data: a } = await supabase.from("portal_attempts").select("*").eq("id", params.id).maybeSingle<Attempt>();
   if (!a || a.status !== "submitted") notFound();
+  // Tests uploaded as PDF are marked by a teacher: nothing to show until then.
+  const manual = a.kind === "mock" && a.mock_id
+    ? Boolean((await supabase.from("portal_mock_tests").select("manual_marking").eq("id", a.mock_id).maybeSingle()).data?.manual_marking) : false;
+  if (manual && !a.marked_at) {
+    return (
+      <div className="mx-auto max-w-xl space-y-4 py-10 text-center">
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-3xl" aria-hidden>⏳</span>
+        <h1 className="text-2xl font-bold">Submitted — waiting for your teacher</h1>
+        <p className="text-slate-600">Your answers have been sent. A teacher will check them, and your result (how many are right and wrong) will appear here.</p>
+        <Link href="/mock-test/results" className="inline-flex min-h-11 items-center rounded-full bg-indigo-950 px-6 font-semibold text-white">My results</Link>
+      </div>
+    );
+  }
   // The paper RPC is for the owner; it gives sets and questions (no answers). Keys come from portal_result.
   const [{ data: paperData }, { data: res }] = await Promise.all([
     supabase.rpc("portal_attempt_paper", { p_attempt: params.id }),
     supabase.rpc("portal_result", { p_attempt: params.id }),
   ]);
   const paper = paperData as Paper | null;
-  const keys = (res as { keys: Record<string, { answers: string[]; explanation: string | null }> | null } | null)?.keys ?? null;
+  const keys = manual
+    ? Object.fromEntries(Object.entries(a.teacher_keys ?? {}).map(([k, v]) => [k, { answers: [v], explanation: null as string | null }]))
+    : (res as { keys: Record<string, { answers: string[]; explanation: string | null }> | null } | null)?.keys ?? null;
   const sets = paper?.sets ?? [];
   const title = paper?.mock?.title ?? sets[0]?.title ?? "Result";
   const show = (v: string | string[] | undefined) => (Array.isArray(v) ? v.join(", ") : v) || "";

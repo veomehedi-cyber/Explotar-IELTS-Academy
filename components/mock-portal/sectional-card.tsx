@@ -15,11 +15,13 @@ const THEME: Record<Skill, { grad: string; soft: string; text: string; bar: stri
 const LEVEL_DOT = { easy: "bg-emerald-400", medium: "bg-amber-400", hard: "bg-rose-400" } as Record<string, string>;
 
 /** A sectional test card: take the whole timed section, or practise one part untimed. */
-export function SectionalCard({ index, id, title, skill, level, minutes, parts, best, locked, inProgress, attemptsLeft, admin }: {
+export function SectionalCard({ index, id, title, skill, level, minutes, parts, best, locked, inProgress, attemptsLeft, admin, noPractice = false }: {
   index: number; id: string; title: string; skill: Skill; level: string; minutes: number; parts: SectionalPart[];
   best: SectionalBest; locked: boolean; inProgress: boolean; attemptsLeft: number | null;
   /** Admin edit mode: the test's status and whether it can be published from here. */
   admin?: { status: string; back: string; canPublish: boolean };
+  /** Teacher-marked tests: whole test only (parts can't be practised alone). */
+  noPractice?: boolean;
 }) {
   const status = admin?.status;
   const t = THEME[skill];
@@ -72,7 +74,7 @@ export function SectionalCard({ index, id, title, skill, level, minutes, parts, 
           ) : (
             <>
               <StartButton kind="mock" id={id} label={inProgress ? "Resume test" : "Take test"} tone="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900" />
-              {parts.length > 0 && (
+              {parts.length > 0 && !noPractice && (
                 <details className="group/p rounded-xl ring-1 ring-slate-200 dark:ring-slate-700">
                   <summary className={`no-marker flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-xl text-sm font-semibold ${t.text} hover:bg-slate-50 dark:hover:bg-slate-800 [&::-webkit-details-marker]:hidden`}>
                     Practice a {PART_LABEL[skill].toLowerCase()} <ChevronDown size={16} className="transition group-open/p:rotate-180" aria-hidden />
