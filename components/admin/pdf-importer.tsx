@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, FileUp, KeyRound, Loader2, Send, Trash2 } from "lucide-react";
-import { importReadingTest } from "@/app/admin/mock-portal-actions";
+import { AlertTriangle, CheckCircle2, FileUp, KeyRound, Loader2, Send, Sparkles, Trash2 } from "lucide-react";
+import { autoAnswers, importReadingTest } from "@/app/admin/mock-portal-actions";
 import { parseAnswerKey, parseReadingPdf, type DraftPassage, type DraftQuestion } from "@/lib/portal/pdf-import";
 import { QUESTION_TYPE_KEYS, QUESTION_TYPES, type QuestionType } from "@/lib/portal/questions";
 import { btn, btnGhost, field, Notice } from "./ui";
@@ -31,6 +31,24 @@ export function PdfImporter({ afterSave }: { afterSave?: string } = {}) {
   const [key, setKey] = useState("");
   const [msg, setMsg] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [saving, startSave] = useTransition();
+  // Answers found automatically (Gemini reads the passages).
+  const [ai, setAi] = useState<{ state: "idle" | "working" | "done" | "error"; text?: string }>({ state: "idle" });
+  const [aiNums, setAiNums] = useState<Set<number>>(new Set());
+  const runAi = async (ps: DraftPassage[]) => {
+    setAi({ state: "working" });
+    const r = await autoAnswers(ps).catch(() => ({ error: "Could not reach the answer service.", answers: undefined }));
+    if (r.error || !r.answers) { setAi({ state: "error", text: r.error }); return; }
+    const got = r.answers;
+    const filled = new Set<number>();
+    setPassages((cur) => cur.map((p) => ({ ...p, questions: p.questions.map((q) => {
+      const a = got[q.number];
+      if (!a || q.answer.trim() || q.type === "speaking_question") return q;
+      filled.add(q.number);
+      return { ...q, answer: a };
+    }) })));
+    setAiNums(new Set(Object.keys(got).map(Number)));
+    setAi({ state: "done", text: `${Object.keys(got).length} answers found automatically.` });
+  };
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
@@ -41,6 +59,8 @@ export function PdfImporter({ afterSave }: { afterSave?: string } = {}) {
       const { extractPdfLines } = await import("@/lib/portal/pdf-extract");
       const draft = parseReadingPdf(await extractPdfLines(file));
       setTitle(draft.title); setPassages(draft.passages); setWarnings(draft.warnings); setStage("review");
+      setAiNums(new Set());
+      if (draft.passages.some((p) => p.questions.length)) void runAi(draft.passages);
     } catch (e) {
       console.error(e);
       setMsg({ tone: "error", text: "Could not read this PDF. If it is a scanned image, it has no text to detect." });
@@ -66,6 +86,7 @@ export function PdfImporter({ afterSave }: { afterSave?: string } = {}) {
   const problems = (title.trim() ? 0 : 1) + passages.reduce((a, p) => a + (p.title.trim() ? 0 : 1) + (p.paragraphs.length ? 0 : 1) + p.questions.filter(qBad).length, 0);
 
   const publish = () => {
+    if (ai.state === "working") { setMsg({ tone: "error", text: "Wait a moment — the answers are still being found." }); return; }
     if (problems) {
       setMsg({ tone: "error", text: `${problems} thing${problems === 1 ? "" : "s"} still to fill in — they are marked in red.` });
       document.querySelector("[data-missing]")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -89,7 +110,7 @@ export function PdfImporter({ afterSave }: { afterSave?: string } = {}) {
           <input type="file" accept="application/pdf,.pdf" className="sr-only" disabled={stage === "reading"} onChange={(e) => onFile(e.target.files?.[0])} />
           {stage === "reading" ? <Loader2 size={40} className="animate-spin text-indigo-600" aria-hidden /> : <FileUp size={40} className="text-indigo-600" aria-hidden />}
           <span className="text-lg font-bold">{stage === "reading" ? `Reading ${fileName}…` : "Choose an IELTS Reading PDF"}</span>
-          <span className="max-w-lg text-sm text-slate-600">Passages (“Passage 1 / Reading Passage 1”), question groups (“Questions 1–7”), question types and options are detected automatically. You check the result and add the answers before saving.</span>
+          <span className="max-w-lg text-sm text-slate-600">Passages (“Passage 1 / Reading Passage 1”), question groups (“Questions 1–7”), question types and options are detected automatically. The answers are found automatically; you check and Publish.</span>
         </label>
         <p className="text-xs text-slate-500">Only upload material your academy owns or has permission to use.</p>
       </div>
@@ -123,8 +144,21 @@ export function PdfImporter({ afterSave }: { afterSave?: string } = {}) {
         </label>
       </section>
 
+      <section className={`flex flex-wrap items-center gap-3 rounded-2xl border p-4 ${ai.state === "error" ? "border-rose-200 bg-rose-50 text-rose-800" : ai.state === "done" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-indigo-200 bg-indigo-50 text-indigo-950"}`}>
+        {ai.state === "working" ? <Loader2 size={20} className="animate-spin" aria-hidden /> : <Sparkles size={20} aria-hidden />}
+        <p className="min-w-0 flex-1 text-sm" aria-live="polite">
+          {ai.state === "working" && <b>Reading the passages and finding the answers automatically… (about 10–30 seconds)</b>}
+          {ai.state === "done" && <><b>{ai.text}</b> They are marked <span className="rounded bg-violet-100 px-1 text-xs font-bold text-violet-700">AI</span> — have a quick look, then Publish.</>}
+          {ai.state === "error" && <><b>Automatic answers didn&apos;t work.</b> {ai.text}</>}
+          {ai.state === "idle" && <b>Answers can be found automatically from the passages.</b>}
+        </p>
+        <button type="button" disabled={ai.state === "working" || !passages.length} onClick={() => runAi(passages)} className={`${btnGhost} bg-white`}>
+          <Sparkles size={15} aria-hidden /> {ai.state === "idle" ? "Find answers" : "Find again"}
+        </button>
+      </section>
+
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="flex items-center gap-2 font-bold"><KeyRound size={18} aria-hidden /> Answer key</h2>
+        <h2 className="flex items-center gap-2 font-bold"><KeyRound size={18} aria-hidden /> Answer key (optional)</h2>
         <p className="mt-1 text-sm text-slate-600">The PDF has no answers. Paste them here (one per line, e.g. <code className="rounded bg-slate-100 px-1">1 TRUE</code>, <code className="rounded bg-slate-100 px-1">8 cow dung</code>, <code className="rounded bg-slate-100 px-1">27 G</code>) and press Fill — or type each answer below. Spelling variants: <code className="rounded bg-slate-100 px-1">colour / color</code>.</p>
         <textarea className={`${field} mt-2 font-mono`} rows={5} value={key} onChange={(e) => setKey(e.target.value)} placeholder={"1 TRUE\n2 FALSE\n3 NOT GIVEN"} />
         <button type="button" onClick={applyKey} className={`${btnGhost} mt-2`}>Fill answers</button>
@@ -158,6 +192,7 @@ export function PdfImporter({ afterSave }: { afterSave?: string } = {}) {
                         </select>
                         <input className={`min-h-9 min-w-[8rem] flex-1 rounded-lg border px-2 text-sm font-semibold ${q.type !== "speaking_question" && !q.answer.trim() ? "border-rose-500 bg-white placeholder:text-rose-500" : "border-slate-300"}`} placeholder="Fill in the answer" value={q.answer}
                           aria-label={`Answer for question ${q.number}`} onChange={(e) => updateQ(pi, qi, { answer: e.target.value })} />
+                        {aiNums.has(q.number) && q.answer.trim() && <span className="rounded bg-violet-100 px-1.5 py-0.5 text-xs font-bold text-violet-700" title="Found automatically">AI</span>}
                         <button type="button" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label={`Remove question ${q.number}`}
                           onClick={() => setPassages((ps) => ps.map((x, i) => (i !== pi ? x : { ...x, questions: x.questions.filter((_, j) => j !== qi) })))}><Trash2 size={15} /></button>
                       </div>
