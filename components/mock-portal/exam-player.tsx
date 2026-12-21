@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Clock, Flag, Headphones, Loader2, MoveHorizontal, Pause, Play, Send, Volume2 } from "lucide-react";
+import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
+import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Clock, Flag, Headphones, Loader2, LogOut, Minus, MoveHorizontal, Pause, Play, Plus, Send, Volume2 } from "lucide-react";
 import { saveAttempt, submitAttempt } from "@/app/mock-test/attempt-actions";
 import {
   countWords, PART_LABEL, SKILL_COLOR, SKILL_LABEL, SKILLS,
@@ -228,6 +230,23 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
     window.addEventListener("pointerup", up);
   };
   const key = (k: string) => `att:${attempt.id}:${k}`;
+  // Exam mode is drawn over the whole window (outside the site/portal headers) so the test gets
+  // all the space; it has its own text size control, kept per device.
+  const router = useRouter();
+  const [mounted, setMounted] = useState(false);
+  const [fs, setFs] = useState(100);
+  useEffect(() => {
+    setMounted(true);
+    try { const v = Number(localStorage.getItem("exam:text")); if (v >= 80 && v <= 140) setFs(v); } catch { /* storage blocked */ }
+  }, []);
+  const changeFs = (v: number) => { const n = Math.min(140, Math.max(80, v)); setFs(n); try { localStorage.setItem("exam:text", String(n)); } catch { /* storage blocked */ } };
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (!started) return;
+    const el = document.documentElement; const prev = el.style.overflow;
+    el.style.overflow = "hidden";
+    return () => { el.style.overflow = prev; };
+  }, [started]);
 
   // Restore where the student was (same device).
   useEffect(() => {
@@ -335,36 +354,93 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
     );
   }
 
-  return (
-    <div className="space-y-4">
-      {/* Exam bar */}
-      <div className="sticky top-[124px] z-30 flex flex-wrap items-center gap-3 rounded-2xl bg-indigo-950 px-4 py-2.5 text-white shadow-lg lg:top-[136px]">
-        <span className={`h-3 w-3 rounded-full ${SKILL_COLOR[current.skill]}`} aria-hidden />
-        <p className="min-w-0 flex-1 truncate font-semibold">
-          {mock ? `${mock.title} · ` : ""}{SKILL_LABEL[current.skill]}
-          {sections.length > 1 && <span className="ml-2 text-sm font-normal text-white/60">Section {sec + 1} of {sections.length}</span>}
-        </p>
-        {sectionQs.length > 0 && <span className="text-sm text-white/80">{answered}/{sectionQs.length} answered</span>}
-        <span className="text-xs text-white/60" aria-live="polite">{saving === "saving" ? "Saving…" : saving === "saved" ? "Saved" : saving === "error" ? "Not saved — check internet" : ""}</span>
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-lg font-bold tabular-nums ${left !== null && left < 300 ? "bg-rose-500" : "bg-white/10"}`}>
+  const sectionBody = (
+    <section className={`space-y-5 ${is("reading") ? "p-5 lg:p-7" : "mx-auto max-w-4xl p-5 sm:p-8"}`} style={{ zoom: fs / 100 }}>
+      {!is("reading") && <h2 className="text-xl font-bold">{PART_LABEL[current.skill]} {set.part}{set.title ? ` · ${set.title}` : ""}</h2>}
+      {set.instructions && <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{set.instructions}</p>}
+      {is("listening") && <ListeningAudio set={set} once={Boolean(mock?.audio_once)} storageKey={key(`played:${set.id}`)} />}
+
+      {(is("writing") || is("speaking")) && set.prompt && (
+        <div className="rich-content rounded-xl bg-slate-50 p-4 leading-7 dark:bg-slate-800" dangerouslySetInnerHTML={{ __html: set.prompt }} />
+      )}
+      {set.image_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={set.image_url} alt={`${PART_LABEL[current.skill]} ${set.part} chart or diagram`} className="max-h-[420px] w-auto rounded-xl border border-slate-200 bg-white" />
+      )}
+
+      {is("writing") ? (
+        <div>
+          <textarea value={writing[set.id] ?? ""} onChange={(e) => setWriting((w) => ({ ...w, [set.id]: e.target.value }))}
+            rows={16} spellCheck={false} aria-label={`Your answer for ${PART_LABEL.writing} ${set.part}`}
+            className="w-full rounded-xl border border-slate-300 p-4 text-base leading-7 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800" />
+          <p className={`mt-1 text-sm font-semibold ${set.min_words && countWords(writing[set.id] ?? "") < set.min_words ? "text-amber-600" : "text-emerald-600"}`}>
+            {countWords(writing[set.id] ?? "")} words{set.min_words ? ` · at least ${set.min_words}` : ""}{set.word_range ? ` · ${set.word_range}` : ""}
+          </p>
+        </div>
+      ) : (
+        <QuestionList qs={set.questions} answers={answers} setAnswer={setAnswer} />
+      )}
+      {is("speaking") && (
+        <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-900">Practise answering aloud. Your teacher takes the Speaking test live and gives your band.</p>
+      )}
+    </section>
+  );
+
+  const leave = async () => {
+    if (!confirm("Leave the test for now? Your answers are saved and you can resume later.")) return;
+    setLeaving(true);
+    await saveAttempt(attempt.id, answers, writing).catch(() => null);
+    router.push(mock ? "/mock-test/mock-tests" : "/mock-test/practice");
+  };
+
+  if (!mounted) return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[90] flex flex-col bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      {/* Exam header */}
+      <header className="flex h-14 shrink-0 items-center gap-2 bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 px-3 text-white shadow-md sm:gap-3 sm:px-5">
+        <span className="hidden items-end gap-0.5 sm:flex" aria-hidden>
+          {["bg-sky-400", "bg-emerald-400", "bg-amber-400", "bg-pink-400"].map((c, i) => <span key={c} className={`w-1.5 rounded-sm ${c}`} style={{ height: `${10 + i * 4}px` }} />)}
+        </span>
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="truncate text-sm font-bold sm:text-base">{mock ? mock.title : set.title || "Practice"}</p>
+          <p className="truncate text-xs text-white/65">
+            <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${SKILL_COLOR[current.skill]}`} aria-hidden />
+            {SKILL_LABEL[current.skill]}{sections.length > 1 ? ` · Section ${sec + 1} of ${sections.length}` : ""}
+            <span className="ml-2" aria-live="polite">{saving === "saving" ? "· Saving…" : saving === "saved" ? "· Saved" : saving === "error" ? "· Not saved — check internet" : ""}</span>
+          </p>
+        </div>
+        {sectionQs.length > 0 && <span className="hidden rounded-full bg-white/10 px-3 py-1 text-sm font-semibold md:inline">{answered}/{sectionQs.length} answered</span>}
+        <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-base font-bold tabular-nums sm:text-lg ${left !== null && left < 300 ? "animate-pulse bg-rose-500" : "bg-white/10"}`}>
           <Clock size={16} aria-hidden />{left !== null ? mmss(left) : mmss(elapsed)}
         </span>
-      </div>
+        <div className="hidden items-center rounded-full bg-white/10 sm:flex" role="group" aria-label="Text size">
+          <button type="button" onClick={() => changeFs(fs - 10)} disabled={fs <= 80} aria-label="Smaller text" className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/15 disabled:opacity-40"><Minus size={14} /></button>
+          <button type="button" onClick={() => changeFs(100)} title="Reset text size" className="min-w-[2.75rem] text-xs font-bold">{fs}%</button>
+          <button type="button" onClick={() => changeFs(fs + 10)} disabled={fs >= 140} aria-label="Bigger text" className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/15 disabled:opacity-40"><Plus size={14} /></button>
+        </div>
+        <button type="button" onClick={leave} disabled={leaving} aria-label="Leave the test" title="Leave (answers are saved)"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-50">
+          {leaving ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />}
+        </button>
+      </header>
 
+      {error && <p role="alert" className="flex shrink-0 items-center gap-2 bg-rose-50 px-4 py-2 text-sm text-rose-800"><AlertTriangle size={16} aria-hidden /> {error}</p>}
 
-      {error && <p role="alert" className="flex items-center gap-2 rounded-xl bg-rose-50 p-3 text-rose-800"><AlertTriangle size={18} aria-hidden /> {error}</p>}
-
-      {/* Section body */}
+      {/* Section body: fills everything between the header and the navigator */}
       {is("reading") ? (
-        <>
-          <div className="rounded-2xl border border-slate-200 bg-white px-5 py-3 dark:border-slate-800 dark:bg-slate-900">
-            <p className="font-semibold">Read the text and answer {qRange(set.questions)}</p>
-            <p className="text-sm italic text-slate-500">You should spend about 20 minutes on {qRange(set.questions)}, which are based on Reading Passage {set.part} below.</p>
+        <main className="flex min-h-0 flex-1 flex-col max-lg:overflow-y-auto">
+          <div className="shrink-0 border-b border-slate-200 bg-white px-4 py-2 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
+            <p className="text-sm font-semibold">Read the text and answer {qRange(set.questions)}
+              <span className="hidden font-normal italic text-slate-500 md:inline"> — about 20 minutes, based on Reading Passage {set.part} below.</span></p>
           </div>
-          <div ref={splitBox} className="flex flex-col gap-4 lg:h-[calc(100vh-330px)] lg:min-h-[460px] lg:flex-row lg:gap-0">
-            <article style={{ flexBasis: `${split}%` }} className="min-w-0 shrink-0 grow-0 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-[1.02rem] leading-8 dark:border-slate-800 dark:bg-slate-900 max-lg:!basis-auto lg:p-7">
-              <h2 className="text-2xl font-bold leading-snug">{set.title}</h2>
-              {set.passage && <div className="rich-content mt-4" dangerouslySetInnerHTML={{ __html: set.passage }} />}
+          <div ref={splitBox} className="flex flex-col gap-3 p-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-0 lg:p-4">
+            <article style={{ flexBasis: `${split}%` }} className="min-w-0 shrink-0 grow-0 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 max-lg:!basis-auto lg:overflow-y-auto">
+              <div className="p-5 text-[1.02rem] leading-8 lg:p-8" style={{ zoom: fs / 100 }}>
+                <p className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Reading Passage {set.part}</p>
+                <h2 className="mt-1 text-2xl font-bold leading-snug">{set.title}</h2>
+                {set.passage && <div className="rich-content mt-4" dangerouslySetInnerHTML={{ __html: set.passage }} />}
+              </div>
             </article>
             <button type="button" aria-label="Drag to resize the passage and questions" onPointerDown={startDrag}
               className="group hidden w-5 shrink-0 cursor-col-resize items-center justify-center lg:flex">
@@ -372,75 +448,19 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
                 <MoveHorizontal size={14} aria-hidden />
               </span>
             </button>
-            <div ref={qPane} className="min-w-0 flex-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <section className="space-y-5 p-5 lg:p-7">
-          {!is("reading") && <h2 className="text-xl font-bold">{PART_LABEL[current.skill]} {set.part}{set.title ? ` · ${set.title}` : ""}</h2>}
-          {set.instructions && <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{set.instructions}</p>}
-          {is("listening") && <ListeningAudio set={set} once={Boolean(mock?.audio_once)} storageKey={key(`played:${set.id}`)} />}
-
-          {(is("writing") || is("speaking")) && set.prompt && (
-            <div className="rich-content rounded-xl bg-slate-50 p-4 leading-7 dark:bg-slate-800" dangerouslySetInnerHTML={{ __html: set.prompt }} />
-          )}
-          {set.image_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={set.image_url} alt={`${PART_LABEL[current.skill]} ${set.part} chart or diagram`} className="max-h-[420px] w-auto rounded-xl border border-slate-200 bg-white" />
-          )}
-
-          {is("writing") ? (
-            <div>
-              <textarea value={writing[set.id] ?? ""} onChange={(e) => setWriting((w) => ({ ...w, [set.id]: e.target.value }))}
-                rows={16} spellCheck={false} aria-label={`Your answer for ${PART_LABEL.writing} ${set.part}`}
-                className="w-full rounded-xl border border-slate-300 p-4 text-base leading-7 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800" />
-              <p className={`mt-1 text-sm font-semibold ${set.min_words && countWords(writing[set.id] ?? "") < set.min_words ? "text-amber-600" : "text-emerald-600"}`}>
-                {countWords(writing[set.id] ?? "")} words{set.min_words ? ` · at least ${set.min_words}` : ""}{set.word_range ? ` · ${set.word_range}` : ""}
-              </p>
-            </div>
-          ) : (
-            <QuestionList qs={set.questions} answers={answers} setAnswer={setAnswer} />
-          )}
-          {is("speaking") && (
-            <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-900">Practise answering aloud. Your teacher takes the Speaking test live and gives your band.</p>
-          )}
-        </section>
+            <div ref={qPane} className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:overflow-y-auto">
+              {sectionBody}
             </div>
           </div>
-        </>
+        </main>
       ) : (
-        <div ref={qPane}>
-        <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          {!is("reading") && <h2 className="text-xl font-bold">{PART_LABEL[current.skill]} {set.part}{set.title ? ` · ${set.title}` : ""}</h2>}
-          {set.instructions && <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{set.instructions}</p>}
-          {is("listening") && <ListeningAudio set={set} once={Boolean(mock?.audio_once)} storageKey={key(`played:${set.id}`)} />}
-
-          {(is("writing") || is("speaking")) && set.prompt && (
-            <div className="rich-content rounded-xl bg-slate-50 p-4 leading-7 dark:bg-slate-800" dangerouslySetInnerHTML={{ __html: set.prompt }} />
-          )}
-          {set.image_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={set.image_url} alt={`${PART_LABEL[current.skill]} ${set.part} chart or diagram`} className="max-h-[420px] w-auto rounded-xl border border-slate-200 bg-white" />
-          )}
-
-          {is("writing") ? (
-            <div>
-              <textarea value={writing[set.id] ?? ""} onChange={(e) => setWriting((w) => ({ ...w, [set.id]: e.target.value }))}
-                rows={16} spellCheck={false} aria-label={`Your answer for ${PART_LABEL.writing} ${set.part}`}
-                className="w-full rounded-xl border border-slate-300 p-4 text-base leading-7 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800" />
-              <p className={`mt-1 text-sm font-semibold ${set.min_words && countWords(writing[set.id] ?? "") < set.min_words ? "text-amber-600" : "text-emerald-600"}`}>
-                {countWords(writing[set.id] ?? "")} words{set.min_words ? ` · at least ${set.min_words}` : ""}{set.word_range ? ` · ${set.word_range}` : ""}
-              </p>
-            </div>
-          ) : (
-            <QuestionList qs={set.questions} answers={answers} setAnswer={setAnswer} />
-          )}
-          {is("speaking") && (
-            <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-900">Practise answering aloud. Your teacher takes the Speaking test live and gives your band.</p>
-          )}
-        </section>
-        </div>
+        <main ref={qPane} className="min-h-0 flex-1 overflow-y-auto bg-white dark:bg-slate-900">
+          {sectionBody}
+        </main>
       )}
 
       {/* Part navigator */}
-      <div className="sticky bottom-[64px] z-30 flex items-stretch gap-2 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-lg backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 lg:bottom-3">
+      <footer className="flex shrink-0 items-stretch gap-2 border-t border-slate-200 bg-white px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(15,23,42,0.06)] dark:border-slate-800 dark:bg-slate-900 sm:px-3">
         <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:thin]">
           {current.sets.map((ps, i) => {
             const qs = ps.questions.filter((q) => q.type !== "speaking_question");
@@ -479,8 +499,13 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
             <span className="hidden sm:inline">{lastSection ? "Submit" : "Finish section"}</span>
           </button>
         </div>
-      </div>
-      {submitting && <p className="flex items-center justify-center gap-2 text-sm text-slate-500"><CheckCircle2 size={16} /> Marking your answers…</p>}
-    </div>
+      </footer>
+      {submitting && (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm">
+          <p className="flex items-center gap-2 rounded-2xl bg-white px-5 py-4 font-semibold shadow-xl dark:bg-slate-900"><CheckCircle2 size={18} className="text-emerald-600" /> Marking your answers…</p>
+        </div>
+      )}
+    </div>,
+    document.body,
   );
 }
