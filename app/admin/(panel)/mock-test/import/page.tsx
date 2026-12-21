@@ -3,6 +3,8 @@ import { PdfImporter } from "@/components/admin/pdf-importer";
 import { requireAdmin } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
+// Automatic answers (Gemini) can take ~30 s.
+export const maxDuration = 60;
 export const metadata = { title: "Import a Reading PDF | Admin" };
 
 export default async function ImportPdfPage() {

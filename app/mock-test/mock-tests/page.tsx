@@ -11,6 +11,8 @@ import { PdfImporter } from "@/components/admin/pdf-importer";
 import { isEditMode } from "@/lib/portal/edit-mode";
 import { checkMockTest } from "@/lib/portal/publish-check";
 
+// Automatic answers (Gemini) can take ~30 s.
+export const maxDuration = 60;
 export const metadata = { title: "Mock Tests" };
 
 type Mock = { id: string; title: string; status: string; mode: string; skill: string | null; category: string | null; level: string; is_premium: boolean; max_attempts: number | null;

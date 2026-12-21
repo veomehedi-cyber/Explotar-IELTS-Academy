@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/session";
 import { checkQuestion, parseOptions, QUESTION_TYPE_KEYS } from "@/lib/portal/questions";
 import { PORTAL_SETTINGS_KEY, sanitizePortalSettings } from "@/lib/portal/settings";
+import type { DraftPassage } from "@/lib/portal/pdf-import";
 
 export type QState = { error?: string; ok?: string };
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -202,4 +203,22 @@ export async function importReadingTest(payload: ImportPayload): Promise<{ error
   }
   revalidatePath("/mock-test", "layout");
   return { href };
+}
+
+/** Fills the answers of an imported Reading test automatically (Gemini reads the passages). */
+export async function autoAnswers(passages: DraftPassage[]): Promise<{ answers?: Record<number, string>; error?: string }> {
+  await requireAdmin();
+  const { aiAnswersReady, generateAnswers } = await import("@/lib/portal/ai-answers");
+  if (!aiAnswersReady()) return { error: "Automatic answers are not switched on yet (the Gemini key is missing on the server)." };
+  if (!Array.isArray(passages) || passages.length > 5) return { error: "Nothing to answer." };
+  const clean = passages.map((p) => ({
+    part: Number(p.part) || 1, title: String(p.title ?? "").slice(0, 300),
+    paragraphs: (p.paragraphs ?? []).map((x) => String(x).slice(0, 6000)).slice(0, 40),
+    questions: (p.questions ?? []).slice(0, 60).map((q) => ({ ...q, prompt: String(q.prompt ?? "").slice(0, 1500), group: String(q.group ?? "").slice(0, 1500), options: (q.options ?? []).slice(0, 26) })),
+  }));
+  try {
+    return { answers: await generateAnswers(clean) };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Could not get the answers." };
+  }
 }
