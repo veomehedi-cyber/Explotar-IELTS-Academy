@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, FileUp, KeyRound, Loader2, Send, Sparkles, Trash2 } from "lucide-react";
 import { autoAnswers, importReadingTest } from "@/app/admin/mock-portal-actions";
-import { parseAnswerKey, parseListeningPdf, parseReadingPdf, type DraftPassage, type DraftQuestion } from "@/lib/portal/pdf-import";
+import { parseAnswerKey, parseListeningPdf, parseReadingPdf, parseWritingPdf, type DraftPassage, type DraftQuestion } from "@/lib/portal/pdf-import";
 import { QUESTION_TYPE_KEYS, QUESTION_TYPES, type QuestionType } from "@/lib/portal/questions";
 import { btn, btnGhost, field, Notice } from "./ui";
 
@@ -17,9 +17,10 @@ const textToOpts = (t: string) => t.split("\n").map((l) => l.trim()).filter(Bool
 
 /** Admin: upload an IELTS Reading PDF, check what was detected, add answers, save. */
 /** `afterSave`: where to go once saved (the portal uses this to stay on its own page). */
-export function PdfImporter({ afterSave, auto = false, skill = "reading" }: { afterSave?: string; auto?: boolean; skill?: "reading" | "listening" } = {}) {
+export function PdfImporter({ afterSave, auto = false, skill = "reading" }: { afterSave?: string; auto?: boolean; skill?: "reading" | "listening" | "writing" } = {}) {
   const listening = skill === "listening";
-  const unit = listening ? "Part" : "Passage";
+  const writing = skill === "writing";
+  const unit = listening ? "Part" : writing ? "Task" : "Passage";
   // Listening: the recording (one MP3 for the whole test, or one per part).
   const [audio, setAudio] = useState<string[]>([]);
   const [audioBusy, setAudioBusy] = useState(false);
@@ -73,8 +74,21 @@ export function PdfImporter({ afterSave, auto = false, skill = "reading" }: { af
     if (file.size > 25 * 1024 * 1024) { setMsg({ tone: "error", text: "The PDF is larger than 25 MB." }); return; }
     setMsg(null); setStage("reading"); setFileName(file.name);
     try {
-      const { extractPdfLines } = await import("@/lib/portal/pdf-extract");
-      const draft = (listening ? parseListeningPdf : parseReadingPdf)(await extractPdfLines(file));
+      const { extractPdfLines, renderPdfFigure } = await import("@/lib/portal/pdf-extract");
+      const draft = (listening ? parseListeningPdf : writing ? parseWritingPdf : parseReadingPdf)(await extractPdfLines(file));
+      // Writing Task 1: cut the chart / diagram out of the PDF and upload it.
+      if (writing) {
+        for (const p of draft.passages) {
+          if (!p.figure) continue;
+          try {
+            const blob = await renderPdfFigure(file, p.figure.page, p.figure.fromTop);
+            if (blob) {
+              const { uploadToMedia } = await import("./media-upload");
+              p.image = await uploadToMedia(new File([blob], `task${p.part}-chart.png`, { type: "image/png" }), "writing");
+            }
+          } catch (e) { console.error(e); draft.warnings.push(`Task ${p.part}: the chart could not be cut out — add the picture below.`); }
+        }
+      }
       setTitle(draft.title); setPassages(draft.passages); setWarnings(draft.warnings); setStage("review");
       setAiNums(new Set());
       const t = draft.title || file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
@@ -109,7 +123,8 @@ export function PdfImporter({ afterSave, auto = false, skill = "reading" }: { af
   const needAnswers = !auto;
   const qBad = (q: DraftPassage["questions"][number]) => (needAnswers && q.type !== "speaking_question" && !q.answer.trim()) || !q.prompt.trim() || (QUESTION_TYPES[q.type]?.options && q.options.length < 2);
   const problemsOf = (t: string, ps: DraftPassage[], au = audio) => (t.trim() ? 0 : 1) + (listening && !au.length ? 1 : 0)
-    + ps.reduce((a, p) => a + (p.title.trim() ? 0 : 1) + (listening || p.paragraphs.length ? 0 : 1) + (listening && !p.questions.length ? 1 : 0) + p.questions.filter(qBad).length, 0);
+    + ps.reduce((a, p) => a + (p.title.trim() ? 0 : 1) + (listening || p.paragraphs.length ? 0 : 1) + (listening && !p.questions.length ? 1 : 0) + p.questions.filter(qBad).length, 0)
+    + (writing && !ps.length ? 1 : 0);
   const onAudio = async (files: FileList | null) => {
     const list = Array.from(files ?? []).slice(0, 4);
     if (!list.length) return;
@@ -165,8 +180,8 @@ export function PdfImporter({ afterSave, auto = false, skill = "reading" }: { af
         <label className={`flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed p-8 text-center transition ${stage === "reading" ? "border-indigo-300 bg-indigo-50" : "border-slate-300 bg-white hover:border-indigo-400 hover:bg-indigo-50/40"}`}>
           <input type="file" accept="application/pdf,.pdf" className="sr-only" disabled={stage === "reading"} onChange={(e) => onFile(e.target.files?.[0])} />
           {stage === "reading" ? <Loader2 size={40} className="animate-spin text-indigo-600" aria-hidden /> : <FileUp size={40} className="text-indigo-600" aria-hidden />}
-          <span className="text-lg font-bold">{stage === "reading" ? `Reading ${fileName}…` : listening ? "Choose the Listening question paper (PDF)" : "Choose an IELTS Reading PDF"}</span>
-          <span className="max-w-lg text-sm text-slate-600">{listening ? "Parts (“Part 1 / Section 1”), question groups (“Questions 1–10”), question types and options are detected automatically." : "Passages (“Passage 1 / Reading Passage 1”), question groups (“Questions 1–7”), question types and options are detected automatically."}</span>
+          <span className="text-lg font-bold">{stage === "reading" ? `Reading ${fileName}…` : writing ? "Choose the Writing PDF (Task 1 and Task 2)" : listening ? "Choose the Listening question paper (PDF)" : "Choose an IELTS Reading PDF"}</span>
+          <span className="max-w-lg text-sm text-slate-600">{writing ? "“Writing Task 1” and “Task 2” are detected; the Task 1 chart is cut out of the PDF automatically." : listening ? "Parts (“Part 1 / Section 1”), question groups (“Questions 1–10”), question types and options are detected automatically." : "Passages (“Passage 1 / Reading Passage 1”), question groups (“Questions 1–7”), question types and options are detected automatically."}</span>
         </label>
         <p className="text-xs text-slate-500">Only upload material your academy owns or has permission to use.</p>
       </div>
@@ -229,7 +244,27 @@ export function PdfImporter({ afterSave, auto = false, skill = "reading" }: { af
             <span className="text-sm text-slate-500">{listening ? "" : `${p.paragraphs.length} paragraphs · `}{p.questions.length} questions</span>
           </div>
           <div className={`grid gap-5 p-4 ${listening ? "" : "lg:grid-cols-2"}`}>
-            <label className={`${label} ${listening ? "hidden" : ""}`}>Passage text (blank line between paragraphs)
+            {writing && (
+              <div className="space-y-2">
+                <p className={label}>{p.part === 1 ? "Chart / diagram (Task 1)" : "Picture (optional)"}</p>
+                {p.image
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={p.image} alt={`Task ${p.part} picture`} className="max-h-80 rounded-xl border border-slate-200 bg-white" />
+                  : <p className="text-sm text-slate-500">No picture.</p>}
+                <div className="flex flex-wrap gap-2">
+                  <label className={`${btnGhost} cursor-pointer`}>
+                    <input type="file" accept="image/*" className="sr-only" onChange={async (e) => {
+                      const f = e.target.files?.[0]; if (!f) return;
+                      try { const { uploadToMedia } = await import("./media-upload"); const url = await uploadToMedia(f, "writing"); updateP(pi, { image: url }); }
+                      catch (err) { setMsg({ tone: "error", text: err instanceof Error ? err.message : "Upload failed." }); }
+                    }} />
+                    {p.image ? "Replace picture" : "Add picture"}
+                  </label>
+                  {p.image && <button type="button" className={btnGhost} onClick={() => updateP(pi, { image: undefined })}>Remove picture</button>}
+                </div>
+              </div>
+            )}
+            <label className={`${label} ${listening ? "hidden" : ""}`}>{writing ? "Task text (what students answer)" : "Passage text (blank line between paragraphs)"}
               <textarea className={`${field} mt-1 min-h-[28rem] font-normal leading-7`} value={p.paragraphs.join("\n\n")}
                 onChange={(e) => updateP(pi, { paragraphs: e.target.value.split(/\n\s*\n/).map((x) => x.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean) })} />
             </label>

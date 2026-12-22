@@ -104,20 +104,20 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
           })}
         </div>
       )}
-      {edit && (mode === "sectional" && (skill === "reading" || skill === "listening") ? (
+      {edit && (mode === "sectional" && (skill === "reading" || skill === "listening" || skill === "writing") ? (
         <details className="group rounded-2xl border-2 border-indigo-200 bg-white shadow-sm dark:border-indigo-900 dark:bg-slate-900" open={!list.length}>
           <summary className="no-marker flex cursor-pointer list-none items-center gap-3 p-4">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white" aria-hidden>⇪</span>
-            <span className="flex-1"><span className="block font-bold">{skill === "listening" ? "Upload a Listening test (MP3 + PDF)" : "Upload a Reading test (PDF)"}</span>
-              <span className="text-sm text-slate-500">{skill === "listening" ? "Add the recording and the question paper: parts and questions are separated and the test is published." : "Just choose the PDF: passages and questions are separated and the test is published."} Students' answers come to Admin → Results for a teacher to mark.</span></span>
+            <span className="flex-1"><span className="block font-bold">{skill === "listening" ? "Upload a Listening test (MP3 + PDF)" : skill === "writing" ? "Upload a Writing test (PDF)" : "Upload a Reading test (PDF)"}</span>
+              <span className="text-sm text-slate-500">{skill === "listening" ? "Add the recording and the question paper: parts and questions are separated and the test is published." : skill === "writing" ? "Just choose the PDF: Task 1 (with its chart) and Task 2 are separated and the test is published." : "Just choose the PDF: passages and questions are separated and the test is published."} Students' answers come to Admin → Results for a teacher to mark.</span></span>
             <span className="rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700 group-open:hidden">Open</span>
           </summary>
           <div className="border-t border-slate-200 p-4 text-slate-900 dark:border-slate-800">
-            <PdfImporter key={skill} afterSave={`/mock-test/mock-tests?mode=sectional&skill=${skill}`} auto skill={skill === "listening" ? "listening" : "reading"} />
+            <PdfImporter key={skill} afterSave={`/mock-test/mock-tests?mode=sectional&skill=${skill}`} auto skill={skill === "listening" ? "listening" : skill === "writing" ? "writing" : "reading"} />
           </div>
         </details>
       ) : (
-        <ComingSoon what={`Adding ${mode === "full" ? "full mock tests" : `${skill} tests`} from the portal. For now Reading and Listening tests can be added (Sectional → Reading / Listening → Upload).`} />
+        <ComingSoon what={`Adding ${mode === "full" ? "full mock tests" : `${skill} tests`} from the portal. For now Reading, Listening and Writing tests can be added (Sectional → Reading / Listening / Writing → Upload).`} />
       ))}
       {blockedIssues.length > 0 && (
         <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-800">

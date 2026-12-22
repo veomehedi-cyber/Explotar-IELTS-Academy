@@ -6,7 +6,9 @@ import type { QuestionType } from "./questions";
 export type RawLine = { text: string; size: number; gap: number; page: number };
 export type DraftOption = { id: string; label: string };
 export type DraftQuestion = { number: number; type: QuestionType; prompt: string; options: DraftOption[]; answer: string; group: string };
-export type DraftPassage = { part: number; title: string; paragraphs: string[]; questions: DraftQuestion[] };
+export type DraftPassage = { part: number; title: string; paragraphs: string[]; questions: DraftQuestion[];
+  /** Writing Task 1: where the chart is (page, and how far down the task text ends, 0–1). */
+  figure?: { page: number; fromTop: number }; image?: string };
 export type DraftTest = { title: string; passages: DraftPassage[]; warnings: string[] };
 
 const TFNG = ["TRUE", "FALSE", "NOT GIVEN"];
@@ -238,6 +240,46 @@ export function parseReadingPdf(input: RawLine[]): DraftTest {
   if (!passages.length) warnings.push("No “Passage 1 / Reading Passage 1” heading found. Is this an IELTS Reading PDF?");
   groups = [];
   return { title, passages, warnings };
+}
+
+const reWritingTask = /^(?:WRITING\s+)?TASK\s+([12])\b/i;
+
+/** Writing: "WRITING TASK 1 / TASK 2" headings; everything under a heading is that task's question. */
+export function parseWritingPdf(input: RawLine[], pageHeights?: Record<number, number>): DraftTest {
+  const warnings: string[] = [];
+  const lines = cleanLines(input);
+  const body = median(lines.map((l) => l.size)) || 11;
+  const title = lines.find((l) => l.size > body * 1.25 && !reWritingTask.test(l.text))?.text ?? "Imported writing test";
+  const tasks: DraftPassage[] = [];
+  let cur: DraftPassage | null = null;
+  let lastLine: RawLine | null = null;
+  let lines1: RawLine[] = [];
+  for (const l of lines) {
+    const m = l.text.match(reWritingTask);
+    if (m && l.text.length < 40) {
+      const n = Number(m[1]);
+      cur = tasks.find((t) => t.part === n) ?? null;
+      if (!cur) { cur = { part: n, title: `Task ${n}`, paragraphs: [], questions: [] }; tasks.push(cur); }
+      lastLine = null;
+      continue;
+    }
+    if (!cur) continue;
+    const newPara = !cur.paragraphs.length || (lastLine && (l.page !== lastLine.page || l.gap > body * 2.1));
+    if (newPara) cur.paragraphs.push(l.text); else cur.paragraphs[cur.paragraphs.length - 1] += ` ${l.text}`;
+    if (cur.part === 1) lines1.push(l);
+    lastLine = l;
+  }
+  const t1 = tasks.find((t) => t.part === 1);
+  if (t1 && lines1.length) {
+    // The chart is usually on the page where Task 1's text ends, below the text.
+    const page = lines1[lines1.length - 1].page;
+    t1.figure = { page, fromTop: pageHeights?.[page] ? 0 : 0.35 };
+  }
+  tasks.sort((a, b) => a.part - b.part);
+  for (const t of tasks) if (!t.paragraphs.length) warnings.push(`Task ${t.part}: no question text found.`);
+  if (!tasks.length) warnings.push("No “Writing Task 1 / Task 2” heading found. Is this an IELTS Writing PDF?");
+  lines1 = [];
+  return { title, passages: tasks, warnings };
 }
 
 const reListenPart = /^(?:PART|SECTION)\s+([1-4])\b/i;
