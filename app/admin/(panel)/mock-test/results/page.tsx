@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Test results | Admin" };
 
 type Row = {
-  id: string; kind: string; submitted_at: string | null; marked_at: string | null; results: Record<string, boolean> | null;
+  id: string; kind: string; submitted_at: string | null; marked_at: string | null; writing: Record<string, string> | null; results: Record<string, boolean> | null;
   listening_correct: number | null; listening_total: number | null; reading_correct: number | null; reading_total: number | null;
   listening_band: number | null; reading_band: number | null; writing_band: number | null; speaking_band: number | null;
   profiles: { full_name: string | null; email: string | null } | null;
@@ -20,7 +20,7 @@ export default async function AdminResults({ searchParams }: { searchParams: { q
   const { supabase } = await requireAdmin("/admin/mock-test/results");
   const page = Math.max(1, Number(searchParams.page) || 1);
   const { data, count } = await supabase.from("portal_attempts")
-    .select("id, kind, submitted_at, marked_at, results, listening_correct, listening_total, reading_correct, reading_total, listening_band, reading_band, writing_band, speaking_band, profiles(full_name, email), portal_mock_tests(title, manual_marking), practice_sets(title)", { count: "exact" })
+    .select("id, kind, submitted_at, marked_at, writing, results, listening_correct, listening_total, reading_correct, reading_total, listening_band, reading_band, writing_band, speaking_band, profiles(full_name, email), portal_mock_tests(title, manual_marking), practice_sets(title)", { count: "exact" })
     .eq("status", "submitted").order("submitted_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1)
     .returns<Row[]>();
   const q = (searchParams.q ?? "").trim().toLowerCase();
@@ -53,7 +53,8 @@ export default async function AdminResults({ searchParams }: { searchParams: { q
             </thead>
             <tbody>
               {rows.map((r) => {
-                const pending = r.results === null;
+                // Waiting: no marks yet, or essays / recordings nobody has reviewed.
+                const pending = r.results === null || (!r.marked_at && Object.values(r.writing ?? {}).some((v) => String(v).trim()));
                 const teacherMarked = pending || Boolean(r.marked_at) || Boolean(r.portal_mock_tests?.manual_marking);
                 const correct = (r.listening_correct ?? 0) + (r.reading_correct ?? 0);
                 const total = (r.listening_total ?? 0) + (r.reading_total ?? 0);

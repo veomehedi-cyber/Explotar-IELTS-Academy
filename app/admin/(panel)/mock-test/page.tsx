@@ -74,7 +74,7 @@ export default async function MockTestAdmin() {
         {[
           ["/admin/practice_sets/new", "New practice set", "Listening section, Reading passage, Writing task or Speaking part, with its questions.", BookOpen],
           ["/admin/portal_mock_tests/new", "New mock test", "Full or sectional test built from practice sets, with timing and attempts.", ClipboardCheck],
-          ["/admin/mock-test/import", "Import a Reading PDF", "Upload a PDF: passages and questions are detected automatically.", BookOpen],
+          ["/admin/mock-test/import", "Upload a test", "Listening, Reading, Writing or Speaking: upload the PDF (and MP3) and it is published.", BookOpen],
           ["/admin/portal_tags", "Sources & categories", "Labels like Prediction or Recent Exam used in filters.", Tags],
           ["/admin/mock-test/settings", "Portal settings", "Open or close sections, welcome text, notice and band tables.", Settings2],
           ["/admin/mock-test/results", "Test results", "Every submitted test: student, score, right and wrong answers.", ClipboardCheck],

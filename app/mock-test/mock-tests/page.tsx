@@ -7,7 +7,7 @@ import type { Skill } from "@/lib/portal/paper";
 import { requirePortal } from "@/lib/auth/session";
 import { getPortalSettings } from "@/lib/portal/settings-load";
 import { redirect } from "next/navigation";
-import { ComingSoon, DraftBadge } from "@/components/mock-portal/admin-tools";
+import { DraftBadge } from "@/components/mock-portal/admin-tools";
 import { PdfImporter } from "@/components/admin/pdf-importer";
 import { isEditMode } from "@/lib/portal/edit-mode";
 import { checkMockTest } from "@/lib/portal/publish-check";
@@ -117,7 +117,10 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
           </div>
         </details>
       ) : (
-        <ComingSoon what={`Adding ${mode === "full" ? "full mock tests" : `${skill} tests`} from the portal. For now tests are added one skill at a time (Sectional → Listening / Reading / Writing / Speaking → Upload).`} />
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-indigo-200 bg-white p-4 dark:border-indigo-900 dark:bg-slate-900">
+          <span className="flex-1 text-sm"><b>Build a full mock test</b> from uploaded Listening, Reading, Writing and Speaking parts: give it a name, then pick the sets.</span>
+          <Link href="/admin/portal_mock_tests/new?mode=full" className="inline-flex min-h-10 items-center rounded-full bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700">+ New full mock test</Link>
+        </div>
       ))}
       {blockedIssues.length > 0 && (
         <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-800">
@@ -142,7 +145,7 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
             className="min-h-10 rounded-full border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900">
             <option value="">Any question type</option>
             {(typesHere.length ? typesHere : (Object.keys(QUESTION_TYPES) as QuestionType[]).filter((t) => t !== "speaking_question")).map((t) => (
-              <option key={t} value={t}>{(QUESTION_TYPES[t as QuestionType]?.label ?? t).split(" (")[0]}</option>
+              <option key={t} value={t}>{QUESTION_TYPES[t as QuestionType]?.label ?? t}</option>
             ))}
           </select>
           <button className="min-h-10 rounded-full bg-indigo-950 px-5 text-sm font-semibold text-white">Find</button>
