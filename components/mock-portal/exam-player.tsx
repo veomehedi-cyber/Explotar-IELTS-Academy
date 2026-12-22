@@ -1,5 +1,7 @@
 "use client";
 
+import { RowPen, T, useEditMode } from "./portal-text";
+import { EditPill } from "./admin-tools";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -41,9 +43,9 @@ function ListeningAudio({ set, once, storageKey }: { set: PaperSet; once: boolea
         <button type="button" disabled={played || playing}
           onClick={() => { audio.current?.play(); setPlaying(true); }}
           className="inline-flex min-h-tap items-center gap-2 rounded-full bg-sky-600 px-5 font-semibold text-white disabled:opacity-50">
-          <Headphones size={18} aria-hidden /> {playing ? "Playing…" : played ? "Played" : "Play recording"}
+          <Headphones size={18} aria-hidden /> {playing ? <T>{"Playing…"}</T> : played ? <T>{"Played"}</T> : <T>{"Play recording"}</T>}
         </button>
-        <p className="text-sm">The recording plays <b>once</b>, as in the real exam.</p>
+        <p className="text-sm"><T>The recording plays</T> <b><T>once</T></b><T>, as in the real exam.</T></p>
       </div>
     );
   }
@@ -65,16 +67,16 @@ function ListeningAudio({ set, once, storageKey }: { set: PaperSet; once: boolea
     <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-sky-50 p-3 text-sky-900">
       <button type="button" onClick={speak} disabled={once && played && !playing}
         className="inline-flex min-h-tap items-center gap-2 rounded-full bg-sky-600 px-5 font-semibold text-white disabled:opacity-50">
-        {playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />} {playing ? "Stop" : played ? (once ? "Played" : "Play again") : "Play recording"}
+        {playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />} {playing ? <T>{"Stop"}</T> : played ? (once ? <T>{"Played"}</T> : <T>{"Play again"}</T>) : <T>{"Play recording"}</T>}
       </button>
       {!once && (
-        <label className="flex items-center gap-1 text-sm">Speed
+        <label className="flex items-center gap-1 text-sm"><T>Speed</T>
           <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="rounded-lg border border-sky-200 bg-white px-2 py-1">
             {[0.75, 1, 1.25].map((s) => <option key={s} value={s}>{s}×</option>)}
           </select>
         </label>
       )}
-      <p className="flex items-center gap-1 text-sm"><Volume2 size={15} aria-hidden /> Read aloud by your device{once ? " · plays once" : ""}.</p>
+      <p className="flex items-center gap-1 text-sm"><Volume2 size={15} aria-hidden /> <T>Read aloud by your device</T>{once ? <>{" · "}<T>{"plays once"}</T></> : ""}.</p>
     </div>
   );
 }
@@ -97,26 +99,33 @@ function Choice({ name, letter, label, checked, multi, onChange }: { name: strin
 
 const input = "min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-base outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800";
 
+/** Admins (edit mode) change a question and its options right in the test. */
+function QuestionPen({ q }: { q: PaperQuestion }) {
+  return <RowPen table="set_questions" id={q.id} title={`Edit question ${q.number}`}
+    fields={[{ field: "prompt", label: "Question", value: q.prompt, long: true }, ...(q.options ?? []).map((o, i) => ({ field: `option:${i}`, label: `Option ${o.id}`, value: o.label }))]} />;
+}
+
 function Question({ q, value, onChange }: { q: PaperQuestion; value: string | string[] | undefined; onChange: (v: string | string[]) => void }) {
   const v = typeof value === "string" ? value : "";
   const arr = Array.isArray(value) ? value : [];
   const num = <span className="mr-2 inline-flex h-7 min-w-7 items-center justify-center rounded-md bg-indigo-950 px-1.5 text-sm font-bold text-white">{q.number}</span>;
+  const pen = <QuestionPen q={q} />;
 
-  if (q.type === "speaking_question") return <p className="leading-7">{num}{q.prompt}</p>;
+  if (q.type === "speaking_question") return <p className="leading-7">{num}{q.prompt}{pen}</p>;
 
   if (["blanks", "sentence_completion", "short_answer"].includes(q.type)) {
     const parts = q.prompt.split(/_{3,}/);
     const box = <input value={v} onChange={(e) => onChange(e.target.value)} aria-label={`Question ${q.number}`} className={`${input} mx-1 w-44 max-w-full align-middle`} autoComplete="off" spellCheck={false} />;
     return parts.length > 1
-      ? <p className="leading-[2.6]">{num}{parts[0]}{box}{parts.slice(1).join("____")}</p>
-      : <div className="space-y-2"><p className="leading-7">{num}{q.prompt}</p><div className="pl-9">{box}</div></div>;
+      ? <p className="leading-[2.6]">{num}{parts[0]}{box}{parts.slice(1).join("____")}{pen}</p>
+      : <div className="space-y-2"><p className="leading-7">{num}{q.prompt}{pen}</p><div className="pl-9">{box}</div></div>;
   }
 
   if (q.type === "tfng" || q.type === "ynng") {
     const opts = q.type === "tfng" ? ["TRUE", "FALSE", "NOT GIVEN"] : ["YES", "NO", "NOT GIVEN"];
     return (
       <fieldset>
-        <legend className="leading-7">{num}{q.prompt}</legend>
+        <legend className="leading-7">{num}{q.prompt}{pen}</legend>
         <div className="mt-2 grid gap-1 sm:pl-9" role="radiogroup" aria-label={`Question ${q.number}`}>
           {opts.map((o, i) => <Choice key={o} name={q.id} letter={"ABC"[i]} label={o} checked={v === o} onChange={() => onChange(o)} />)}
         </div>
@@ -128,7 +137,7 @@ function Question({ q, value, onChange }: { q: PaperQuestion; value: string | st
   if (q.type === "mcq_multiple") {
     return (
       <fieldset>
-        <legend className="leading-7">{num}{q.prompt}</legend>
+        <legend className="leading-7">{num}{q.prompt}{pen}</legend>
         <div className="mt-2 grid gap-1 sm:pl-9">
           {options.map((o) => <Choice key={o.id} name={q.id} multi letter={o.id} label={o.label} checked={arr.includes(o.id)}
             onChange={(on) => onChange(on ? [...arr, o.id] : arr.filter((x) => x !== o.id))} />)}
@@ -139,7 +148,7 @@ function Question({ q, value, onChange }: { q: PaperQuestion; value: string | st
   if (q.type === "mcq_single") {
     return (
       <fieldset>
-        <legend className="leading-7">{num}{q.prompt}</legend>
+        <legend className="leading-7">{num}{q.prompt}{pen}</legend>
         <div className="mt-2 grid gap-1 sm:pl-9" role="radiogroup" aria-label={`Question ${q.number}`}>
           {options.map((o) => <Choice key={o.id} name={q.id} letter={o.id} label={o.label} checked={v === o.id} onChange={() => onChange(o.id)} />)}
         </div>
@@ -149,7 +158,7 @@ function Question({ q, value, onChange }: { q: PaperQuestion; value: string | st
   // matching, headings, map labelling: a dropdown of option ids.
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <p className="min-w-0 flex-1 leading-7">{num}{q.prompt}</p>
+      <p className="min-w-0 flex-1 leading-7">{num}{q.prompt}{pen}</p>
       <select value={v} onChange={(e) => onChange(e.target.value)} aria-label={`Question ${q.number}`} className={`${input} w-28`}>
         <option value="">—</option>
         {options.map((o) => <option key={o.id} value={o.id}>{o.id}</option>)}
@@ -178,8 +187,8 @@ function GroupHead({ head, items }: { head: string | null; items: PaperQuestion[
   const range = nums.length ? (nums.length === 1 ? `Question ${nums[0]}` : `Questions ${Math.min(...nums)}–${Math.max(...nums)}`) : null;
   return (
     <div className="border-b border-slate-100 pb-3 dark:border-slate-800">
-      {range && <h3 className="text-xl font-bold text-slate-900 dark:text-white">{range}</h3>}
-      {text && <p className="mt-1 text-[0.95rem] leading-6 text-slate-600 dark:text-slate-300">{text}</p>}
+      {range && <h3 className="text-xl font-bold text-slate-900 dark:text-white"><T>{range.split(" ")[0]}</T> {range.split(" ")[1]}</h3>}
+      {text && <p className="mt-1 text-[0.95rem] leading-6 text-slate-600 dark:text-slate-300">{text}<RowPen table="set_questions" id={items[0].id} title="Edit instructions" fields={[{ field: "group_instructions", label: "Instructions", value: head, long: true }]} /></p>}
     </div>
   );
 }
@@ -209,6 +218,7 @@ function QuestionList({ qs, answers, setAnswer }: { qs: PaperQuestion[]; answers
 export function ExamPlayer({ paper }: { paper: Paper }) {
   const { attempt, mock } = paper;
   const sections = useMemo(() => SKILLS.map((s) => ({ skill: s, sets: paper.sets.filter((x) => x.skill === s) })).filter((s) => s.sets.length), [paper.sets]);
+  const edit = useEditMode();
   const [answers, setAnswers] = useState<Answers>(attempt.answers ?? {});
   const [writing, setWriting] = useState<Record<string, string>>(attempt.writing ?? {});
   const [sec, setSec] = useState(0);
@@ -337,7 +347,7 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
     if (left === 0 && current && fired.current !== current.skill) { fired.current = current.skill; next(); }
   }, [left, current, next]);
 
-  if (!current) return <p className="rounded-2xl bg-white p-8 text-center">This test has no questions yet.</p>;
+  if (!current) return <p className="rounded-2xl bg-white p-8 text-center"><T>This test has no questions yet.</T></p>;
 
   const setAnswer = (id: string, v: string | string[]) => setAnswers((a) => ({ ...a, [id]: v }));
   const is = (k: string): boolean => current.skill === k;
@@ -357,25 +367,25 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
   if (!started) {
     return (
       <div className="mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-        <h1 className="text-2xl font-bold">{mock?.title}</h1>
-        <p className="mt-2 text-slate-600 dark:text-slate-400">This is a timed test, like the real computer-delivered IELTS.</p>
+        <h1 className="text-2xl font-bold">{mock?.title}{mock && <RowPen table="portal_mock_tests" id={mock.id} title="Edit title" fields={[{ field: "title", label: "Test title", value: mock.title }]} />}</h1>
+        <p className="mt-2 text-slate-600 dark:text-slate-400"><T>This is a timed test, like the real computer-delivered IELTS.</T></p>
         <ul className="mt-5 space-y-2">
           {sections.map((s) => (
             <li key={s.skill} className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-800">
               <span className={`h-3 w-3 rounded-full ${SKILL_COLOR[s.skill]}`} aria-hidden />
-              <span className="flex-1 font-semibold">{SKILL_LABEL[s.skill]}</span>
-              <span className="text-sm text-slate-500">{s.sets.length} {PART_LABEL[s.skill].toLowerCase()}{s.sets.length > 1 ? "s" : ""} · {mock?.minutes[s.skill]} min</span>
+              <span className="flex-1 font-semibold"><T>{SKILL_LABEL[s.skill]}</T></span>
+              <span className="text-sm text-slate-500">{s.sets.length} <T>{`${PART_LABEL[s.skill].toLowerCase()}${s.sets.length > 1 ? "s" : ""}`}</T> · {mock?.minutes[s.skill]} <T>min</T></span>
             </li>
           ))}
         </ul>
         <ul className="mt-5 list-disc space-y-1 pl-5 text-sm text-slate-600 dark:text-slate-400">
-          <li>Each section has its own timer. When time is up, the test moves on by itself.</li>
-          {sections.some((s) => s.skill === "listening") && <li>Use headphones. {mock?.audio_once ? "Each recording plays only once." : ""}</li>}
-          <li>Your answers are saved automatically. If you close the page you can resume.</li>
+          <li><T>Each section has its own timer. When time is up, the test moves on by itself.</T></li>
+          {sections.some((s) => s.skill === "listening") && <li><T>Use headphones.</T> {mock?.audio_once ? <T>{"Each recording plays only once."}</T> : ""}</li>}
+          <li><T>Your answers are saved automatically. If you close the page you can resume.</T></li>
         </ul>
         <button type="button" onClick={() => { setStarted(true); try { localStorage.setItem(key("started"), "1"); } catch { /* storage blocked */ } }}
           className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-indigo-950 px-6 font-semibold text-white hover:bg-indigo-900">
-          I&apos;m ready — start the test
+          <T>I&apos;m ready — start the test</T>
         </button>
       </div>
     );
@@ -385,10 +395,14 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
   const urls = current.skill === "listening" ? Array.from(new Set(current.sets.map((x) => x.audio_url).filter(Boolean))) : [];
   const sharedAudio = urls.length === 1 && current.sets.length > 1 ? urls[0] : null;
 
+  const editHref = mock ? `/mock-test/edit/mock/${mock.id}` : `/mock-test/edit/set/${set.id}`;
+  const setPen = <RowPen table="practice_sets" id={set.id} title="Edit title" fields={[{ field: "title", label: "Title", value: set.title }]} />;
+
   const sectionBody = (
     <section className={`space-y-5 ${is("reading") ? "p-5 lg:p-7" : "mx-auto max-w-4xl p-5 sm:p-8"}`} style={{ zoom: fs / 100 }}>
-      {!is("reading") && <h2 className="text-xl font-bold">{PART_LABEL[current.skill]} {set.part}{set.title && !/^(part|section|passage|task)\s*\d+$/i.test(set.title.trim()) ? ` · ${set.title}` : ""}</h2>}
-      {set.instructions && <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{set.instructions}</p>}
+      {!is("reading") && <h2 className="text-xl font-bold"><T>{PART_LABEL[current.skill]}</T> {set.part}{set.title && !/^(part|section|passage|task)\s*\d+$/i.test(set.title.trim()) ? ` · ${set.title}` : ""}{setPen}</h2>}
+      {!is("reading") && edit && <EditPill href={editHref} label="Edit text, questions & answers" />}
+      {set.instructions && <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{set.instructions}<RowPen table="practice_sets" id={set.id} title="Edit instructions" fields={[{ field: "instructions", label: "Instructions", value: set.instructions, long: true }]} /></p>}
       {is("listening") && !sharedAudio && <ListeningAudio set={set} once={Boolean(mock?.audio_once)} storageKey={key(`played:${set.id}`)} />}
 
       {(is("writing") || is("speaking")) && set.prompt && (
@@ -405,7 +419,7 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
             rows={16} spellCheck={false} aria-label={`Your answer for ${PART_LABEL.writing} ${set.part}`}
             className="w-full rounded-xl border border-slate-300 p-4 text-base leading-7 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800" />
           <p className={`mt-1 text-sm font-semibold ${set.min_words && countWords(writing[set.id] ?? "") < set.min_words ? "text-amber-600" : "text-emerald-600"}`}>
-            {countWords(writing[set.id] ?? "")} words{set.min_words ? ` · at least ${set.min_words}` : ""}{set.word_range ? ` · ${set.word_range}` : ""}
+            {countWords(writing[set.id] ?? "")} <T>words</T>{set.min_words ? <> · <T>at least</T> {set.min_words}</> : null}{set.word_range ? ` · ${set.word_range}` : ""}
           </p>
         </div>
       ) : (
@@ -413,7 +427,7 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
           <div className="space-y-3">
             {set.prompt && (
               <div className="flex flex-wrap items-center gap-3 rounded-xl border border-pink-200 bg-pink-50/60 p-3 dark:border-pink-900 dark:bg-pink-950/30">
-                <p className="flex-1 text-sm font-semibold">Talk about the cue card for 1–2 minutes, then stop the recording.</p>
+                <p className="flex-1 text-sm font-semibold"><T>Talk about the cue card for 1–2 minutes, then stop the recording.</T></p>
                 <SpeakingRecorder attemptId={attempt.id} id={set.id} value={writing[`rec:${set.id}`]} maxSeconds={150}
                   onChange={(path) => setWriting((w) => ({ ...w, [`rec:${set.id}`]: path }))} />
               </div>
@@ -423,7 +437,7 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
                 {q.group_instructions && <p className="mb-1 text-xs font-bold uppercase tracking-wide text-pink-700">{q.group_instructions}</p>}
                 <div className="flex items-start gap-2">
                   <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-md bg-indigo-950 px-1.5 text-sm font-bold text-white">{q.number}</span>
-                  <p className="flex-1 leading-7">{q.prompt}</p>
+                  <p className="flex-1 leading-7">{q.prompt}<QuestionPen q={q} /></p>
                   <SayButton text={q.prompt} />
                 </div>
                 <div className="mt-2 pl-9">
@@ -436,7 +450,7 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
         ) : <QuestionList qs={set.questions} answers={answers} setAnswer={setAnswer} />
       )}
       {is("speaking") && (
-        <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-900">Record an answer for each question (you can record again). Your teacher listens and gives your band.</p>
+        <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-900"><T>Record an answer for each question (you can record again). Your teacher listens and gives your band.</T></p>
       )}
     </section>
   );
@@ -461,16 +475,16 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
           {["bg-sky-400", "bg-emerald-400", "bg-amber-400", "bg-pink-400"].map((c, i) => <span key={c} className={`w-1.5 rounded-sm ${c}`} style={{ height: `${10 + i * 4}px` }} />)}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-sm font-bold sm:text-base">{mock ? mock.title : set.title || "Practice"}</p>
+          <p className="truncate text-sm font-bold sm:text-base">{mock ? mock.title : set.title || <T>{"Practice"}</T>}</p>
           <p className="truncate text-xs text-white/65">
             <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${SKILL_COLOR[current.skill]}`} aria-hidden />
-            {SKILL_LABEL[current.skill]}{sections.length > 1 ? ` · Section ${sec + 1} of ${sections.length}` : ""}
-            <span className="ml-2" aria-live="polite">{saving === "saving" ? "· Saving…" : saving === "saved" ? "· Saved" : saving === "error" ? "· Not saved — check internet" : ""}</span>
+            <T>{SKILL_LABEL[current.skill]}</T>{sections.length > 1 ? <> · <T>Section</T> {sec + 1}/{sections.length}</> : null}
+            <span className="ml-2" aria-live="polite">{saving === "saving" ? <>{"· "}<T>{"Saving…"}</T></> : saving === "saved" ? <>{"· "}<T>{"Saved"}</T></> : saving === "error" ? <>{"· "}<T>{"Not saved — check internet"}</T></> : ""}</span>
           </p>
         </div>
         {focus ? null : current.skill === "speaking"
-          ? <span className="hidden rounded-full bg-white/10 px-3 py-1 text-sm font-semibold md:inline">{recorded(current.sets)}/{recTargets(current.sets).length} recorded</span>
-          : sectionQs.length > 0 && <span className="hidden rounded-full bg-white/10 px-3 py-1 text-sm font-semibold md:inline">{answered}/{sectionQs.length} answered</span>}
+          ? <span className="hidden rounded-full bg-white/10 px-3 py-1 text-sm font-semibold md:inline">{recorded(current.sets)}/{recTargets(current.sets).length} <T>recorded</T></span>
+          : sectionQs.length > 0 && <span className="hidden rounded-full bg-white/10 px-3 py-1 text-sm font-semibold md:inline">{answered}/{sectionQs.length} <T>answered</T></span>}
         <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-base font-bold tabular-nums sm:text-lg ${left !== null && left < 300 ? "animate-pulse bg-rose-500" : "bg-white/10"}`}>
           <Clock size={16} aria-hidden />{left !== null ? mmss(left) : mmss(elapsed)}
         </span>
@@ -481,14 +495,14 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
         </div>
         <div className="flex w-full gap-1.5 lg:w-auto" role="group" aria-label="Test controls">
           <button type="button" onClick={toggleFocus} aria-pressed={focus} title={focus ? "Show everything again" : "Hide everything except the test"}
-            className={`${ctl} ${focus ? "bg-white text-indigo-950 hover:bg-white/90" : "bg-white/10 hover:bg-white/20"}`}><Focus size={15} aria-hidden /> Focus</button>
+            className={`${ctl} ${focus ? "bg-white text-indigo-950 hover:bg-white/90" : "bg-white/10 hover:bg-white/20"}`}><Focus size={15} aria-hidden /> <T>Focus</T></button>
           {canFull && (
             <button type="button" onClick={toggleFull} aria-pressed={full} title={full ? "Leave full screen (Esc)" : "Fill the whole screen"}
               className={`${ctl} ${full ? "bg-white text-indigo-950 hover:bg-white/90" : "bg-white/10 hover:bg-white/20"}`}>
-              {full ? <Minimize size={15} aria-hidden /> : <Maximize size={15} aria-hidden />} Full screen</button>
+              {full ? <Minimize size={15} aria-hidden /> : <Maximize size={15} aria-hidden />} <T>Full screen</T></button>
           )}
           <button type="button" onClick={leave} disabled={leaving} title="Exit (answers are saved)" className={`${ctl} bg-rose-600 hover:bg-rose-700 disabled:opacity-60`}>
-            {leaving ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <LogOut size={15} aria-hidden />} Exit</button>
+            {leaving ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <LogOut size={15} aria-hidden />} <T>Exit</T></button>
         </div>
       </header>
 
@@ -498,14 +512,15 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
       {is("reading") ? (
         <main className="flex min-h-0 flex-1 flex-col max-lg:overflow-y-auto">
           <div className={`shrink-0 border-b border-slate-200 bg-white px-4 py-2 dark:border-slate-800 dark:bg-slate-900 sm:px-6 ${focus ? "hidden" : ""}`}>
-            <p className="text-sm font-semibold">Read the text and answer {qRange(set.questions)}
-              <span className="hidden font-normal italic text-slate-500 md:inline"> — about 20 minutes, based on Reading Passage {set.part} below.</span></p>
+            <p className="text-sm font-semibold"><T>Read the text and answer</T> {qRange(set.questions)}
+              <span className="hidden font-normal italic text-slate-500 md:inline"> — <T>about 20 minutes, based on Reading Passage</T> {set.part} <T>below.</T></span></p>
           </div>
           <div ref={splitBox} className={`flex flex-col gap-3 p-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-0 ${focus ? "lg:p-1.5" : "lg:p-4"}`}>
             <article style={{ flexBasis: `${split}%` }} className="min-w-0 shrink-0 grow-0 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 max-lg:!basis-auto lg:overflow-y-auto">
               <div className="p-5 text-[1.02rem] leading-8 lg:p-8" style={{ zoom: fs / 100 }}>
-                <p className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Reading Passage {set.part}</p>
-                <h2 className="mt-1 text-2xl font-bold leading-snug">{set.title}</h2>
+                <p className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400"><T>Reading Passage</T> {set.part}</p>
+                <h2 className="mt-1 text-2xl font-bold leading-snug">{set.title}{setPen}</h2>
+                {edit && <EditPill href={editHref} label="Edit passage, questions & answers" className="mt-2" />}
                 {set.passage && <AnnotatedPassage key={set.id} html={set.passage} storageKey={key(`marks:${set.id}`)} />}
               </div>
             </article>
@@ -544,7 +559,7 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
               <div key={ps.id} className={`flex shrink-0 items-center gap-2 rounded-xl border px-3 py-1.5 transition ${isOn ? "border-indigo-300 bg-indigo-50/70 dark:border-indigo-700 dark:bg-indigo-950/50" : "border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"} ${isOn ? "" : "cursor-pointer"}`}
                 onClick={() => !isOn && setPart(i)} role={isOn ? undefined : "button"} tabIndex={isOn ? undefined : 0}
                 onKeyDown={(e) => { if (!isOn && (e.key === "Enter" || e.key === " ")) setPart(i); }}>
-                <span className="whitespace-nowrap text-sm font-bold">{PART_LABEL[current.skill]} {ps.part}{isOn && qs.length ? ":" : ""}</span>
+                <span className="whitespace-nowrap text-sm font-bold"><T>{PART_LABEL[current.skill]}</T> {ps.part}{isOn && qs.length ? ":" : ""}</span>
                 {isOn && qs.length > 0 ? (
                   <span className="flex gap-1">
                     {qs.map((q) => (
@@ -555,7 +570,7 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
                     ))}
                   </span>
                 ) : (
-                  <span className="whitespace-nowrap text-sm text-slate-500">{qs.length ? `${doneN}/${qs.length} answered` : current.skill === "writing" ? (doneN ? "written" : "not started") : current.skill === "speaking" ? `${recorded([ps])}/${recTargets([ps]).length} recorded` : `${ps.questions.length} questions`}</span>
+                  <span className="whitespace-nowrap text-sm text-slate-500">{qs.length ? <>{doneN}/{qs.length} <T>answered</T></> : current.skill === "writing" ? (doneN ? <T>{"written"}</T> : <T>{"not started"}</T>) : current.skill === "speaking" ? <>{recorded([ps])}/{recTargets([ps]).length} <T>recorded</T></> : <>{ps.questions.length} <T>questions</T></>}</span>
                 )}
               </div>
             );
@@ -569,14 +584,14 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
           {sectionQs.length > 0 && current.skill !== "speaking" && current.skill !== "writing" && (
             <button type="button" onClick={() => setReview(true)}
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-300 px-3 text-sm font-semibold text-slate-700 transition hover:border-indigo-400 hover:text-indigo-700 dark:border-slate-700 dark:text-slate-200">
-              <ClipboardList size={16} aria-hidden /><span className="hidden md:inline">Review</span>
+              <ClipboardList size={16} aria-hidden /><span className="hidden md:inline"><T>Review</T></span>
             </button>
           )}
           <button type="button" disabled={submitting}
             onClick={() => { if (confirm(lastSection ? "Submit the test now?" : `Finish ${SKILL_LABEL[current.skill]} and go to the next section? You cannot come back.`)) next(); }}
             className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60">
             {submitting ? <Loader2 size={16} className="animate-spin" /> : lastSection ? <Send size={16} /> : <Flag size={16} />}
-            <span className="hidden sm:inline">{lastSection ? "Submit" : "Finish section"}</span>
+            <span className="hidden sm:inline">{lastSection ? <T>{"Submit"}</T> : <T>{"Finish section"}</T>}</span>
           </button>
         </div>
       </footer>
@@ -585,13 +600,13 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
           <div className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
             <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-3 dark:border-slate-800">
               <ClipboardList size={18} className="text-indigo-600" aria-hidden />
-              <p className="flex-1 font-bold">Review your answers · {answered}/{sectionQs.length} answered</p>
+              <p className="flex-1 font-bold"><T>Review your answers</T> · {answered}/{sectionQs.length} <T>answered</T></p>
               <button type="button" onClick={() => setReview(false)} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"><X size={18} /></button>
             </div>
             <div className="overflow-y-auto p-4">
               {current.sets.map((ps, i) => (
                 <div key={ps.id} className="mb-4">
-                  <p className="mb-2 text-sm font-bold text-slate-500">{PART_LABEL[current.skill]} {ps.part}{ps.title ? ` · ${ps.title}` : ""}</p>
+                  <p className="mb-2 text-sm font-bold text-slate-500"><T>{PART_LABEL[current.skill]}</T> {ps.part}{ps.title ? ` · ${ps.title}` : ""}</p>
                   <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                     {ps.questions.filter((q) => q.type !== "speaking_question").map((q) => {
                       const v = answers[q.id]; const done = isAnswered(v);
@@ -599,7 +614,7 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
                         <button key={q.id} type="button" onClick={() => { setReview(false); setPart(i); setTimeout(() => goTo(q.id), 150); }}
                           className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition hover:border-indigo-400 ${done ? "border-slate-200 dark:border-slate-700" : "border-amber-300 bg-amber-50 dark:bg-amber-950/30"}`}>
                           <span className={`flex h-7 min-w-7 items-center justify-center rounded-lg text-xs font-bold ${done ? "bg-indigo-600 text-white" : "bg-amber-200 text-amber-900"}`}>{q.number}</span>
-                          <span className={`min-w-0 flex-1 truncate ${done ? "font-semibold" : "italic text-amber-800"}`}>{done ? (Array.isArray(v) ? v.join(", ") : v) : "Not answered"}</span>
+                          <span className={`min-w-0 flex-1 truncate ${done ? "font-semibold" : "italic text-amber-800"}`}>{done ? (Array.isArray(v) ? v.join(", ") : v) : <T>{"Not answered"}</T>}</span>
                         </button>
                       );
                     })}
@@ -608,16 +623,16 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
               ))}
             </div>
             <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3 dark:border-slate-800">
-              <button type="button" onClick={() => setReview(false)} className="inline-flex min-h-10 items-center rounded-xl border border-slate-300 px-4 text-sm font-semibold dark:border-slate-700">Back to the test</button>
+              <button type="button" onClick={() => setReview(false)} className="inline-flex min-h-10 items-center rounded-xl border border-slate-300 px-4 text-sm font-semibold dark:border-slate-700"><T>Back to the test</T></button>
               <button type="button" disabled={submitting} onClick={() => { if (confirm(lastSection ? "Submit the test now?" : `Finish ${SKILL_LABEL[current.skill]} and go to the next section? You cannot come back.`)) { setReview(false); next(); } }}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"><Send size={15} aria-hidden /> {lastSection ? "Submit" : "Finish section"}</button>
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"><Send size={15} aria-hidden /> {lastSection ? <T>{"Submit"}</T> : <T>{"Finish section"}</T>}</button>
             </div>
           </div>
         </div>
       )}
       {submitting && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm">
-          <p className="flex items-center gap-2 rounded-2xl bg-white px-5 py-4 font-semibold shadow-xl dark:bg-slate-900"><CheckCircle2 size={18} className="text-emerald-600" /> Marking your answers…</p>
+          <p className="flex items-center gap-2 rounded-2xl bg-white px-5 py-4 font-semibold shadow-xl dark:bg-slate-900"><CheckCircle2 size={18} className="text-emerald-600" /> <T>Marking your answers…</T></p>
         </div>
       )}
     </div>,

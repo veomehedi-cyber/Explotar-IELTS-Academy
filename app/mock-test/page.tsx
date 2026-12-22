@@ -3,11 +3,10 @@ import { ArrowRight, BookA, BookOpen, ClipboardCheck, FileText, Keyboard, Librar
 import { CopyButton } from "@/components/mock-portal/copy-button";
 import { ExamCountdown } from "@/components/mock-portal/exam-countdown";
 import { requirePortal } from "@/lib/auth/session";
-import { ComingSoon } from "@/components/mock-portal/admin-tools";
-import { isEditMode } from "@/lib/portal/edit-mode";
+import { T, RowPen } from "@/components/mock-portal/portal-text";
 import { accessLabel } from "@/lib/portal/access";
 import { getPortalSettings } from "@/lib/portal/settings-load";
-import { VOCAB_COLUMNS, wordsForDay, type VocabCard } from "@/lib/portal/vocab";
+import { wordPen, VOCAB_COLUMNS, wordsForDay, type VocabCard } from "@/lib/portal/vocab";
 
 export const metadata = { title: "Dashboard" };
 
@@ -52,11 +51,10 @@ export default async function PortalDashboard() {
 
   return (
     <div className="space-y-5">
-      {isEditMode(profile?.role) && <ComingSoon what="Editing the dashboard from the portal." />}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">{settings.welcome || "Welcome back"}</p>
-          <h1 className="text-3xl font-bold">Hi, {name} 👋</h1>
+          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400"><T>{settings.welcome || "Welcome back"}</T></p>
+          <h1 className="text-3xl font-bold"><T>Hi,</T> {name} 👋</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {profile?.student_code && (
@@ -75,13 +73,13 @@ export default async function PortalDashboard() {
       {/* Last 5 mock tests */}
       <section className={card} aria-labelledby="last5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="last5" className="text-lg font-bold">Last 5 mock tests</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Average of {(last5 ?? []).length} mock test{(last5 ?? []).length === 1 ? "" : "s"}</p>
+          <h2 id="last5" className="text-lg font-bold"><T>Last 5 mock tests</T></h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400"><T>Average of</T> {(last5 ?? []).length} {(last5 ?? []).length === 1 ? <T>{"mock test"}</T> : <T>{"mock tests"}</T>}</p>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
           {SKILLS.map((s) => (
             <div key={s.key} className={`rounded-2xl bg-gradient-to-br ${s.color} p-4 text-white`}>
-              <p className="text-sm font-semibold text-white/85">{s.key}</p>
+              <p className="text-sm font-semibold text-white/85"><T>{s.key}</T></p>
               <p className="mt-1 text-3xl font-bold">{avg(bandKey[s.key as keyof typeof bandKey])}</p>
             </div>
           ))}
@@ -93,29 +91,29 @@ export default async function PortalDashboard() {
         <section className="rounded-3xl bg-gradient-to-br from-indigo-950 to-violet-800 p-5 text-white shadow-sm sm:p-6" aria-labelledby="target">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 id="target" className="flex items-center gap-2 text-lg font-bold"><Target size={20} aria-hidden /> Your target</h2>
+              <h2 id="target" className="flex items-center gap-2 text-lg font-bold"><Target size={20} aria-hidden /> <T>Your target</T></h2>
               <p className="mt-2 text-5xl font-bold">{profile?.target_band ?? "—"}</p>
-              <p className="text-sm text-white/70">{profile?.exam_type === "general" ? "IELTS General Training" : "IELTS Academic"}</p>
+              <p className="text-sm text-white/70">{profile?.exam_type === "general" ? <T>{"IELTS General Training"}</T> : <T>{"IELTS Academic"}</T>}</p>
             </div>
             <Link href="/dashboard/profile" className="inline-flex min-h-tap items-center gap-1.5 rounded-full bg-white/10 px-4 text-sm font-semibold hover:bg-white/20">
-              <Settings2 size={16} aria-hidden /> Change
+              <Settings2 size={16} aria-hidden /> <T>Change</T>
             </Link>
           </div>
           <div className="mt-5">
-            <p className="mb-2 text-sm font-semibold text-white/80">Exam countdown</p>
+            <p className="mb-2 text-sm font-semibold text-white/80"><T>Exam countdown</T></p>
             {profile?.exam_date ? <ExamCountdown date={profile.exam_date} /> : (
-              <p className="rounded-xl bg-white/10 p-4 text-sm">Add your exam date in <Link href="/dashboard/profile" className="font-semibold underline">your profile</Link> to start the countdown.</p>
+              <p className="rounded-xl bg-white/10 p-4 text-sm"><T>Add your exam date in</T> <Link href="/dashboard/profile" className="font-semibold underline"><T>your profile</T></Link> <T>to start the countdown.</T></p>
             )}
           </div>
         </section>
 
         {/* Study tools */}
         <section className={card} aria-labelledby="tools">
-          <h2 id="tools" className="text-lg font-bold">Study tools</h2>
+          <h2 id="tools" className="text-lg font-bold"><T>Study tools</T></h2>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {TOOLS.filter((t) => on(t.href)).map(({ href, label, Icon }) => (
               <Link key={href} href={href} className="flex flex-col items-center gap-2 rounded-2xl bg-slate-50 p-4 text-center text-sm font-semibold transition hover:-translate-y-0.5 hover:bg-indigo-50 dark:bg-slate-800 dark:hover:bg-slate-700">
-                <Icon size={24} className="text-indigo-700 dark:text-indigo-300" aria-hidden /> {label}
+                <Icon size={24} className="text-indigo-700 dark:text-indigo-300" aria-hidden /> <T>{label}</T>
               </Link>
             ))}
           </div>
@@ -125,11 +123,11 @@ export default async function PortalDashboard() {
       {wotd && (
         <section className={card} aria-labelledby="wotd">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="wotd" className="text-lg font-bold">Word of the day</h2>
-            <Link href="/mock-test/vocabulary" className="text-sm font-semibold text-primary">Today&apos;s 10 words →</Link>
+            <h2 id="wotd" className="text-lg font-bold"><T>Word of the day</T></h2>
+            <Link href="/mock-test/vocabulary" className="text-sm font-semibold text-primary"><T>Today&apos;s 10 words</T> →</Link>
           </div>
           <div className="mt-3 rounded-2xl border-t-4 border-primary bg-rose-50/50 p-5 dark:bg-slate-800">
-            <p className="flex flex-wrap items-baseline gap-x-3"><span className="text-3xl font-bold">{wotd.word}</span><span className="font-mono text-slate-500">{wotd.ipa}</span>
+            <p className="flex flex-wrap items-baseline gap-x-3"><span className="text-3xl font-bold">{wotd.word}</span><span className="font-mono text-slate-500">{wotd.ipa}</span><RowPen {...wordPen(wotd)} />
               {wotd.topic && <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-900">{wotd.topic}</span>}</p>
             {wotd.meaning && <p className="mt-2 text-slate-700 dark:text-slate-300">{wotd.meaning}</p>}
             <p className="mt-1 font-bangla text-lg font-semibold text-primary">{wotd.bangla}</p>
@@ -141,12 +139,12 @@ export default async function PortalDashboard() {
       <div className="grid gap-4 sm:grid-cols-2">
         {on("/mock-test/practice") && <Link href="/mock-test/practice" className={`${card} group flex items-center gap-4`}>
           <BookOpen size={30} className="text-emerald-600" aria-hidden />
-          <span className="flex-1"><span className="block text-lg font-bold">Practice</span><span className="text-sm text-slate-500 dark:text-slate-400">Listening, Reading, Writing &amp; Speaking sets</span></span>
+          <span className="flex-1"><span className="block text-lg font-bold"><T>Practice</T></span><span className="text-sm text-slate-500 dark:text-slate-400"><T>Listening, Reading, Writing &amp; Speaking sets</T></span></span>
           <ArrowRight className="transition group-hover:translate-x-1" aria-hidden />
         </Link>}
         {on("/mock-test/mock-tests") && <Link href="/mock-test/mock-tests" className={`${card} group flex items-center gap-4`}>
           <ClipboardCheck size={30} className="text-rose-600" aria-hidden />
-          <span className="flex-1"><span className="block text-lg font-bold">Mock Tests</span><span className="text-sm text-slate-500 dark:text-slate-400">Full and sectional IELTS mock tests</span></span>
+          <span className="flex-1"><span className="block text-lg font-bold"><T>Mock Tests</T></span><span className="text-sm text-slate-500 dark:text-slate-400"><T>Full and sectional IELTS mock tests</T></span></span>
           <ArrowRight className="transition group-hover:translate-x-1" aria-hidden />
         </Link>}
       </div>

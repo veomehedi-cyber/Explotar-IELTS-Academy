@@ -1,7 +1,7 @@
+import { T } from "@/components/mock-portal/portal-text";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BookOpen, ChevronRight, Headphones, Mic, PenLine } from "lucide-react";
-import { ComingSoon } from "@/components/mock-portal/admin-tools";
 import { isEditMode } from "@/lib/portal/edit-mode";
 import { requirePortal } from "@/lib/auth/session";
 import { getPortalSettings } from "@/lib/portal/settings-load";
@@ -29,15 +29,14 @@ export default async function PracticeHub({ searchParams }: { searchParams: { er
 
   return (
     <div className="space-y-5">
-      <div><h1 className="text-3xl font-bold">Practice</h1><p className="text-slate-500">Choose a skill and part</p></div>
-      {edit && <ComingSoon what="Adding practice sets from the portal. Reading tests can be added now from Mock Tests → Sectional → Reading → Upload PDF." />}
+      <div><h1 className="text-3xl font-bold"><T>Practice</T></h1><p className="text-slate-500"><T>Choose a skill and part</T></p></div>
       {searchParams.error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-rose-800">{searchParams.error}</p>}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {SKILLS.map(({ key, label, Icon, tone, parts }) => (
           <section key={key} className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className={`flex items-center gap-3 bg-gradient-to-br ${tone} p-5 text-white`}>
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20"><Icon size={22} aria-hidden /></span>
-              <div><h2 className="text-xl font-bold">{label}</h2><p className="text-sm text-white/85">{count(key)} sets · {doneCount(key)} done</p></div>
+              <div><h2 className="text-xl font-bold"><T>{label}</T></h2><p className="text-sm text-white/85">{count(key)} <T>sets</T> · {doneCount(key)} <T>done</T></p></div>
             </div>
             <ul className="space-y-2 p-3">
               {parts.map(([p, name, sub]) => {
@@ -47,8 +46,8 @@ export default async function PracticeHub({ searchParams }: { searchParams: { er
                     <Link href={`/mock-test/practice/${key}?part=${p}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-slate-100 p-3 transition hover:border-indigo-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800">
                       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">{p}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold">{name}</span>
-                        <span className="block text-xs text-slate-500">{sub}</span>
+                        <span className="block font-semibold"><T>{name}</T></span>
+                        <span className="block text-xs text-slate-500"><T>{sub}</T></span>
                         <span className="mt-1 block h-1 rounded-full bg-slate-100 dark:bg-slate-800"><span className="block h-1 rounded-full bg-indigo-600" style={{ width: `${n ? (d / n) * 100 : 0}%` }} /></span>
                       </span>
                       <span className="text-sm text-slate-500">{n}</span>

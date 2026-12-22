@@ -1,4 +1,5 @@
 "use client";
+import { T } from "./portal-text";
 
 import { useFormStatus } from "react-dom";
 import { ArrowRight, Loader2 } from "lucide-react";
@@ -8,7 +9,7 @@ function Btn({ label, tone }: { label: string; tone: string }) {
   const { pending } = useFormStatus();
   return (
     <button disabled={pending} className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white transition disabled:opacity-60 ${tone}`}>
-      {pending ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}{label} {!pending && <ArrowRight size={15} aria-hidden />}
+      {pending ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}<T>{label}</T> {!pending && <ArrowRight size={15} aria-hidden />}
     </button>
   );
 }

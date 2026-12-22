@@ -60,16 +60,6 @@ export function PublishButton({ kind, id, back, className = "" }: { kind: "set" 
   );
 }
 
-/** Admin features that are not built yet. */
-export function ComingSoon({ what }: { what: string }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-white/70 px-4 py-3 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
-      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-amber-800">Coming soon</span>
-      {what}
-    </div>
-  );
-}
-
 /** Move a live item back to draft, staying on the same portal page. */
 export function DraftButton({ kind, id, back }: { kind: "set" | "mock"; id: string; back: string }) {
   return (

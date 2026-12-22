@@ -1,6 +1,7 @@
 import { BookOpen, ChevronDown, Clock, Headphones, Layers, Lock, Mic, PenLine, Trophy } from "lucide-react";
 import { StartButton } from "./start-button";
-import { DraftBadge, DraftButton, PublishButton } from "./admin-tools";
+import { T, RowPen } from "./portal-text";
+import { DraftBadge, DraftButton, EditPill, PublishButton } from "./admin-tools";
 import { fmtBand, PART_LABEL, type Skill } from "@/lib/portal/paper";
 import { QUESTION_TYPES, type QuestionType } from "@/lib/portal/questions";
 
@@ -36,9 +37,9 @@ export function SectionalCard({ index, id, title, skill, level, minutes, parts, 
         <span className="pointer-events-none absolute -right-2 -top-6 select-none text-[6.5rem] font-black leading-none text-white/15" aria-hidden>{String(index).padStart(2, "0")}</span>
         <span className="pointer-events-none absolute -bottom-10 -left-8 h-28 w-28 rounded-full bg-white/10 blur-xl" aria-hidden />
         <div className="relative flex items-center gap-2 text-xs font-semibold">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 backdrop-blur"><t.Icon size={13} aria-hidden /> {skill[0].toUpperCase() + skill.slice(1)}</span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/15 px-2.5 py-1 capitalize"><span className={`h-1.5 w-1.5 rounded-full ${LEVEL_DOT[level] ?? "bg-white"}`} aria-hidden />{level}</span>
-          {inProgress && <span className="rounded-full bg-amber-300 px-2.5 py-1 text-amber-950">In progress</span>}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 backdrop-blur"><t.Icon size={13} aria-hidden /> <T>{skill[0].toUpperCase() + skill.slice(1)}</T></span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/15 px-2.5 py-1 capitalize"><span className={`h-1.5 w-1.5 rounded-full ${LEVEL_DOT[level] ?? "bg-white"}`} aria-hidden /><T>{level}</T></span>
+          {inProgress && <span className="rounded-full bg-amber-300 px-2.5 py-1 text-amber-950"><T>In progress</T></span>}
           <DraftBadge status={status} />
         </div>
         {admin?.canPublish && (
@@ -46,7 +47,7 @@ export function SectionalCard({ index, id, title, skill, level, minutes, parts, 
             {admin.status === "published" ? <DraftButton kind="mock" id={id} back={admin.back} /> : <PublishButton kind="mock" id={id} back={admin.back} />}
           </div>
         )}
-        <h2 className="relative mt-3 pr-14 text-xl font-bold leading-snug">{title}</h2>
+        <h2 className="relative mt-3 pr-14 text-xl font-bold leading-snug">{title}<RowPen table="portal_mock_tests" id={id} title="Edit title" fields={[{ field: "title", label: "Test title", value: title }]} /></h2>
       </div>
 
       {/* Body */}
@@ -55,23 +56,23 @@ export function SectionalCard({ index, id, title, skill, level, minutes, parts, 
           const types = Array.from(new Set(parts.flatMap((p) => (p.groups ?? []).map((g) => g.type))));
           return types.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
-              {types.slice(0, 4).map((ty) => <span key={ty} className="rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">{typeLabel(ty)}</span>)}
-              {types.length > 4 && <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800">+{types.length - 4} more</span>}
+              {types.slice(0, 4).map((ty) => <span key={ty} className="rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"><T>{typeLabel(ty)}</T></span>)}
+              {types.length > 4 && <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800">+{types.length - 4} <T>more</T></span>}
             </div>
           );
         })()}
         <div className="flex flex-wrap gap-2 text-xs font-semibold">
-          <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 ${t.soft}`}><Layers size={13} aria-hidden /> {parts.length} {PART_LABEL[skill].toLowerCase()}{parts.length === 1 ? "" : "s"}</span>
-          <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 ${t.soft}`}><Clock size={13} aria-hidden /> {minutes} min</span>
-          {attemptsLeft != null && <span className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{attemptsLeft} attempt{attemptsLeft === 1 ? "" : "s"} left</span>}
+          <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 ${t.soft}`}><Layers size={13} aria-hidden /> {parts.length} <T>{`${PART_LABEL[skill].toLowerCase()}${parts.length === 1 ? "" : "s"}`}</T></span>
+          <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 ${t.soft}`}><Clock size={13} aria-hidden /> {minutes} <T>min</T></span>
+          {attemptsLeft != null && <span className="rounded-lg bg-slate-100 px-2.5 py-1.5 text-slate-600 dark:bg-slate-800 dark:text-slate-300">{attemptsLeft} {attemptsLeft === 1 ? <T>{"attempt left"}</T> : <T>{"attempts left"}</T>}</span>}
         </div>
 
         {/* Best result */}
         <div>
           <div className="flex items-center justify-between text-sm">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300"><Trophy size={14} className="text-amber-500" aria-hidden /> Your best</span>
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300"><Trophy size={14} className="text-amber-500" aria-hidden /> <T>Your best</T></span>
             <span className="font-bold">
-              {best?.tries ? (marked ? `Band ${fmtBand(best.band)}${best.total ? ` · ${best.correct}/${best.total}` : ""}` : `${best.tries} done`) : <span className="font-medium text-slate-400">Not taken yet</span>}
+              {best?.tries ? (marked ? <><T>Band</T> {fmtBand(best.band)}{best.total ? ` · ${best.correct}/${best.total}` : null}</> : <>{best.tries} <T>done</T></>) : <span className="font-medium text-slate-400"><T>Not taken yet</T></span>}
             </span>
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
@@ -81,23 +82,24 @@ export function SectionalCard({ index, id, title, skill, level, minutes, parts, 
 
         <div className="mt-auto space-y-2">
           {locked ? (
-            <p className="flex items-center justify-center gap-2 rounded-xl bg-slate-100 py-3 text-sm font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"><Lock size={15} /> Premium — ask the academy</p>
+            <p className="flex items-center justify-center gap-2 rounded-xl bg-slate-100 py-3 text-sm font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300"><Lock size={15} /> <T>Premium — ask the academy</T></p>
           ) : (
             <>
+              {admin && <EditPill href={`/mock-test/edit/mock/${id}`} label="Edit text & answers" className="min-h-10 w-full justify-center !rounded-xl !bg-indigo-600 !text-sm" />}
               <StartButton kind="mock" id={id} label={inProgress ? "Resume test" : "Take test"} tone="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900" />
               {parts.length > 0 && (
                 <details className="group/p rounded-xl ring-1 ring-slate-200 dark:ring-slate-700">
                   <summary className={`no-marker flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-xl text-sm font-semibold ${t.text} hover:bg-slate-50 dark:hover:bg-slate-800 [&::-webkit-details-marker]:hidden`}>
-                    Practice section <ChevronDown size={16} className="transition group-open/p:rotate-180" aria-hidden />
+                    <T>Practice section</T> <ChevronDown size={16} className="transition group-open/p:rotate-180" aria-hidden />
                   </summary>
                   <ul className="space-y-1.5 p-2 pt-0">
                     {parts.map((p) => (
                       <li key={p.setId} className="flex items-center gap-2 rounded-lg bg-slate-50 p-2 dark:bg-slate-800">
                         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${t.soft}`}>{p.part}</span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold" title={p.title}>{PART_LABEL[skill]} {p.part}{p.title && !/^(part|section|passage|task)\s*\d+$/i.test(p.title.trim()) ? ` · ${p.title}` : ""}</span>
+                          <span className="block truncate text-sm font-semibold" title={p.title}><T>{PART_LABEL[skill]}</T> {p.part}{p.title && !/^(part|section|passage|task)\s*\d+$/i.test(p.title.trim()) ? ` · ${p.title}` : null}<RowPen table="practice_sets" id={p.setId} title="Edit title" fields={[{ field: "title", label: "Title", value: p.title }]} /></span>
                           {(p.groups ?? []).map((g) => (
-                            <span key={g.from} className="block truncate text-xs text-slate-500">Questions {g.from}{g.to !== g.from ? `–${g.to}` : ""} · {typeLabel(g.type)}</span>
+                            <span key={g.from} className="block truncate text-xs text-slate-500"><T>Questions</T> {g.from}{g.to !== g.from ? `–${g.to}` : null} · <T>{typeLabel(g.type)}</T></span>
                           ))}
                         </span>
                         <span className="w-24 shrink-0"><StartButton kind="practice" id={p.setId} label="Start" tone="bg-slate-700 hover:bg-slate-600 !min-h-9 !text-xs" /></span>

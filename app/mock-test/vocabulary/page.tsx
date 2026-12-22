@@ -4,7 +4,8 @@ import { BookOpen, CalendarDays, CheckCircle2, RotateCcw, Search } from "lucide-
 import { VocabDeck } from "@/components/mock-portal/vocab-deck";
 import { requirePortal } from "@/lib/auth/session";
 import { getPortalSettings } from "@/lib/portal/settings-load";
-import { dhakaToday, VOCAB_COLUMNS, wordsForDay, type VocabCard } from "@/lib/portal/vocab";
+import { wordPen, dhakaToday, VOCAB_COLUMNS, wordsForDay, type VocabCard } from "@/lib/portal/vocab";
+import { T, RowPen, TextsPen, TInput } from "@/components/mock-portal/portal-text";
 
 export const metadata = { title: "Vocab Bank" };
 
@@ -32,21 +33,21 @@ export default async function VocabBank({ searchParams }: { searchParams: { tab?
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-3xl font-bold">Vocab Bank</h1>
-        <p className="text-slate-500">{todays.length} new IELTS words every day · tap a card to flip it</p>
+        <h1 className="text-3xl font-bold"><T>Vocab Bank</T></h1>
+        <p className="text-slate-500">{todays.length} <T>new IELTS words every day · tap a card to flip it</T></p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[["Words", all.length, "from-indigo-600 to-violet-700"], ["Learning", learning, "from-amber-400 to-orange-500"], ["Known", known, "from-emerald-500 to-green-600"], ["Due today", due.length, "from-rose-500 to-pink-600"]].map(([l, n, c]) => (
-          <div key={String(l)} className={`rounded-2xl bg-gradient-to-br ${c} p-4 text-white`}><p className="text-sm text-white/85">{l}</p><p className="text-3xl font-bold">{n}</p></div>
+          <div key={String(l)} className={`rounded-2xl bg-gradient-to-br ${c} p-4 text-white`}><p className="text-sm text-white/85"><T>{String(l)}</T></p><p className="text-3xl font-bold">{n}</p></div>
         ))}
       </div>
 
       <nav className="flex flex-wrap gap-1 rounded-2xl bg-white p-1.5 shadow-sm dark:bg-slate-900" aria-label="Vocab Bank">
-        <Link href="?tab=today" className={tabCls(tab === "today")}><CalendarDays size={16} /> Today&apos;s words</Link>
-        <Link href="?tab=review" className={tabCls(tab === "review")}><RotateCcw size={16} /> Review {due.length > 0 && <span className="rounded-full bg-rose-500 px-1.5 text-xs text-white">{due.length}</span>}</Link>
-        <Link href="?tab=bank" className={tabCls(tab === "bank")}><BookOpen size={16} /> Word bank</Link>
-        <Link href="?tab=mine" className={tabCls(tab === "mine")}><CheckCircle2 size={16} /> My words</Link>
+        <Link href="?tab=today" className={tabCls(tab === "today")}><CalendarDays size={16} /> <T>Today&apos;s words</T></Link>
+        <Link href="?tab=review" className={tabCls(tab === "review")}><RotateCcw size={16} /> <T>Review</T> {due.length > 0 && <span className="rounded-full bg-rose-500 px-1.5 text-xs text-white">{due.length}</span>}</Link>
+        <Link href="?tab=bank" className={tabCls(tab === "bank")}><BookOpen size={16} /> <T>Word bank</T></Link>
+        <Link href="?tab=mine" className={tabCls(tab === "mine")}><CheckCircle2 size={16} /> <T>My words</T></Link>
       </nav>
 
       {tab === "today" && <VocabDeck cards={todays} emptyText="No words yet." doneHref={due.length ? "?tab=review" : undefined} />}
@@ -59,8 +60,8 @@ export default async function VocabBank({ searchParams }: { searchParams: { tab?
           return (
             <div className="space-y-4">
               <form className="flex max-w-md gap-2"><input type="hidden" name="tab" value="bank" />
-                <input name="q" placeholder="Search a word or Bangla meaning" className="min-h-11 w-full rounded-full border border-slate-300 bg-white px-4 dark:border-slate-700 dark:bg-slate-900" />
-                <button className="inline-flex min-h-11 items-center rounded-full bg-indigo-950 px-4 text-white" aria-label="Search"><Search size={16} /></button>
+                <TInput name="q" placeholder="Search a word or Bangla meaning" className="min-h-11 w-full rounded-full border border-slate-300 bg-white px-4 dark:border-slate-700 dark:bg-slate-900" />
+                <button className="inline-flex min-h-11 items-center rounded-full bg-indigo-950 px-4 text-white" aria-label="Search"><Search size={16} /></button><TextsPen keys={["Search a word or Bangla meaning"]} />
               </form>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {topics.map((t) => {
@@ -68,8 +69,8 @@ export default async function VocabBank({ searchParams }: { searchParams: { tab?
                   const k = list.filter((w) => progress.get(w.id)?.status === "known").length;
                   return (
                     <Link key={t} href={`?tab=bank&topic=${encodeURIComponent(t)}`} className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900">
-                      <p className="font-bold">{t}</p>
-                      <p className="text-sm text-slate-500">{list.length} words · {k} known</p>
+                      <p className="font-bold"><T>{t}</T></p>
+                      <p className="text-sm text-slate-500">{list.length} <T>words</T> · {k} <T>known</T></p>
                       <div className="mt-2 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-1.5 rounded-full bg-emerald-500" style={{ width: `${list.length ? (k / list.length) * 100 : 0}%` }} /></div>
                     </Link>
                   );
@@ -81,8 +82,8 @@ export default async function VocabBank({ searchParams }: { searchParams: { tab?
         const list = all.filter((w) => (topic ? (w.topic ?? "Other") === topic : true) && (!q || w.word.toLowerCase().includes(q) || w.bangla.includes(q)));
         return (
           <div className="space-y-4">
-            <Link href="?tab=bank" className="text-sm font-semibold text-primary">← All topics</Link>
-            <h2 className="text-xl font-bold">{topic ?? `Search: ${q}`} <span className="text-base font-normal text-slate-500">({list.length})</span></h2>
+            <Link href="?tab=bank" className="text-sm font-semibold text-primary">← <T>All topics</T></Link>
+            <h2 className="text-xl font-bold">{topic ? <T>{topic}</T> : <><T>Search</T>: {q}</>} <span className="text-base font-normal text-slate-500">({list.length})</span></h2>
             <VocabDeck cards={list} emptyText="No words found." />
           </div>
         );
@@ -91,15 +92,15 @@ export default async function VocabBank({ searchParams }: { searchParams: { tab?
       {tab === "mine" && (() => {
         const mine = all.filter((w) => progress.has(w.id));
         return mine.length === 0 ? (
-          <p className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600 dark:border-slate-700 dark:bg-slate-900">Words you practise appear here.</p>
+          <p className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600 dark:border-slate-700 dark:bg-slate-900"><T>Words you practise appear here.</T></p>
         ) : (
           <ul className="divide-y divide-slate-100 overflow-hidden rounded-3xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
             {mine.map((w) => {
               const p = progress.get(w.id)!;
               return (
                 <li key={w.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
-                  <span className="min-w-[10rem] flex-1"><b>{w.word}</b> <span className="text-sm text-slate-500">{w.ipa}</span><span className="block font-bangla text-sm text-slate-600 dark:text-slate-400">{w.bangla}</span></span>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${p.status === "known" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{p.status === "known" ? "Known" : `Learning · next ${p.next_review <= today ? "today" : new Date(`${p.next_review}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`}</span>
+                  <span className="min-w-[10rem] flex-1"><b>{w.word}</b><RowPen {...wordPen(w)} /> <span className="text-sm text-slate-500">{w.ipa}</span><span className="block font-bangla text-sm text-slate-600 dark:text-slate-400">{w.bangla}</span></span>
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${p.status === "known" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{p.status === "known" ? <T>{"Known"}</T> : <><T>Learning · next</T> {p.next_review <= today ? <T>{"today"}</T> : new Date(`${p.next_review}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</>}</span>
                 </li>
               );
             })}

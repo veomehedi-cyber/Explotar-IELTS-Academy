@@ -30,3 +30,10 @@ export function nextReview(box: number, knew: boolean, today = dhakaToday()) {
   d.setUTCDate(d.getUTCDate() + (knew ? BOX_DAYS[newBox] : 1));
   return { box: newBox, next_review: d.toISOString().slice(0, 10), status: newBox >= 5 ? "known" : "learning" };
 }
+
+/** What an admin can change on a word with the pen. */
+export const wordPen = (w: VocabCard) => ({
+  table: "vocab_words" as const, id: w.id, title: `Edit “${w.word}”`,
+  fields: [{ field: "word", label: "Word", value: w.word }, { field: "ipa", label: "Pronunciation", value: w.ipa }, { field: "meaning", label: "Meaning", value: w.meaning, long: true },
+    { field: "bangla", label: "Bangla", value: w.bangla }, { field: "example", label: "Example", value: w.example, long: true }, { field: "topic", label: "Topic", value: w.topic }],
+});
