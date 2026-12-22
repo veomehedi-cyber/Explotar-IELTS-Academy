@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { BookOpen, Headphones, Lock, Mic, PenLine } from "lucide-react";
 import { StartButton } from "@/components/mock-portal/start-button";
-import { SectionalCard, type SectionalBest, type SectionalPart } from "@/components/mock-portal/sectional-card";
+import { SectionalCard, type SectionalBest, type SectionalGroup, type SectionalPart } from "@/components/mock-portal/sectional-card";
+import { QUESTION_TYPES, type QuestionType } from "@/lib/portal/questions";
 import type { Skill } from "@/lib/portal/paper";
 import { requirePortal } from "@/lib/auth/session";
 import { getPortalSettings } from "@/lib/portal/settings-load";
@@ -29,7 +30,7 @@ const ICONS = { listening: Headphones, reading: BookOpen, writing: PenLine, spea
 const LEVEL_BARS = { easy: ["bg-emerald-500", "bg-slate-200", "bg-slate-200"], medium: ["bg-amber-500", "bg-amber-500", "bg-slate-200"], hard: ["bg-rose-500", "bg-rose-500", "bg-rose-500"] } as const;
 const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ${on ? "bg-indigo-950 text-white" : "bg-white text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"}`;
 
-export default async function MockTests({ searchParams }: { searchParams: { mode?: string; skill?: string; level?: string; error?: string; blocked?: string } }) {
+export default async function MockTests({ searchParams }: { searchParams: { mode?: string; skill?: string; level?: string; error?: string; blocked?: string; q?: string; type?: string } }) {
   const { supabase, user, profile } = await requirePortal("/mock-test/mock-tests");
   const edit = isEditMode(profile?.role);
   if ((await getPortalSettings()).sections["mock-tests"] === false && !edit) redirect("/mock-test");
@@ -42,19 +43,29 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
     profile?.plan_id ? supabase.from("plans").select("plan_type").eq("id", profile.plan_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const paid = profile?.role !== "student" || plan?.plan_type === "paid";
-  const list = (data ?? []).filter((m) => m.mode === mode && (mode === "full" || m.skill === skill) && (!searchParams.level || m.level === searchParams.level));
+  const search = (searchParams.q ?? "").trim().toLowerCase().slice(0, 80);
+  let list = (data ?? []).filter((m) => m.mode === mode && (mode === "full" || m.skill === skill) && (!searchParams.level || m.level === searchParams.level)
+    && (!search || m.title.toLowerCase().includes(search)));
 
   // Sectional cards show each test's parts (for "Practice a part") and the student's best result.
   const partsByMock = new Map<string, SectionalPart[]>();
   if (mode === "sectional" && list.length) {
-    const { data: items } = await supabase.from("portal_mock_items").select("mock_id, position, practice_sets(id, part, title)")
+    const { data: items } = await supabase.from("portal_mock_items").select("mock_id, position, practice_sets(id, part, title, set_questions(number, type))")
       .in("mock_id", list.map((m) => m.id)).order("position")
-      .returns<{ mock_id: string; position: number; practice_sets: { id: string; part: number; title: string } | null }[]>();
+      .returns<{ mock_id: string; position: number; practice_sets: { id: string; part: number; title: string; set_questions: { number: number; type: string }[] } | null }[]>();
     for (const it of items ?? []) {
       if (!it.practice_sets) continue;
-      partsByMock.set(it.mock_id, [...(partsByMock.get(it.mock_id) ?? []), { setId: it.practice_sets.id, part: it.practice_sets.part, title: it.practice_sets.title }]);
+      // Consecutive questions of the same type form a group: "Questions 1–7 · True / False / Not Given".
+      const groups: SectionalGroup[] = [];
+      for (const q of [...(it.practice_sets.set_questions ?? [])].sort((a, b) => a.number - b.number)) {
+        const g = groups[groups.length - 1];
+        if (g && g.type === q.type && q.number === g.to + 1) g.to = q.number; else groups.push({ from: q.number, to: q.number, type: q.type });
+      }
+      partsByMock.set(it.mock_id, [...(partsByMock.get(it.mock_id) ?? []), { setId: it.practice_sets.id, part: it.practice_sets.part, title: it.practice_sets.title, groups }]);
     }
+    if (searchParams.type) list = list.filter((m) => (partsByMock.get(m.id) ?? []).some((p) => (p.groups ?? []).some((g) => g.type === searchParams.type)));
   }
+  const typesHere = Array.from(new Set(Array.from(partsByMock.values()).flat().flatMap((p) => (p.groups ?? []).map((g) => g.type))));
   const bestFor = (mockId: string, sk: Skill): SectionalBest => {
     const done = (attempts ?? []).filter((a) => a.mock_id === mockId && a.status === "submitted");
     if (!done.length) return null;
@@ -64,7 +75,7 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
   };
   const blockedIssues = edit && searchParams.blocked && /^[0-9a-f-]{36}$/i.test(searchParams.blocked) ? (await checkMockTest(supabase, searchParams.blocked)).issues : [];
   const q = (patch: Record<string, string | undefined>) => {
-    const p = new URLSearchParams(Object.entries({ mode, skill: mode === "sectional" ? skill : undefined, level: searchParams.level, ...patch }).filter(([, v]) => v) as [string, string][]);
+    const p = new URLSearchParams(Object.entries({ mode, skill: mode === "sectional" ? skill : undefined, level: searchParams.level, q: searchParams.q, type: searchParams.type, ...patch }).filter(([, v]) => v) as [string, string][]);
     return `?${p}`;
   };
 
@@ -121,6 +132,23 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
           <Link key={l} href={q({ level: l })} className={`${chip(searchParams.level === l)} gap-2 capitalize`}><span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />{l}</Link>
         ))}
       </div>
+      {mode === "sectional" && (
+        <form className="flex flex-wrap items-center gap-2">
+          <input type="hidden" name="mode" value="sectional" /><input type="hidden" name="skill" value={skill} />
+          {searchParams.level && <input type="hidden" name="level" value={searchParams.level} />}
+          <input name="q" defaultValue={searchParams.q} placeholder="Search tests" aria-label="Search tests"
+            className="min-h-10 min-w-[12rem] flex-1 rounded-full border border-slate-300 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900 sm:flex-none" />
+          <select name="type" defaultValue={searchParams.type ?? ""} aria-label="Find tests containing"
+            className="min-h-10 rounded-full border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900">
+            <option value="">Any question type</option>
+            {(typesHere.length ? typesHere : (Object.keys(QUESTION_TYPES) as QuestionType[]).filter((t) => t !== "speaking_question")).map((t) => (
+              <option key={t} value={t}>{(QUESTION_TYPES[t as QuestionType]?.label ?? t).split(" (")[0]}</option>
+            ))}
+          </select>
+          <button className="min-h-10 rounded-full bg-indigo-950 px-5 text-sm font-semibold text-white">Find</button>
+          {(searchParams.q || searchParams.type) && <Link href={q({ q: undefined, type: undefined })} className="text-sm font-semibold text-slate-500 hover:text-slate-800">Clear</Link>}
+        </form>
+      )}
 
       {list.length === 0 ? (
         <p className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600 dark:border-slate-700 dark:bg-slate-900">No {mode === "full" ? "full" : `${skill}`} mock tests{searchParams.level ? ` at ${searchParams.level} level` : ""} yet.</p>
@@ -132,7 +160,7 @@ export default async function MockTests({ searchParams }: { searchParams: { mode
               const used = mine.filter((a) => a.status === "submitted").length;
               return (
                 <SectionalCard key={m.id} index={i + 1} id={m.id} title={m.title} skill={skill} level={m.level}
-                  minutes={m[`${skill}_minutes` as "reading_minutes"]} parts={partsByMock.get(m.id) ?? []} noPractice={m.manual_marking} best={bestFor(m.id, skill)}
+                  minutes={m[`${skill}_minutes` as "reading_minutes"]} parts={partsByMock.get(m.id) ?? []} best={bestFor(m.id, skill)}
                   locked={m.is_premium && !paid} inProgress={mine.some((a) => a.status === "in_progress")}
                   attemptsLeft={m.max_attempts != null ? Math.max(0, m.max_attempts - used) : null}
                   admin={edit ? { status: m.status, back: `/mock-test/mock-tests?mode=sectional&skill=${skill}`, canPublish: skill === "reading" } : undefined} />

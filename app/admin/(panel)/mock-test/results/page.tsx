@@ -53,7 +53,8 @@ export default async function AdminResults({ searchParams }: { searchParams: { q
             </thead>
             <tbody>
               {rows.map((r) => {
-                const pending = Boolean(r.portal_mock_tests?.manual_marking) && !r.marked_at;
+                const pending = r.results === null;
+                const teacherMarked = pending || Boolean(r.marked_at) || Boolean(r.portal_mock_tests?.manual_marking);
                 const correct = (r.listening_correct ?? 0) + (r.reading_correct ?? 0);
                 const total = (r.listening_total ?? 0) + (r.reading_total ?? 0);
                 const bands = [r.listening_band != null && `L ${band(r.listening_band)}`, r.reading_band != null && `R ${band(r.reading_band)}`].filter(Boolean).join(" · ");
@@ -69,7 +70,7 @@ export default async function AdminResults({ searchParams }: { searchParams: { q
                     <td className="px-4 py-3 text-center"><span className="inline-flex min-w-10 justify-center rounded-full bg-rose-50 px-2.5 py-1 font-bold text-rose-700">{total ? total - correct : "—"}</span></td>
                     </>)}
                     <td className="px-4 py-3 text-center font-semibold">{bands || "—"}</td>
-                    <td className="px-4 py-3 text-right">{r.portal_mock_tests?.manual_marking
+                    <td className="px-4 py-3 text-right">{teacherMarked
                       ? <Link href={`/admin/mock-test/results/${r.id}`} className={`inline-flex min-h-9 items-center rounded-full px-4 text-sm font-semibold ${pending ? "bg-indigo-600 text-white hover:bg-indigo-700" : "border border-slate-300 hover:border-indigo-400 hover:text-indigo-700"}`}>{pending ? "Mark now" : "Edit marks"}</Link>
                       : <Link href={`/mock-test/results/${r.id}`} className="inline-flex min-h-9 items-center rounded-full border border-slate-300 px-3 text-sm font-semibold hover:border-indigo-400 hover:text-indigo-700">View answers</Link>}</td>
                   </tr>

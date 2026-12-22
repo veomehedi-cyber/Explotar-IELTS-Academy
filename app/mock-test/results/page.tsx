@@ -7,14 +7,14 @@ export const metadata = { title: "My results" };
 type Row = { id: string; kind: string; status: string; started_at: string; submitted_at: string | null;
   listening_band: number | null; reading_band: number | null; writing_band: number | null; speaking_band: number | null; overall_band: number | null;
   listening_correct: number | null; listening_total: number | null; reading_correct: number | null; reading_total: number | null;
-  portal_mock_tests: { title: string; manual_marking: boolean } | null; practice_sets: { title: string; skill: string } | null; marked_at: string | null };
+  portal_mock_tests: { title: string; manual_marking: boolean } | null; practice_sets: { title: string; skill: string } | null; marked_at: string | null; results: unknown };
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
 
 export default async function Results() {
   const { supabase, user } = await requirePortal("/mock-test/results");
   const { data } = await supabase.from("portal_attempts")
-    .select("id, kind, status, started_at, submitted_at, listening_band, reading_band, writing_band, speaking_band, overall_band, listening_correct, listening_total, reading_correct, reading_total, marked_at, portal_mock_tests(title, manual_marking), practice_sets(title, skill)")
+    .select("id, kind, status, started_at, submitted_at, listening_band, reading_band, writing_band, speaking_band, overall_band, listening_correct, listening_total, reading_correct, reading_total, marked_at, results, portal_mock_tests(title, manual_marking), practice_sets(title, skill)")
     .eq("profile_id", user.id).order("started_at", { ascending: false }).limit(100).returns<Row[]>();
   const rows = data ?? [];
   const done = rows.filter((r) => r.status === "submitted" && r.kind === "mock").slice(0, 5);
@@ -46,7 +46,7 @@ export default async function Results() {
                 </span>
                 {r.status === "submitted" ? (
                   <span className="flex flex-wrap gap-1.5 text-sm">
-                    {r.portal_mock_tests?.manual_marking && !r.marked_at && <span className="rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800">Waiting for teacher</span>}
+                    {r.status === "submitted" && r.results === null && <span className="rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800">Waiting for teacher</span>}
                     {r.listening_total != null && <span className="rounded-full bg-sky-50 px-2.5 py-1 font-semibold text-sky-700">L {fmtBand(r.listening_band)}</span>}
                     {r.reading_total != null && <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">R {fmtBand(r.reading_band)}</span>}
                     {r.writing_band != null && <span className="rounded-full bg-orange-50 px-2.5 py-1 font-semibold text-orange-700">W {fmtBand(r.writing_band)}</span>}
