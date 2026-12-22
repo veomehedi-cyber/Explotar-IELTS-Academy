@@ -57,7 +57,7 @@ export default async function ResultReport({ params, searchParams }: { params: {
   if (a.listening_total != null) cards.push({ skill: "listening", band: a.listening_band, sub: `${a.listening_correct} of ${a.listening_total} correct` });
   if (a.reading_total != null) cards.push({ skill: "reading", band: a.reading_band, sub: `${a.reading_correct} of ${a.reading_total} correct` });
   if (sets.some((s) => s.skill === "writing")) cards.push({ skill: "writing", band: a.writing_band, sub: a.writing_band == null ? "Waiting for your teacher" : "Scored by your teacher" });
-  if (sets.some((s) => s.skill === "speaking")) cards.push({ skill: "speaking", band: a.speaking_band, sub: a.speaking_band == null ? "Taken live by your teacher" : "Scored by your teacher" });
+  if (sets.some((s) => s.skill === "speaking")) cards.push({ skill: "speaking", band: a.speaking_band, sub: a.speaking_band == null ? "Waiting for your teacher" : "Scored by your teacher" });
   const tone: Record<Skill, string> = { listening: "from-sky-500 to-blue-600", reading: "from-emerald-500 to-green-600", writing: "from-orange-400 to-orange-600", speaking: "from-pink-500 to-rose-600" };
 
   return (
@@ -119,7 +119,14 @@ export default async function ResultReport({ params, searchParams }: { params: {
               )}
             </div>
           ) : s.skill === "speaking" ? (
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-slate-700 dark:text-slate-300">{s.questions.map((q) => <li key={q.id}>{q.prompt}</li>)}</ul>
+            <div className="mt-3">
+              <ul className="list-disc space-y-1 pl-5 text-slate-700 dark:text-slate-300">{s.questions.map((q) => <li key={q.id}>{q.prompt}{a.writing?.[`rec:${q.id}`] ? " ✓ recorded" : ""}</li>)}</ul>
+              {a.teacher_comments?.[s.id] && (
+                <div className="mt-3 rounded-xl border border-pink-200 bg-pink-50 p-4 text-sm leading-6 text-pink-950 dark:border-pink-900 dark:bg-pink-950/30 dark:text-pink-100">
+                  <p className="mb-1 font-bold">Teacher&apos;s comment</p><p className="whitespace-pre-wrap">{a.teacher_comments[s.id]}</p>
+                </div>
+              )}
+            </div>
           ) : (
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-sm">

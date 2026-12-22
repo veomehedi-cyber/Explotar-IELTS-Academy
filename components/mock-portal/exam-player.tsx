@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Clock, Flag, Headphones, Highlighter, Loader2, LogOut, Minus, MoveHorizontal, Pause, Play, Plus, Send, Volume2, X } from "lucide-react";
 import { saveAttempt, submitAttempt } from "@/app/mock-test/attempt-actions";
+import { SayButton, SpeakingRecorder } from "./speaking-recorder";
 import {
   countWords, PART_LABEL, SKILL_COLOR, SKILL_LABEL, SKILLS,
   type Answers, type Paper, type PaperQuestion, type PaperSet, type Skill,
@@ -360,6 +361,9 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
   const set = current.sets[Math.min(part, current.sets.length - 1)];
   const sectionQs = current.sets.flatMap((s) => s.questions);
   const answered = sectionQs.filter((q) => { const a = answers[q.id]; return Array.isArray(a) ? a.length > 0 : Boolean(a && a.trim()); }).length;
+  // Speaking: count recordings (each question, plus the Part 2 cue card).
+  const recTargets = (sets: PaperSet[]) => sets.flatMap((x) => [...(x.prompt ? [x.id] : []), ...x.questions.map((q) => q.id)]);
+  const recorded = (sets: PaperSet[]) => recTargets(sets).filter((id) => writing[`rec:${id}`]).length;
   const lastSection = sec === sections.length - 1;
 
   if (!started) {
@@ -417,10 +421,34 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
           </p>
         </div>
       ) : (
-        <QuestionList qs={set.questions} answers={answers} setAnswer={setAnswer} />
+        is("speaking") ? (
+          <div className="space-y-3">
+            {set.prompt && (
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-pink-200 bg-pink-50/60 p-3 dark:border-pink-900 dark:bg-pink-950/30">
+                <p className="flex-1 text-sm font-semibold">Talk about the cue card for 1–2 minutes, then stop the recording.</p>
+                <SpeakingRecorder attemptId={attempt.id} id={set.id} value={writing[`rec:${set.id}`]} maxSeconds={150}
+                  onChange={(path) => setWriting((w) => ({ ...w, [`rec:${set.id}`]: path }))} />
+              </div>
+            )}
+            {set.questions.map((q) => (
+              <div key={q.id} id={`q-${q.id}`} className="scroll-mt-24 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+                {q.group_instructions && <p className="mb-1 text-xs font-bold uppercase tracking-wide text-pink-700">{q.group_instructions}</p>}
+                <div className="flex items-start gap-2">
+                  <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-md bg-indigo-950 px-1.5 text-sm font-bold text-white">{q.number}</span>
+                  <p className="flex-1 leading-7">{q.prompt}</p>
+                  <SayButton text={q.prompt} />
+                </div>
+                <div className="mt-2 pl-9">
+                  <SpeakingRecorder attemptId={attempt.id} id={q.id} value={writing[`rec:${q.id}`]}
+                    onChange={(path) => setWriting((w) => ({ ...w, [`rec:${q.id}`]: path }))} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : <QuestionList qs={set.questions} answers={answers} setAnswer={setAnswer} />
       )}
       {is("speaking") && (
-        <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-900">Practise answering aloud. Your teacher takes the Speaking test live and gives your band.</p>
+        <p className="rounded-xl bg-pink-50 p-3 text-sm text-pink-900">Record an answer for each question (you can record again). Your teacher listens and gives your band.</p>
       )}
     </section>
   );
@@ -449,7 +477,9 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
             <span className="ml-2" aria-live="polite">{saving === "saving" ? "· Saving…" : saving === "saved" ? "· Saved" : saving === "error" ? "· Not saved — check internet" : ""}</span>
           </p>
         </div>
-        {sectionQs.length > 0 && <span className="hidden rounded-full bg-white/10 px-3 py-1 text-sm font-semibold md:inline">{answered}/{sectionQs.length} answered</span>}
+        {current.skill === "speaking"
+          ? <span className="hidden rounded-full bg-white/10 px-3 py-1 text-sm font-semibold md:inline">{recorded(current.sets)}/{recTargets(current.sets).length} recorded</span>
+          : sectionQs.length > 0 && <span className="hidden rounded-full bg-white/10 px-3 py-1 text-sm font-semibold md:inline">{answered}/{sectionQs.length} answered</span>}
         <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-base font-bold tabular-nums sm:text-lg ${left !== null && left < 300 ? "animate-pulse bg-rose-500" : "bg-white/10"}`}>
           <Clock size={16} aria-hidden />{left !== null ? mmss(left) : mmss(elapsed)}
         </span>
@@ -542,7 +572,7 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
                     ))}
                   </span>
                 ) : (
-                  <span className="whitespace-nowrap text-sm text-slate-500">{qs.length ? `${doneN}/${qs.length} answered` : current.skill === "writing" ? (doneN ? "written" : "not started") : `${ps.questions.length} questions`}</span>
+                  <span className="whitespace-nowrap text-sm text-slate-500">{qs.length ? `${doneN}/${qs.length} answered` : current.skill === "writing" ? (doneN ? "written" : "not started") : current.skill === "speaking" ? `${recorded([ps])}/${recTargets([ps]).length} recorded` : `${ps.questions.length} questions`}</span>
                 )}
               </div>
             );
@@ -553,7 +583,7 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
             className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition hover:bg-slate-200 disabled:opacity-30 dark:bg-slate-800 dark:text-slate-200"><ChevronLeft size={18} /></button>
           <button type="button" disabled={part >= current.sets.length - 1} onClick={() => setPart(part + 1)} aria-label="Next part"
             className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white transition hover:bg-slate-700 disabled:opacity-30 dark:bg-white dark:text-slate-900"><ChevronRight size={18} /></button>
-          {sectionQs.length > 0 && (
+          {sectionQs.length > 0 && current.skill !== "speaking" && current.skill !== "writing" && (
             <button type="button" onClick={() => setReview(true)}
               className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-300 px-3 text-sm font-semibold text-slate-700 transition hover:border-indigo-400 hover:text-indigo-700 dark:border-slate-700 dark:text-slate-200">
               <ClipboardList size={16} aria-hidden /><span className="hidden md:inline">Review</span>

@@ -133,7 +133,7 @@ type ImportQuestion = { number: number; type: string; prompt: string; options: {
 type ImportPassage = { part: number; title: string; paragraphs: string[]; questions: ImportQuestion[]; image?: string };
 export type ImportPayload = { title: string; level: string; status: "draft" | "published"; makeMock: boolean; passages: ImportPassage[]; manual?: boolean;
   /** Listening: the recording(s), one for the whole test or one per part (public media URLs). */
-  skill?: "reading" | "listening" | "writing"; audio?: string[] };
+  skill?: "reading" | "listening" | "writing" | "speaking"; audio?: string[] };
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -144,7 +144,7 @@ export async function importReadingTest(payload: ImportPayload): Promise<{ error
   const level = ["easy", "medium", "hard"].includes(payload?.level) ? payload.level : "medium";
   const status = payload?.status === "published" ? "published" : "draft";
   const passages = Array.isArray(payload?.passages) ? payload.passages.slice(0, 4) : [];
-  const skill = payload?.skill === "listening" ? "listening" : payload?.skill === "writing" ? "writing" : "reading";
+  const skill = (["listening", "writing", "speaking"] as const).find((k) => k === payload?.skill) ?? "reading";
   const media = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") + "/storage/v1/object/public/media/";
   const audio = (Array.isArray(payload?.audio) ? payload.audio : []).map(String).filter((u) => u.startsWith(media)).slice(0, 4);
   if (skill === "listening" && !audio.length) return { error: "Add the recording (MP3) for this listening test." };
@@ -177,11 +177,13 @@ export async function importReadingTest(payload: ImportPayload): Promise<{ error
     }
     const paragraphs = (p.paragraphs ?? []).map((t) => String(t).trim()).filter(Boolean);
     if ((skill === "reading" || skill === "writing") && !paragraphs.length) return { error: `${skill === "writing" ? "Task" : "Passage"} ${p.part} has no text.` };
+    if (skill === "speaking" && !paragraphs.length && !(p.questions ?? []).length) return { error: `Part ${p.part} has no questions.` };
     const part = Math.min(skill === "listening" ? 4 : skill === "writing" ? 2 : 3, Math.max(1, Number(p.part) || 1));
     const image = typeof p.image === "string" && p.image.startsWith(media) ? p.image : null;
     prepared.push({
       set: {
-        skill, part, title: String(p.title || (skill === "listening" ? `Listening Part ${p.part}` : skill === "writing" ? `Writing Task ${p.part}` : `Reading Passage ${p.part}`)).slice(0, 160),
+        skill, part, title: String(p.title || (skill === "listening" ? `Listening Part ${p.part}` : skill === "writing" ? `Writing Task ${p.part}` : skill === "speaking" ? `Speaking Part ${p.part}` : `Reading Passage ${p.part}`)).slice(0, 160),
+        ...(skill === "speaking" && paragraphs.length ? { prompt: paragraphs.map((t) => `<p>${esc(t)}</p>`).join("\n") } : {}),
         ...(skill === "writing" ? {
           prompt: paragraphs.map((t) => `<p>${esc(t)}</p>`).join("\n"), image_url: image,
           min_words: part === 1 ? 150 : 250, time_limit_minutes: part === 1 ? 20 : 40,
@@ -210,7 +212,7 @@ export async function importReadingTest(payload: ImportPayload): Promise<{ error
   if (payload.makeMock) {
     const { data: m, error } = await supabase.from("portal_mock_tests").insert({
       title, mode: "sectional", skill, level, exam_type: "academic", status, sort_order: -1,
-      ...(skill === "listening" ? { listening_minutes: 30, audio_once: true } : skill === "writing" ? { writing_minutes: 60 } : { reading_minutes: 60 }),
+      ...(skill === "listening" ? { listening_minutes: 30, audio_once: true } : skill === "writing" ? { writing_minutes: 60 } : skill === "speaking" ? { speaking_minutes: 15 } : { reading_minutes: 60 }),
       // Teacher-marked tests (no answer key): students see their result after a teacher marks it.
       show_answers: payload.manual ? "after_review" : "never", manual_marking: Boolean(payload.manual),
       description: "Imported from PDF.",
