@@ -8,7 +8,7 @@ export const metadata = { title: "Test results | Admin" };
 type Row = {
   id: string; kind: string; submitted_at: string | null; marked_at: string | null; results: Record<string, boolean> | null;
   listening_correct: number | null; listening_total: number | null; reading_correct: number | null; reading_total: number | null;
-  listening_band: number | null; reading_band: number | null;
+  listening_band: number | null; reading_band: number | null; writing_band: number | null; speaking_band: number | null;
   profiles: { full_name: string | null; email: string | null } | null;
   portal_mock_tests: { title: string; manual_marking: boolean } | null; practice_sets: { title: string } | null;
 };
@@ -20,7 +20,7 @@ export default async function AdminResults({ searchParams }: { searchParams: { q
   const { supabase } = await requireAdmin("/admin/mock-test/results");
   const page = Math.max(1, Number(searchParams.page) || 1);
   const { data, count } = await supabase.from("portal_attempts")
-    .select("id, kind, submitted_at, marked_at, results, listening_correct, listening_total, reading_correct, reading_total, listening_band, reading_band, profiles(full_name, email), portal_mock_tests(title, manual_marking), practice_sets(title)", { count: "exact" })
+    .select("id, kind, submitted_at, marked_at, results, listening_correct, listening_total, reading_correct, reading_total, listening_band, reading_band, writing_band, speaking_band, profiles(full_name, email), portal_mock_tests(title, manual_marking), practice_sets(title)", { count: "exact" })
     .eq("status", "submitted").order("submitted_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1)
     .returns<Row[]>();
   const q = (searchParams.q ?? "").trim().toLowerCase();
@@ -57,7 +57,8 @@ export default async function AdminResults({ searchParams }: { searchParams: { q
                 const teacherMarked = pending || Boolean(r.marked_at) || Boolean(r.portal_mock_tests?.manual_marking);
                 const correct = (r.listening_correct ?? 0) + (r.reading_correct ?? 0);
                 const total = (r.listening_total ?? 0) + (r.reading_total ?? 0);
-                const bands = [r.listening_band != null && `L ${band(r.listening_band)}`, r.reading_band != null && `R ${band(r.reading_band)}`].filter(Boolean).join(" · ");
+                const bands = [r.listening_band != null && `L ${band(r.listening_band)}`, r.reading_band != null && `R ${band(r.reading_band)}`,
+                  r.writing_band != null && `W ${band(r.writing_band)}`, r.speaking_band != null && `S ${band(r.speaking_band)}`].filter(Boolean).join(" · ");
                 return (
                   <tr key={r.id} className="border-t border-slate-100 align-top">
                     <td className="px-4 py-3"><span className="block font-semibold">{r.profiles?.full_name || "—"}</span><span className="text-xs text-slate-500">{r.profiles?.email}</span></td>

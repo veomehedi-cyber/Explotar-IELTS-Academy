@@ -9,7 +9,7 @@ export const metadata = { title: "Result report" };
 type Attempt = { id: string; kind: string; status: string; submitted_at: string | null; answers: Record<string, string | string[]>; writing: Record<string, string>;
   results: Record<string, boolean> | null; listening_correct: number | null; listening_total: number | null; reading_correct: number | null; reading_total: number | null;
   listening_band: number | null; reading_band: number | null; writing_band: number | null; speaking_band: number | null; overall_band: number | null; profile_id: string;
-  mock_id: string | null; marked_at: string | null; teacher_keys: Record<string, string> | null };
+  mock_id: string | null; marked_at: string | null; teacher_keys: Record<string, string> | null; teacher_comments: Record<string, string> | null };
 
 export default async function ResultReport({ params, searchParams }: { params: { id: string }; searchParams: { only?: string } }) {
   const { supabase } = await requirePortal(`/mock-test/results/${params.id}`);
@@ -99,7 +99,7 @@ export default async function ResultReport({ params, searchParams }: { params: {
       {sets.map((s) => (
         <section key={s.id} className="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">{SKILL_LABEL[s.skill]} · {PART_LABEL[s.skill]} {s.part}{s.title ? ` · ${s.title}` : ""}</h2>
+            <h2 className="text-lg font-bold">{SKILL_LABEL[s.skill]} · {PART_LABEL[s.skill]} {s.part}{s.title && !/^(part|section|passage|task)\s*\d+$/i.test(s.title.trim()) ? ` · ${s.title}` : ""}</h2>
             {(s.skill === "listening" || s.skill === "reading") && (() => { const t = tally(s.questions); return (
               <span className="flex gap-1.5 text-xs font-bold">
                 <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700">{t.correct} ✓</span>
@@ -112,6 +112,11 @@ export default async function ResultReport({ params, searchParams }: { params: {
             <div className="mt-3">
               <p className="whitespace-pre-wrap rounded-xl bg-slate-50 p-4 leading-7 dark:bg-slate-800">{a.writing?.[s.id] || "No answer written."}</p>
               <p className="mt-1 text-sm text-slate-500">{countWords(a.writing?.[s.id] ?? "")} words</p>
+              {a.teacher_comments?.[s.id] && (
+                <div className="mt-3 rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm leading-6 text-orange-950 dark:border-orange-900 dark:bg-orange-950/30 dark:text-orange-100">
+                  <p className="mb-1 font-bold">Teacher&apos;s comment</p><p className="whitespace-pre-wrap">{a.teacher_comments[s.id]}</p>
+                </div>
+              )}
             </div>
           ) : s.skill === "speaking" ? (
             <ul className="mt-3 list-disc space-y-1 pl-5 text-slate-700 dark:text-slate-300">{s.questions.map((q) => <li key={q.id}>{q.prompt}</li>)}</ul>

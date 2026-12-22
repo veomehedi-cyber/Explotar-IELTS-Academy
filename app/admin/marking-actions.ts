@@ -17,6 +17,14 @@ export async function markAttempt(f: FormData) {
   }
   const { error } = await supabase.rpc("portal_mark", { p_attempt: id, p_marks: marks, p_keys: keys });
   if (error) redirect(`/admin/mock-test/results/${id}?error=1`);
+  // Writing / Speaking: bands and comments.
+  if (f.get("has_review")) {
+    const band = (k: string) => { const v = String(f.get(k) ?? "").trim(); return v === "" ? null : Number(v); };
+    const comments: Record<string, string> = {};
+    for (const [k, v] of f.entries()) if (k.startsWith("c_") && String(v).trim()) comments[k.slice(2)] = String(v).trim().slice(0, 4000);
+    const r = await supabase.rpc("portal_review", { p_attempt: id, p_writing: band("writing_band"), p_speaking: band("speaking_band"), p_comments: comments });
+    if (r.error) redirect(`/admin/mock-test/results/${id}?error=1`);
+  }
   revalidatePath("/admin/mock-test/results");
   revalidatePath("/mock-test", "layout");
   redirect(`/admin/mock-test/results?marked=1`);
