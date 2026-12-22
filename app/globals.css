@@ -234,3 +234,14 @@ input, select, textarea { scroll-margin-top: 96px; scroll-margin-bottom: 140px; 
 @keyframes nav-progress { 0% { width: 0; } 30% { width: 55%; } 100% { width: 88%; } }
 .nav-progress-run { animation: nav-progress 4s cubic-bezier(.1,.7,.2,1) forwards; }
 @media (prefers-reduced-motion: reduce) { .nav-progress-run { animation: none; width: 70%; } }
+
+/* Numbered boxes around the words an answer comes from (test editor and result report). */
+.answer-box { background: #fef9c3; color: #0f172a; border: 1.5px solid #ca8a04; border-radius: 4px; padding: 0 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.answer-box[data-n]::before { content: attr(data-n); display: inline-block; min-width: 1.35em; margin-right: 4px; padding: 0 4px; border-radius: 3px; background: #ca8a04; color: #fff; font: 700 0.72em/1.6 ui-sans-serif, system-ui, sans-serif; text-align: center; vertical-align: 1px; }
+.answer-box.ok { background: #dcfce7; border-color: #16a34a; } .answer-box.ok::before { background: #16a34a; }
+.answer-box.bad { background: #ffe4e6; border-color: #e11d48; } .answer-box.bad::before { background: #e11d48; }
+.answer-box.on { background: #e0e7ff; border-color: #4f46e5; } .answer-box.on::before { background: #4f46e5; }
+
+/* Edit pens in tight menus sit on the corner, so the menu keeps its layout. */
+.pen-corner { position: relative; }
+.pen-corner [data-pen] { position: absolute; top: -2px; right: 0; }

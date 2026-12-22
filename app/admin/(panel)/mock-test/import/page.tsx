@@ -24,8 +24,8 @@ export default async function ImportPage({ searchParams }: { searchParams: { ski
       <MockAdminTabs />
       <h1 className="text-2xl font-bold">Upload a test</h1>
       <p className="mb-5 mt-1 max-w-3xl text-sm text-slate-600">
-        Choose the skill and upload. Parts, passages and questions are detected and the test is published as a sectional test right away.
-        Students&apos; answers come to <Link href="/admin/mock-test/results" className="font-semibold text-primary">Results</Link> for a teacher to mark.
+        Choose the skill and upload. The text and the questions are shown side by side: check them, add the answers and press Publish. With every answer filled in, students
+        get their result as soon as they submit; Writing, Speaking and tests with missing answers go to <Link href="/admin/mock-test/results" className="font-semibold text-primary">Results</Link> for a teacher.
       </p>
       <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist" aria-label="Skill">
         {SKILLS.map(({ key, label, Icon, hint }) => (
@@ -36,7 +36,7 @@ export default async function ImportPage({ searchParams }: { searchParams: { ski
           </Link>
         ))}
       </div>
-      <PdfImporter key={skill} auto skill={skill} afterSave={`/mock-test/mock-tests?mode=sectional&skill=${skill}`} />
+      <PdfImporter key={skill} skill={skill} afterSave={`/mock-test/mock-tests?mode=sectional&skill=${skill}`} />
     </>
   );
 }

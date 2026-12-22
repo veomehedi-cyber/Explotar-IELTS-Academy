@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "./portal-text";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Mic, Square, Volume2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -85,18 +86,18 @@ export function SpeakingRecorder({ attemptId, id, value, onChange, maxSeconds = 
     <div className="flex flex-wrap items-center gap-2">
       {state === "recording" ? (
         <button type="button" onClick={stop} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-rose-600 px-4 text-sm font-semibold text-white">
-          <Square size={14} aria-hidden /> Stop · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}
+          <Square size={14} aria-hidden /> <T>Stop</T> · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}
         </button>
       ) : (
         <button type="button" onClick={start} disabled={state === "saving"}
           className="inline-flex min-h-10 items-center gap-2 rounded-full bg-pink-600 px-4 text-sm font-semibold text-white hover:bg-pink-700 disabled:opacity-60">
           {state === "saving" ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Mic size={14} aria-hidden />}
-          {state === "saving" ? "Saving…" : value ? "Record again" : "Record answer"}
+          {state === "saving" ? <T>{"Saving…"}</T> : value ? <T>{"Record again"}</T> : <T>{"Record answer"}</T>}
         </button>
       )}
-      {state === "recording" && <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-600"><span className="h-2 w-2 animate-pulse rounded-full bg-rose-600" aria-hidden /> Recording</span>}
+      {state === "recording" && <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-600"><span className="h-2 w-2 animate-pulse rounded-full bg-rose-600" aria-hidden /> <T>Recording</T></span>}
       {url ? <audio src={url} controls className="h-9 max-w-full" /> : value ? (
-        <button type="button" onClick={loadSaved} className="text-sm font-semibold text-pink-700 underline">✓ Recorded — play</button>
+        <button type="button" onClick={loadSaved} className="text-sm font-semibold text-pink-700 underline"><T>✓ Recorded — play</T></button>
       ) : null}
       {err && <span role="alert" className="text-sm text-rose-700">{err}</span>}
     </div>

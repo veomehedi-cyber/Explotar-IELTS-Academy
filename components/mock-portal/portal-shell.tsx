@@ -1,5 +1,7 @@
 "use client";
 
+import { PortalTextProvider, T } from "./portal-text";
+import type { PortalTexts } from "@/lib/portal/texts";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -24,6 +26,8 @@ type Props = {
   notice?: string;
   /** Admins: whether Add / Edit controls are shown across the portal. */
   editMode?: boolean;
+  /** Wording the admin changed (original text → new text). */
+  texts?: PortalTexts;
   children: React.ReactNode;
 };
 
@@ -52,7 +56,7 @@ const dayLabel = (iso: string) => {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" });
 };
 
-export function PortalShell({ name, role, scale: initialScale, unread, notifications, enabled, notice, editMode = false, children }: Props) {
+export function PortalShell({ name, role, scale: initialScale, unread, notifications, enabled, notice, editMode = false, texts = {}, children }: Props) {
   const [editPending, startEdit] = useTransition();
   // A full reload so every server-rendered section picks up the new mode at once.
   const toggleEdit = (on: boolean) => startEdit(async () => { await setPortalEditMode(on); window.location.reload(); });
@@ -91,42 +95,43 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
   const active = (href: string) => (href === "/mock-test" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
   const toolsActive = tools.some((t) => active(t.href));
   const link = (on: boolean) =>
-    `inline-flex min-h-tap items-center rounded-full px-3.5 text-sm font-semibold transition ${on ? "bg-white text-indigo-950" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
+    `pen-corner inline-flex min-h-tap items-center rounded-full px-3.5 text-sm font-semibold transition ${on ? "bg-white text-indigo-950" : "text-white/80 hover:bg-white/10 hover:text-white"}`;
   const pop = "absolute right-0 top-full z-50 mt-2 rounded-2xl border border-slate-200 bg-white p-2 text-slate-800 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
 
   let lastDay = "";
 
   return (
+    <PortalTextProvider texts={texts} edit={role === "admin" && editMode}>
     <div className={dark ? "dark" : ""}>
       <div className="min-h-[70vh] bg-slate-100 pb-24 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100 lg:pb-10">
         {/* Portal header */}
         <div className="sticky top-16 z-40 bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 text-white shadow-lg lg:top-[76px]">
           <div className="container-page flex min-h-[60px] items-center gap-2">
-            <Link href="/mock-test" className="mr-2 flex items-center gap-2 font-bold" aria-label="Portal dashboard">
+            <Link href="/mock-test" className="pen-corner mr-2 flex items-center gap-2 font-bold" aria-label="Portal dashboard">
               <span className="flex h-8 items-end gap-0.5" aria-hidden>
                 {SKILL_BARS.map((c, i) => <span key={c} className={`w-1.5 rounded-sm ${c}`} style={{ height: `${14 + i * 4}px` }} />)}
               </span>
-              <span className="hidden sm:inline">IELTS Mock Test</span>
+              <span className="hidden sm:inline"><T>IELTS Mock Test</T></span>
             </Link>
 
             <nav aria-label="Portal" className="hidden items-center gap-1 lg:flex">
-              {PORTAL_MAIN.slice(0, 3).filter((l) => open(l.href)).map((l) => <Link key={l.href} href={l.href} className={link(active(l.href))}>{l.label}</Link>)}
+              {PORTAL_MAIN.slice(0, 3).filter((l) => open(l.href)).map((l) => <Link key={l.href} href={l.href} className={link(active(l.href))}><T>{l.label}</T></Link>)}
               {tools.length > 0 && <div className="relative" ref={toolsRef}>
                 <button type="button" className={link(toolsActive)} aria-expanded={menu === "tools"} onClick={() => setMenu(menu === "tools" ? "" : "tools")}>
-                  Study Tools <ChevronDown size={15} className="ml-1" aria-hidden />
+                  <T>Study Tools</T> <ChevronDown size={15} className="ml-1" aria-hidden />
                 </button>
                 {menu === "tools" && (
                   <div className={`${pop} left-0 right-auto w-80`}>
                     {tools.map((t) => (
                       <Link key={t.href} href={t.href} className="block rounded-xl px-3 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800">
-                        <span className="block font-semibold">{t.label}</span>
-                        <span className="block text-sm text-slate-500 dark:text-slate-400">{t.sub}</span>
+                        <span className="block font-semibold"><T>{t.label}</T></span>
+                        <span className="block text-sm text-slate-500 dark:text-slate-400"><T>{t.sub}</T></span>
                       </Link>
                     ))}
                   </div>
                 )}
               </div>}
-              {open("/mock-test/progress") && <Link href="/mock-test/progress" className={link(active("/mock-test/progress"))}>My Progress</Link>}
+              {open("/mock-test/progress") && <Link href="/mock-test/progress" className={link(active("/mock-test/progress"))}><T>My Progress</T></Link>}
             </nav>
 
             <div className="ml-auto flex items-center gap-1">
@@ -151,13 +156,13 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
                 {menu === "bell" && (
                   <div className={`${pop} w-[min(22rem,calc(100vw-2rem))]`}>
                     <div className="flex items-center justify-between px-2 py-1.5">
-                      <p className="font-bold">Notifications</p>
+                      <p className="font-bold"><T>Notifications</T></p>
                       {unread > 0 && (
-                        <form action={markAllNotificationsRead}><button className="text-sm font-semibold text-primary">Mark all as read</button></form>
+                        <form action={markAllNotificationsRead}><button className="text-sm font-semibold text-primary"><T>Mark all as read</T></button></form>
                       )}
                     </div>
                     {notifications.length === 0 ? (
-                      <p className="px-3 py-8 text-center text-sm text-slate-500">No notifications yet.</p>
+                      <p className="px-3 py-8 text-center text-sm text-slate-500"><T>No notifications yet.</T></p>
                     ) : (
                       <ul className="max-h-96 overflow-y-auto">
                         {notifications.map((n) => {
@@ -193,15 +198,15 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
                 {menu === "account" && (
                   <div className={`${pop} w-64`}>
                     <p className="truncate px-3 pb-2 pt-1.5 font-bold">{name}</p>
-                    <Link href="/dashboard/profile" className="flex min-h-tap items-center gap-2 rounded-xl px-3 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"><UserRound size={17} /> Profile</Link>
+                    <Link href="/dashboard/profile" className="flex min-h-tap items-center gap-2 rounded-xl px-3 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"><UserRound size={17} /> <T>Profile</T></Link>
                     {(role === "teacher" || role === "admin") && (
-                      <Link href="/teacher" className="flex min-h-tap items-center gap-2 rounded-xl px-3 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"><Users size={17} /> Teacher panel</Link>
+                      <Link href="/teacher" className="flex min-h-tap items-center gap-2 rounded-xl px-3 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"><Users size={17} /> <T>Teacher panel</T></Link>
                     )}
                     {role === "admin" && (
                       <Link href="/admin" className="flex min-h-tap items-center gap-2 rounded-xl px-3 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"><Shield size={17} /> Admin panel</Link>
                     )}
                     <div className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold sm:hidden">
-                      Screen size
+                      <T>Screen size</T>
                       <span className="flex items-center gap-1">
                         <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800" onClick={() => changeScale(scale - 10)} aria-label="Smaller"><Minus size={15} /></button>
                         <span className="w-12 text-center">{scale}%</span>
@@ -209,7 +214,7 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
                       </span>
                     </div>
                     <form action="/auth/signout" method="post" className="mt-1 border-t border-slate-200 pt-1 dark:border-slate-700">
-                      <button className="flex min-h-tap w-full items-center gap-2 rounded-xl px-3 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"><LogOut size={17} /> Log out</button>
+                      <button className="flex min-h-tap w-full items-center gap-2 rounded-xl px-3 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"><LogOut size={17} /> <T>Log out</T></button>
                     </form>
                   </div>
                 )}
@@ -223,7 +228,7 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
             <div className="container-page flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white"><Pencil size={12} aria-hidden /> Edit mode</span>
               <span className="flex-1 sm:hidden" />
-              <p className="hidden min-w-0 flex-1 text-sm sm:block">Admin view: you see upload and publish controls and draft tests. Students don&apos;t see any of this.</p>
+              <p className="hidden min-w-0 flex-1 text-sm sm:block">Click a pen to change that text. You also see upload controls and draft tests. Students don&apos;t see any of this.</p>
               <Link href="/admin/mock-test" className="inline-flex min-h-9 items-center rounded-full border border-indigo-300 bg-white px-3 text-sm font-semibold hover:border-indigo-500 dark:border-indigo-700 dark:bg-slate-900">Admin<span className="hidden sm:inline">&nbsp;panel</span></Link>
               <button type="button" disabled={editPending} onClick={() => toggleEdit(false)} className="inline-flex min-h-9 items-center rounded-full bg-indigo-950 px-3.5 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-60 dark:bg-white dark:text-indigo-950"><span className="hidden sm:inline">See as student</span><span className="sm:hidden">Student view</span></button>
             </div>
@@ -239,7 +244,7 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
 
         {notice && (
           <div className="border-b border-amber-200 bg-amber-50 text-amber-900">
-            <p className="container-page py-2.5 text-sm font-medium">📢 {notice}</p>
+            <p className="container-page py-2.5 text-sm font-medium">📢 <T>{notice}</T></p>
           </div>
         )}
         <div className="container-page py-6 sm:py-8" style={{ zoom: scale / 100 }}>{children}</div>
@@ -256,13 +261,14 @@ export function PortalShell({ name, role, scale: initialScale, unread, notificat
             const on = href === "/mock-test/tools" ? toolsActive || active(href) : active(href);
             return (
               <Link key={href} href={href} aria-current={on ? "page" : undefined}
-                className={`flex min-h-[58px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${on ? "text-indigo-700 dark:text-indigo-300" : "text-slate-500 dark:text-slate-400"}`}>
-                <Icon size={21} aria-hidden /> {label}
+                className={`pen-corner flex min-h-[58px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${on ? "text-indigo-700 dark:text-indigo-300" : "text-slate-500 dark:text-slate-400"}`}>
+                <Icon size={21} aria-hidden /> <T>{label}</T>
               </Link>
             );
           })}
         </nav>
       </div>
     </div>
+    </PortalTextProvider>
   );
 }

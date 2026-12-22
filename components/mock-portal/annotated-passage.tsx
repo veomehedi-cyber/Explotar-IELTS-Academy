@@ -1,40 +1,25 @@
 "use client";
 
+import { T } from "./portal-text";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Copy, Highlighter, StickyNote, X } from "lucide-react";
+import { pickedIn, wrapRange, type Picked } from "@/lib/portal/text-marks";
 
 /** A marked stretch of the passage: character offsets into its text, with an optional note. */
 type Mark = { id: string; start: number; end: number; note?: string };
 type Box = { x: number; top: number; bottom: number };
-type Picked = Box & { start: number; end: number; text: string };
 
 const NOTE_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M4 3h16a1 1 0 0 1 1 1v11l-6 6H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path fill="#fde047" d="M15 20v-5h5z"/></svg>';
 
-/** Wraps the text between two offsets in <mark>. The text itself never changes, so offsets stay valid. */
 function paint(root: HTMLElement, m: Mark) {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const hits: { n: Text; from: number; to: number }[] = [];
-  let pos = 0;
-  while (walker.nextNode()) {
-    const n = walker.currentNode as Text;
-    const from = Math.max(0, m.start - pos), to = Math.min(n.data.length, m.end - pos);
-    if (from < to && n.data.slice(from, to).trim()) hits.push({ n, from, to });
-    pos += n.data.length;
-  }
-  hits.forEach(({ n, from, to }, i) => {
-    const t = from > 0 ? n.splitText(from) : n;
-    if (to - from < t.data.length) t.splitText(to - from);
-    const el = document.createElement("mark");
+  wrapRange(root, m.start, m.end, (el, i) => {
     el.dataset.mark = m.id;
-    t.parentNode!.insertBefore(el, t);
-    el.appendChild(t);
-    if (m.note !== undefined && i === 0) {
-      const b = document.createElement("button");
-      b.type = "button"; b.dataset.note = m.id; b.innerHTML = NOTE_ICON;
-      b.setAttribute("aria-label", "Open note");
-      el.prepend(b);
-    }
+    if (m.note === undefined || i > 0) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.note = m.id; b.innerHTML = NOTE_ICON;
+    b.setAttribute("aria-label", "Open note");
+    el.prepend(b);
   });
 }
 
@@ -72,19 +57,7 @@ export function AnnotatedPassage({ html, storageKey }: { html: string; storageKe
   }, [html, shape]);
 
   // Works for mouse, touch and keyboard selection alike.
-  const readSelection = useCallback(() => {
-    const sel = window.getSelection(), el = root.current;
-    if (!el || !sel || sel.isCollapsed || !sel.rangeCount) { setPicked(null); return; }
-    const r = sel.getRangeAt(0);
-    if (!el.contains(r.startContainer) || !el.contains(r.endContainer)) { setPicked(null); return; }
-    const text = r.toString();
-    if (!text.trim()) { setPicked(null); return; }
-    const before = document.createRange();
-    before.selectNodeContents(el); before.setEnd(r.startContainer, r.startOffset);
-    const start = before.toString().length;
-    const b = r.getBoundingClientRect();
-    setPicked({ start, end: start + text.length, text: sel.toString(), x: b.left + b.width / 2, top: b.top, bottom: b.bottom });
-  }, []);
+  const readSelection = useCallback(() => setPicked(pickedIn(root.current)), []);
   const placeNote = useCallback(() => {
     const el = open ? root.current?.querySelector(`mark[data-mark="${open}"]`) : null;
     const b = el?.getClientRects()[0];
@@ -116,7 +89,7 @@ export function AnnotatedPassage({ html, storageKey }: { html: string; storageKe
   };
   const copy = async () => {
     if (!picked) return;
-    try { await navigator.clipboard.writeText(picked.text); setCopied("ok"); } catch { setCopied("fail"); }
+    try { await navigator.clipboard.writeText(picked.copy); setCopied("ok"); } catch { setCopied("fail"); }
   };
   const remove = (id: string) => { setMarks((ms) => ms.filter((m) => m.id !== id)); if (open === id) setOpen(null); };
   // A note closed without any text leaves nothing behind.
@@ -143,10 +116,10 @@ export function AnnotatedPassage({ html, storageKey }: { html: string; storageKe
           // Phones show their own menu above the selection, so ours goes below it there.
           style={{ left: clampX(picked.x, 135), top: touch || picked.top < 110 ? Math.min(picked.bottom + 10, window.innerHeight - 60) : picked.top - 52 }}
           className="fixed z-[95] flex w-max -translate-x-1/2 gap-0.5 rounded-xl border border-slate-300 bg-white p-1 shadow-xl">
-          <button type="button" onClick={() => add()} className={tool}><Highlighter size={16} className="text-amber-500" aria-hidden /> Highlight</button>
-          <button type="button" onClick={() => add("")} className={tool}><StickyNote size={16} aria-hidden /> Note</button>
+          <button type="button" onClick={() => add()} className={tool}><Highlighter size={16} className="text-amber-500" aria-hidden /> <T>Highlight</T></button>
+          <button type="button" onClick={() => add("")} className={tool}><StickyNote size={16} aria-hidden /> <T>Note</T></button>
           <button type="button" onClick={copy} className={tool}>
-            {copied === "ok" ? <Check size={16} className="text-emerald-600" aria-hidden /> : <Copy size={16} aria-hidden />} <span aria-live="polite">{copied === "ok" ? "Copied" : copied === "fail" ? "Can't copy" : "Copy"}</span>
+            {copied === "ok" ? <Check size={16} className="text-emerald-600" aria-hidden /> : <Copy size={16} aria-hidden />} <span aria-live="polite">{copied === "ok" ? <T>{"Copied"}</T> : copied === "fail" ? <T>{"Can't copy"}</T> : <T>{"Copy"}</T>}</span>
           </button>
         </div>, document.body)}
       {current && noteBox && createPortal(
@@ -160,7 +133,7 @@ export function AnnotatedPassage({ html, storageKey }: { html: string; storageKe
             onChange={(e) => { const note = e.target.value; setMarks((ms) => ms.map((m) => (m.id === current.id ? { ...m, note } : m))); }}
             className="min-h-0 flex-1 resize-none bg-transparent px-3 text-base leading-6 outline-none placeholder:text-slate-500 focus-visible:outline-none" />
           <div className="flex justify-end bg-slate-500 p-1">
-            <button type="button" onClick={() => remove(current.id)} className="min-h-8 rounded bg-white px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50">Delete</button>
+            <button type="button" onClick={() => remove(current.id)} className="min-h-8 rounded bg-white px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50"><T>Delete</T></button>
           </div>
         </div>, document.body)}
     </>
