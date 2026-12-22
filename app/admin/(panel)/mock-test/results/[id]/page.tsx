@@ -25,6 +25,14 @@ export default async function MarkAttempt({ params, searchParams }: { params: { 
   const sets = paper.sets.filter((s) => s.skill === "listening" || s.skill === "reading");
   const writingSets = paper.sets.filter((s) => s.skill === "writing");
   const speakingSets = paper.sets.filter((s) => s.skill === "speaking");
+  // Speaking recordings are private: short-lived links for the teacher.
+  const recPaths = Object.entries(a.writing ?? {}).filter(([k, v]) => k.startsWith("rec:") && v).map(([, v]) => v);
+  const signed = new Map<string, string>();
+  if (recPaths.length) {
+    const { data } = await supabase.storage.from("speaking").createSignedUrls(recPaths, 3600);
+    for (const d of data ?? []) if (d.signedUrl && d.path) signed.set(d.path, d.signedUrl);
+  }
+  const rec = (id: string) => { const p = a.writing?.[`rec:${id}`]; return p ? signed.get(p) ?? null : null; };
   const BANDS = Array.from({ length: 19 }, (_, i) => (i * 0.5).toFixed(1)).reverse();
   const show = (v: string | string[] | undefined) => (Array.isArray(v) ? v.join(", ") : v ?? "").trim();
 
@@ -103,6 +111,41 @@ export default async function MarkAttempt({ params, searchParams }: { params: { 
                 </div>
               );
             })}
+          </section>
+        )}
+        {speakingSets.length > 0 && (
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 bg-pink-50 px-4 py-3">
+              <h2 className="flex-1 font-bold">Speaking</h2>
+              <label className="flex items-center gap-2 text-sm font-semibold">Speaking band
+                <select name="speaking_band" defaultValue={a.speaking_band != null ? Number(a.speaking_band).toFixed(1) : ""} className="min-h-10 rounded-xl border border-slate-300 bg-white px-3">
+                  <option value="">—</option>{BANDS.map((b) => <option key={b} value={b}>{b}</option>)}
+                </select>
+              </label>
+            </div>
+            {speakingSets.map((s) => (
+              <div key={s.id} className="grid gap-4 border-b border-slate-100 p-4 last:border-0 lg:grid-cols-[1fr_20rem]">
+                <div className="min-w-0 space-y-3">
+                  <p className="text-sm font-bold text-pink-700">{PART_LABEL.speaking} {s.part}</p>
+                  {s.prompt && (
+                    <div className="rounded-xl bg-slate-50 p-3">
+                      <div className="rich-content text-sm text-slate-600" dangerouslySetInnerHTML={{ __html: s.prompt }} />
+                      {rec(s.id) ? <audio src={rec(s.id)!} controls preload="none" className="mt-2 w-full" /> : <p className="mt-2 text-sm italic text-slate-400">No recording.</p>}
+                    </div>
+                  )}
+                  {s.questions.map((q) => (
+                    <div key={q.id} className="rounded-xl border border-slate-100 p-3">
+                      <p className="text-sm"><b className="mr-1">{q.number}.</b>{q.prompt}</p>
+                      {rec(q.id) ? <audio src={rec(q.id)!} controls preload="none" className="mt-2 w-full" /> : <p className="mt-1 text-sm italic text-slate-400">No recording.</p>}
+                    </div>
+                  ))}
+                </div>
+                <label className="text-sm font-semibold">Comment for the student (optional)
+                  <textarea name={`c_${s.id}`} defaultValue={a.teacher_comments?.[s.id] ?? ""} rows={8} placeholder="Fluency, vocabulary, grammar, pronunciation…"
+                    className="mt-1 w-full rounded-xl border border-slate-300 p-3 text-sm font-normal" />
+                </label>
+              </div>
+            ))}
           </section>
         )}
         <div className="sticky bottom-3 flex justify-end">

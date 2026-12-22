@@ -282,6 +282,57 @@ export function parseWritingPdf(input: RawLine[], pageHeights?: Record<number, n
   return { title, passages: tasks, warnings };
 }
 
+const reSpeakPart = /^PART\s+([1-3])\b/i;
+
+/**
+ * Speaking: "PART 1 / 2 / 3". Parts 1 and 3 are lists of questions (short lines without a full stop
+ * are topic headings); Part 2 is the cue card text.
+ */
+export function parseSpeakingPdf(input: RawLine[]): DraftTest {
+  const warnings: string[] = [];
+  const lines = cleanLines(input);
+  const body = median(lines.map((l) => l.size)) || 11;
+  const title = lines.find((l) => l.size > body * 1.25 && !reSpeakPart.test(l.text))?.text ?? "Imported speaking test";
+  const parts: DraftPassage[] = [];
+  let cur: DraftPassage | null = null;
+  let topic = "";
+  let buf: string[] = [];
+  let n = 0;
+  for (const l of lines) {
+    const t = l.text.replace(/^[•●▪◦\-–]\s*/, "").trim();
+    const m = t.match(reSpeakPart);
+    if (m && t.length < 60) {
+      const p = Number(m[1]);
+      cur = parts.find((x) => x.part === p) ?? null;
+      if (!cur) { cur = { part: p, title: `Part ${p}`, paragraphs: [], questions: [] }; parts.push(cur); }
+      topic = t.replace(reSpeakPart, "").replace(/^[\s:–—-]+/, "").trim(); buf = [];
+      continue;
+    }
+    if (!cur) continue;
+    if (cur.part === 2) {
+      const last = cur.paragraphs[cur.paragraphs.length - 1];
+      if (!last || /[.:?!]$/.test(last) || /^(you should say|and explain)/i.test(t) || l.gap > body * 2.1) cur.paragraphs.push(t);
+      else cur.paragraphs[cur.paragraphs.length - 1] = `${last} ${t}`;
+      continue;
+    }
+    if (/\?$/.test(t)) {
+      n++;
+      cur.questions.push({ number: n, type: "speaking_question", prompt: [...buf, t].join(" ").replace(/\s+/g, " "), options: [], answer: "", group: topic });
+      buf = [];
+    } else if (t.length <= 45 && !/[.,;:]$/.test(t) && !buf.length) {
+      topic = t; // e.g. "Hometown", "Let's talk about food"
+    } else if (/[.:]$/.test(t)) {
+      buf = []; // an instruction sentence, not part of a question
+    } else buf.push(t);
+  }
+  parts.sort((a, b) => a.part - b.part);
+  // Number the questions 1, 2, 3… in order across the parts.
+  let k = 0; for (const p of parts) for (const q of p.questions) q.number = ++k;
+  for (const p of parts) if (!p.questions.length && !p.paragraphs.length) warnings.push(`Part ${p.part}: nothing found.`);
+  if (!parts.length) warnings.push("No “Part 1 / Part 2 / Part 3” heading found. Is this an IELTS Speaking PDF?");
+  return { title, passages: parts, warnings };
+}
+
 const reListenPart = /^(?:PART|SECTION)\s+([1-4])\b/i;
 
 /**
