@@ -389,11 +389,15 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
     );
   }
 
+  // One recording for the whole Listening section (uploaded once): it plays straight through above all parts.
+  const urls = current.skill === "listening" ? Array.from(new Set(current.sets.map((x) => x.audio_url).filter(Boolean))) : [];
+  const sharedAudio = urls.length === 1 && current.sets.length > 1 ? urls[0] : null;
+
   const sectionBody = (
     <section className={`space-y-5 ${is("reading") ? "p-5 lg:p-7" : "mx-auto max-w-4xl p-5 sm:p-8"}`} style={{ zoom: fs / 100 }}>
-      {!is("reading") && <h2 className="text-xl font-bold">{PART_LABEL[current.skill]} {set.part}{set.title ? ` · ${set.title}` : ""}</h2>}
+      {!is("reading") && <h2 className="text-xl font-bold">{PART_LABEL[current.skill]} {set.part}{set.title && !/^(part|section|passage|task)\s*\d+$/i.test(set.title.trim()) ? ` · ${set.title}` : ""}</h2>}
       {set.instructions && <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{set.instructions}</p>}
-      {is("listening") && <ListeningAudio set={set} once={Boolean(mock?.audio_once)} storageKey={key(`played:${set.id}`)} />}
+      {is("listening") && !sharedAudio && <ListeningAudio set={set} once={Boolean(mock?.audio_once)} storageKey={key(`played:${set.id}`)} />}
 
       {(is("writing") || is("speaking")) && set.prompt && (
         <div className="rich-content rounded-xl bg-slate-50 p-4 leading-7 dark:bg-slate-800" dangerouslySetInnerHTML={{ __html: set.prompt }} />
@@ -504,9 +508,16 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
           </div>
         </main>
       ) : (
+        <>
+        {sharedAudio && (
+          <div className="shrink-0 border-b border-sky-100 bg-sky-50 px-3 py-2 dark:border-sky-900 dark:bg-sky-950/40 sm:px-6">
+            <ListeningAudio set={{ ...current.sets[0], audio_url: sharedAudio }} once={Boolean(mock?.audio_once)} storageKey={key(`played:all:${sec}`)} />
+          </div>
+        )}
         <main ref={qPane} className="min-h-0 flex-1 overflow-y-auto bg-white dark:bg-slate-900">
           {sectionBody}
         </main>
+        </>
       )}
 
       {/* Part navigator */}

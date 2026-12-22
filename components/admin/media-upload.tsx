@@ -18,7 +18,7 @@ export async function uploadToMedia(file: File, folder: string): Promise<string>
   const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, cacheControl: "31536000", upsert: false });
   if (error) {
     if (/row-level security|unauthorized|403/i.test(error.message)) throw new Error("Upload refused: only admins can upload files.");
-    if (/mime|type/i.test(error.message)) throw new Error("This file type is not allowed. Use JPG, PNG, WebP, GIF, PDF or MP4.");
+    if (/mime|type/i.test(error.message)) throw new Error("This file type is not allowed. Use JPG, PNG, WebP, GIF, PDF, MP4 or MP3.");
     throw new Error(error.message);
   }
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;

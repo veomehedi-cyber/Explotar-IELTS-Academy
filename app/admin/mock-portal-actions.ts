@@ -131,7 +131,9 @@ export async function savePortalSettings(_: QState, f: FormData): Promise<QState
 
 type ImportQuestion = { number: number; type: string; prompt: string; options: { id: string; label: string }[]; answer: string; group: string };
 type ImportPassage = { part: number; title: string; paragraphs: string[]; questions: ImportQuestion[] };
-export type ImportPayload = { title: string; level: string; status: "draft" | "published"; makeMock: boolean; passages: ImportPassage[]; manual?: boolean };
+export type ImportPayload = { title: string; level: string; status: "draft" | "published"; makeMock: boolean; passages: ImportPassage[]; manual?: boolean;
+  /** Listening: the recording(s), one for the whole test or one per part (public media URLs). */
+  skill?: "reading" | "listening"; audio?: string[] };
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -142,6 +144,10 @@ export async function importReadingTest(payload: ImportPayload): Promise<{ error
   const level = ["easy", "medium", "hard"].includes(payload?.level) ? payload.level : "medium";
   const status = payload?.status === "published" ? "published" : "draft";
   const passages = Array.isArray(payload?.passages) ? payload.passages.slice(0, 4) : [];
+  const skill = payload?.skill === "listening" ? "listening" : "reading";
+  const media = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") + "/storage/v1/object/public/media/";
+  const audio = (Array.isArray(payload?.audio) ? payload.audio : []).map(String).filter((u) => u.startsWith(media)).slice(0, 4);
+  if (skill === "listening" && !audio.length) return { error: "Add the recording (MP3) for this listening test." };
   if (title.length < 2) return { error: "Give the test a title." };
   if (!passages.length) return { error: "Nothing to save — no passages were found." };
 
@@ -170,11 +176,15 @@ export async function importReadingTest(payload: ImportPayload): Promise<{ error
       qs.push({ number: n, type: q.type, prompt: String(q.prompt).slice(0, 3000), options: options.length ? options : null, answers, group_instructions: String(q.group ?? "").slice(0, 600) || null });
     }
     const paragraphs = (p.paragraphs ?? []).map((t) => String(t).trim()).filter(Boolean);
-    if (!paragraphs.length) return { error: `Passage ${p.part} has no text.` };
+    if (skill === "reading" && !paragraphs.length) return { error: `Passage ${p.part} has no text.` };
+    const part = Math.min(skill === "listening" ? 4 : 3, Math.max(1, Number(p.part) || 1));
     prepared.push({
       set: {
-        skill: "reading", part: Math.min(3, Math.max(1, Number(p.part) || 1)), title: String(p.title || `Reading Passage ${p.part}`).slice(0, 160),
-        passage: paragraphs.map((t) => `<p>${esc(t)}</p>`).join("\n"), level, source: "Imported PDF", exam_type: "academic", status,
+        skill, part, title: String(p.title || (skill === "listening" ? `Listening Part ${p.part}` : `Reading Passage ${p.part}`)).slice(0, 160),
+        passage: skill === "reading" ? paragraphs.map((t) => `<p>${esc(t)}</p>`).join("\n") : null,
+        // One recording for the whole test goes on every part (the player plays it once, straight through).
+        audio_url: skill === "listening" ? (audio.length === 1 ? audio[0] : audio[prepared.length] ?? null) : null,
+        level, source: "Imported PDF", exam_type: "academic", status,
       },
       questions: qs,
     });
@@ -194,7 +204,8 @@ export async function importReadingTest(payload: ImportPayload): Promise<{ error
   let href = "/admin/practice_sets?saved=1";
   if (payload.makeMock) {
     const { data: m, error } = await supabase.from("portal_mock_tests").insert({
-      title, mode: "sectional", skill: "reading", level, exam_type: "academic", status, reading_minutes: 60, sort_order: -1,
+      title, mode: "sectional", skill, level, exam_type: "academic", status, sort_order: -1,
+      ...(skill === "listening" ? { listening_minutes: 30, audio_once: true } : { reading_minutes: 60 }),
       // Teacher-marked tests (no answer key): students see their result after a teacher marks it.
       show_answers: payload.manual ? "after_review" : "never", manual_marking: Boolean(payload.manual),
       description: "Imported from PDF.",

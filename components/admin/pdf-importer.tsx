@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, FileUp, KeyRound, Loader2, Send, Sparkles, Trash2 } from "lucide-react";
 import { autoAnswers, importReadingTest } from "@/app/admin/mock-portal-actions";
-import { parseAnswerKey, parseReadingPdf, type DraftPassage, type DraftQuestion } from "@/lib/portal/pdf-import";
+import { parseAnswerKey, parseListeningPdf, parseReadingPdf, type DraftPassage, type DraftQuestion } from "@/lib/portal/pdf-import";
 import { QUESTION_TYPE_KEYS, QUESTION_TYPES, type QuestionType } from "@/lib/portal/questions";
 import { btn, btnGhost, field, Notice } from "./ui";
 
@@ -17,7 +17,12 @@ const textToOpts = (t: string) => t.split("\n").map((l) => l.trim()).filter(Bool
 
 /** Admin: upload an IELTS Reading PDF, check what was detected, add answers, save. */
 /** `afterSave`: where to go once saved (the portal uses this to stay on its own page). */
-export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; auto?: boolean } = {}) {
+export function PdfImporter({ afterSave, auto = false, skill = "reading" }: { afterSave?: string; auto?: boolean; skill?: "reading" | "listening" } = {}) {
+  const listening = skill === "listening";
+  const unit = listening ? "Part" : "Passage";
+  // Listening: the recording (one MP3 for the whole test, or one per part).
+  const [audio, setAudio] = useState<string[]>([]);
+  const [audioBusy, setAudioBusy] = useState(false);
   const router = useRouter();
   const [stage, setStage] = useState<"pick" | "reading" | "review">("pick");
   const [fileName, setFileName] = useState("");
@@ -69,7 +74,7 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
     setMsg(null); setStage("reading"); setFileName(file.name);
     try {
       const { extractPdfLines } = await import("@/lib/portal/pdf-extract");
-      const draft = parseReadingPdf(await extractPdfLines(file));
+      const draft = (listening ? parseListeningPdf : parseReadingPdf)(await extractPdfLines(file));
       setTitle(draft.title); setPassages(draft.passages); setWarnings(draft.warnings); setStage("review");
       setAiNums(new Set());
       const t = draft.title || file.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
@@ -77,6 +82,7 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
       if (auto) {
         // Teacher-marked: no answers needed. Publish straight away when passages and questions were found.
         if (problemsOf(t, draft.passages) === 0) { setMsg({ tone: "ok", text: "Passages and questions found. Publishing…" }); save(t, draft.passages); }
+        else if (listening && !audio.length && problemsOf(t, draft.passages) === 1) setMsg({ tone: "error", text: "Questions found. Now add the recording (MP3) — the test is published as soon as it is uploaded." });
         else setMsg({ tone: "error", text: "A few things could not be detected — they are marked in red. Fill them in and press Publish." });
       } else if (draft.passages.some((p) => p.questions.length)) void runAi(draft.passages, t);
     } catch (e) {
@@ -102,7 +108,36 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
   const missing = passages.reduce((a, p) => a + p.questions.filter((q) => q.type !== "speaking_question" && !q.answer.trim()).length, 0);
   const needAnswers = !auto;
   const qBad = (q: DraftPassage["questions"][number]) => (needAnswers && q.type !== "speaking_question" && !q.answer.trim()) || !q.prompt.trim() || (QUESTION_TYPES[q.type]?.options && q.options.length < 2);
-  const problemsOf = (t: string, ps: DraftPassage[]) => (t.trim() ? 0 : 1) + ps.reduce((a, p) => a + (p.title.trim() ? 0 : 1) + (p.paragraphs.length ? 0 : 1) + p.questions.filter(qBad).length, 0);
+  const problemsOf = (t: string, ps: DraftPassage[], au = audio) => (t.trim() ? 0 : 1) + (listening && !au.length ? 1 : 0)
+    + ps.reduce((a, p) => a + (p.title.trim() ? 0 : 1) + (listening || p.paragraphs.length ? 0 : 1) + (listening && !p.questions.length ? 1 : 0) + p.questions.filter(qBad).length, 0);
+  const onAudio = async (files: FileList | null) => {
+    const list = Array.from(files ?? []).slice(0, 4);
+    if (!list.length) return;
+    if (list.some((f) => !/^audio\//.test(f.type) && !/\.(mp3|m4a|wav|ogg|aac)$/i.test(f.name))) { setMsg({ tone: "error", text: "Please choose MP3 (or M4A / WAV) audio files." }); return; }
+    setAudioBusy(true); setMsg(null);
+    try {
+      const { uploadToMedia } = await import("./media-upload");
+      // One file per part: keep them in part order by file name (…part1, …part2).
+      const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      const urls: string[] = [];
+      for (const f of sorted) urls.push(await uploadToMedia(f, "listening"));
+      setAudio(urls);
+      if (auto && stage === "review" && problemsOf(title, passages, urls) === 0) { setMsg({ tone: "ok", text: "Recording added. Publishing…" }); save(title, passages, urls); }
+    } catch (e) {
+      setMsg({ tone: "error", text: e instanceof Error ? e.message : "Could not upload the recording." });
+    } finally { setAudioBusy(false); }
+  };
+  const audioBox = listening && (
+    <label data-missing={audio.length ? undefined : ""} className={`flex cursor-pointer flex-wrap items-center gap-3 rounded-2xl border-2 border-dashed p-4 transition ${audio.length ? "border-emerald-300 bg-emerald-50" : "border-rose-300 bg-rose-50/60 hover:border-rose-400"}`}>
+      <input type="file" accept="audio/*,.mp3,.m4a,.wav" multiple className="sr-only" disabled={audioBusy} onChange={(e) => onAudio(e.target.files)} />
+      {audioBusy ? <Loader2 size={22} className="animate-spin text-indigo-600" aria-hidden /> : <FileUp size={22} className={audio.length ? "text-emerald-600" : "text-rose-600"} aria-hidden />}
+      <span className="min-w-0 flex-1">
+        <span className="block font-bold">{audioBusy ? "Uploading the recording…" : audio.length ? `Recording added (${audio.length} file${audio.length > 1 ? "s" : ""})` : "Add the recording (MP3)"}</span>
+        <span className="block text-sm text-slate-600">One MP3 for the whole test, or one file per part (name them part1, part2…). Max 50 MB each.</span>
+      </span>
+      {audio.length > 0 && <audio src={audio[0]} controls preload="none" className="h-9 max-w-full" />}
+    </label>
+  );
   const problems = problemsOf(title, passages);
 
   const publish = () => {
@@ -114,11 +149,11 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
     }
     save(title, passages);
   };
-  const save = (t: string, ps: DraftPassage[]) => startSave(async () => {
+  const save = (t: string, ps: DraftPassage[], au = audio) => startSave(async () => {
     setMsg(null);
-    const r = await importReadingTest({ title: t, level, status, makeMock, passages: ps, manual: auto });
+    const r = await importReadingTest({ title: t, level, status, makeMock, passages: ps, manual: auto, skill, audio: au });
     if (r.error) { setMsg({ tone: "error", text: r.error }); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-    if (afterSave) { setStage("pick"); setPassages([]); setTitle(""); setKey(""); router.push(afterSave); router.refresh(); return; }
+    if (afterSave) { setStage("pick"); setPassages([]); setTitle(""); setKey(""); setAudio([]); router.push(afterSave); router.refresh(); return; }
     router.push(r.href ?? "/admin/practice_sets");
   });
 
@@ -126,11 +161,12 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
     return (
       <div className="space-y-4">
         {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
+        {audioBox}
         <label className={`flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed p-8 text-center transition ${stage === "reading" ? "border-indigo-300 bg-indigo-50" : "border-slate-300 bg-white hover:border-indigo-400 hover:bg-indigo-50/40"}`}>
           <input type="file" accept="application/pdf,.pdf" className="sr-only" disabled={stage === "reading"} onChange={(e) => onFile(e.target.files?.[0])} />
           {stage === "reading" ? <Loader2 size={40} className="animate-spin text-indigo-600" aria-hidden /> : <FileUp size={40} className="text-indigo-600" aria-hidden />}
-          <span className="text-lg font-bold">{stage === "reading" ? `Reading ${fileName}…` : "Choose an IELTS Reading PDF"}</span>
-          <span className="max-w-lg text-sm text-slate-600">Passages (“Passage 1 / Reading Passage 1”), question groups (“Questions 1–7”), question types and options are detected automatically. The answers are found automatically; you check and Publish.</span>
+          <span className="text-lg font-bold">{stage === "reading" ? `Reading ${fileName}…` : listening ? "Choose the Listening question paper (PDF)" : "Choose an IELTS Reading PDF"}</span>
+          <span className="max-w-lg text-sm text-slate-600">{listening ? "Parts (“Part 1 / Section 1”), question groups (“Questions 1–10”), question types and options are detected automatically." : "Passages (“Passage 1 / Reading Passage 1”), question groups (“Questions 1–7”), question types and options are detected automatically."}</span>
         </label>
         <p className="text-xs text-slate-500">Only upload material your academy owns or has permission to use.</p>
       </div>
@@ -142,9 +178,10 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
         <CheckCircle2 size={22} aria-hidden />
-        <p className="flex-1 font-semibold">Found {passages.length} passage{passages.length === 1 ? "" : "s"} and {total} questions in {fileName}.</p>
+        <p className="flex-1 font-semibold">Found {passages.length} {unit.toLowerCase()}{passages.length === 1 ? "" : "s"} and {total} questions in {fileName}.</p>
         <button type="button" className={btnGhost} onClick={() => { setStage("pick"); setPassages([]); }}>Choose another PDF</button>
       </div>
+      {audioBox}
       {warnings.length > 0 && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <p className="mb-1 flex items-center gap-2 font-bold"><AlertTriangle size={16} aria-hidden /> Please check</p>
@@ -187,12 +224,12 @@ export function PdfImporter({ afterSave, auto = false }: { afterSave?: string; a
       {passages.map((p, pi) => (
         <section key={pi} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
           <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-emerald-50 to-white p-4">
-            <span className="rounded-lg bg-emerald-600 px-2.5 py-1 text-sm font-bold text-white">Passage {p.part}</span>
-            <input className={`${field} min-w-[16rem] flex-1 font-semibold ${p.title.trim() ? "" : "border-rose-400 bg-rose-50 ring-2 ring-rose-200"}`} data-missing={p.title.trim() ? undefined : ""} placeholder="Passage title (required)" value={p.title} onChange={(e) => updateP(pi, { title: e.target.value })} aria-label="Passage title" />
-            <span className="text-sm text-slate-500">{p.paragraphs.length} paragraphs · {p.questions.length} questions</span>
+            <span className="rounded-lg bg-emerald-600 px-2.5 py-1 text-sm font-bold text-white">{unit} {p.part}</span>
+            <input className={`${field} min-w-[16rem] flex-1 font-semibold ${p.title.trim() ? "" : "border-rose-400 bg-rose-50 ring-2 ring-rose-200"}`} data-missing={p.title.trim() ? undefined : ""} placeholder={`${unit} title (required)`} value={p.title} onChange={(e) => updateP(pi, { title: e.target.value })} aria-label={`${unit} title`} />
+            <span className="text-sm text-slate-500">{listening ? "" : `${p.paragraphs.length} paragraphs · `}{p.questions.length} questions</span>
           </div>
-          <div className="grid gap-5 p-4 lg:grid-cols-2">
-            <label className={label}>Passage text (blank line between paragraphs)
+          <div className={`grid gap-5 p-4 ${listening ? "" : "lg:grid-cols-2"}`}>
+            <label className={`${label} ${listening ? "hidden" : ""}`}>Passage text (blank line between paragraphs)
               <textarea className={`${field} mt-1 min-h-[28rem] font-normal leading-7`} value={p.paragraphs.join("\n\n")}
                 onChange={(e) => updateP(pi, { paragraphs: e.target.value.split(/\n\s*\n/).map((x) => x.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean) })} />
             </label>

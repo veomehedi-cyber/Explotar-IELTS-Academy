@@ -142,10 +142,14 @@ function parseGroup(from: number, to: number, head: string, lines: RawLine[], wa
     // A sentence that wraps onto the next line belongs to the same gap.
     const nxt = lines[idx + 1];
     if (nxt && nxt.gap < lineGap * 1.25 && !/(^|\s)\d{1,2}(\s|$)/.test(nxt.text) && !reOption.test(nxt.text)) line += ` ${nxt.text}`;
-    const prompt = line.replace(new RegExp(`(^|\\s)${n}(\\s|$)`), "$1______$2").replace(/\s+/g, " ").trim();
+    const prompt = line.replace(new RegExp(`(^|\\s)${n}(\\s|$)`), "$1______$2").replace(/______\s*(?:_{2,}|\.{3,}|…+)/, "______").replace(/\s+/g, " ").trim();
     const type: QuestionType = wordList.length >= 2 ? "matching" : headings.length >= 2 ? "heading_matching" : detectType(instructions, []);
-    out.push({ number: n, type, prompt, options: type === "matching" ? wordList : type === "heading_matching" ? headings : [], answer: "", group });
+    out.push({ number: n, type, prompt, options: type === "matching" ? wordList : type === "heading_matching" ? headings : [], answer: "", group, idx } as DraftQuestion & { idx: number });
   }
+  // The instructions are only the lines before the first gap (not the whole form / notes).
+  const first = Math.min(...out.map((q) => (q as DraftQuestion & { idx?: number }).idx ?? 0));
+  const shortGroup = `Questions ${from}–${to}: ${[head, ...textLines.slice(0, Number.isFinite(first) ? first : 0)].filter(Boolean).join(" ")}`.replace(/\s+/g, " ").trim();
+  for (const q of out) { q.group = shortGroup; delete (q as DraftQuestion & { idx?: number }).idx; }
   if (!all.trim()) warnings.push(`Questions ${from}–${to}: no text found.`);
   return out;
 }
@@ -234,6 +238,65 @@ export function parseReadingPdf(input: RawLine[]): DraftTest {
   if (!passages.length) warnings.push("No “Passage 1 / Reading Passage 1” heading found. Is this an IELTS Reading PDF?");
   groups = [];
   return { title, passages, warnings };
+}
+
+const reListenPart = /^(?:PART|SECTION)\s+([1-4])\b/i;
+
+/**
+ * Listening: "PART 1 / SECTION 1" headings, then "Questions 1–10" groups (forms, notes, tables,
+ * multiple choice, matching, map labels). There is no passage text; the recording is uploaded separately.
+ */
+export function parseListeningPdf(input: RawLine[]): DraftTest {
+  const warnings: string[] = [];
+  const lines = cleanLines(input);
+  const body = median(lines.map((l) => l.size)) || 11;
+  const gapCount = new Map<number, number>();
+  for (const l of lines) if (Math.abs(l.size - body) < 0.6 && l.gap < 200) { const g = Math.round(l.gap); gapCount.set(g, (gapCount.get(g) ?? 0) + 1); }
+  const lineGap = [...gapCount.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] || body * 1.6;
+
+  const title = lines.find((l) => l.size > body * 1.25 && !reListenPart.test(l.text) && !reGroup.test(l.text))?.text ?? "Imported listening test";
+  const parts: DraftPassage[] = [];
+  let current: DraftPassage | null = null;
+  const groups: { from: number; to: number; head: string; lines: RawLine[]; part: DraftPassage }[] = [];
+  let group: (typeof groups)[number] | null = null;
+  for (const l of lines) {
+    const t = l.text;
+    const pm = t.match(reListenPart);
+    if (pm && t.length < 60 && !reGroup.test(t)) {
+      const n = Number(pm[1]);
+      current = parts.find((p) => p.part === n) ?? null;
+      if (!current) { current = { part: n, title: `Part ${n}`, paragraphs: [], questions: [] }; parts.push(current); }
+      group = null;
+      // "PART 1 Questions 1–10" on one line.
+      const rest = t.replace(reListenPart, "").trim();
+      const g = rest.match(reGroup);
+      if (g) { group = { from: Number(g[1]), to: Math.max(Number(g[1]), Number(g[2])), head: g[3] ?? "", lines: [], part: current }; groups.push(group); }
+      continue;
+    }
+    const gm = t.match(reGroup) ?? (t.match(reSingleGroup) && l.size > body * 1.1 ? t.match(reSingleGroup) : null);
+    if (gm) {
+      const from = Number(gm[1]);
+      const to = gm.length > 3 ? Number(gm[2]) : from;
+      // No part heading yet: IELTS Listening has 10 questions per part.
+      if (!current || (from > current.part * 10 && from <= 40)) {
+        const n = Math.min(4, Math.floor((from - 1) / 10) + 1);
+        current = parts.find((p) => p.part === n) ?? null;
+        if (!current) { current = { part: n, title: `Part ${n}`, paragraphs: [], questions: [] }; parts.push(current); }
+      }
+      group = { from, to: Math.max(from, to), head: (gm.length > 3 ? gm[3] : gm[2]) ?? "", lines: [], part: current };
+      groups.push(group);
+      continue;
+    }
+    if (group) group.lines.push(l);
+  }
+  for (const g of groups) g.part.questions.push(...parseGroup(g.from, g.to, g.head, g.lines, warnings, lineGap).map((q) => ({ ...q, prompt: tidyPrompt(q.prompt, q.number) })));
+  parts.sort((a, b) => a.part - b.part);
+  for (const p of parts) {
+    if (!p.questions.length) warnings.push(`Part ${p.part}: no questions found.`);
+    p.questions.sort((a, b) => a.number - b.number);
+  }
+  if (!parts.length) warnings.push("No “Part 1 / Section 1” or “Questions 1–10” heading found. Is this an IELTS Listening PDF?");
+  return { title, passages: parts, warnings };
 }
 
 /** "1 TRUE", "2. FALSE", "8) cow dung", "27 G" (one per line, or separated by commas/semicolons). */

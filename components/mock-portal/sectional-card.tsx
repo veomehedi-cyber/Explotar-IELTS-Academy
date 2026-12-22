@@ -95,7 +95,7 @@ export function SectionalCard({ index, id, title, skill, level, minutes, parts, 
                       <li key={p.setId} className="flex items-center gap-2 rounded-lg bg-slate-50 p-2 dark:bg-slate-800">
                         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${t.soft}`}>{p.part}</span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold" title={p.title}>{PART_LABEL[skill]} {p.part} · {p.title}</span>
+                          <span className="block truncate text-sm font-semibold" title={p.title}>{PART_LABEL[skill]} {p.part}{p.title && !/^(part|section|passage|task)\s*\d+$/i.test(p.title.trim()) ? ` · ${p.title}` : ""}</span>
                           {(p.groups ?? []).map((g) => (
                             <span key={g.from} className="block truncate text-xs text-slate-500">Questions {g.from}{g.to !== g.from ? `–${g.to}` : ""} · {typeLabel(g.type)}</span>
                           ))}
