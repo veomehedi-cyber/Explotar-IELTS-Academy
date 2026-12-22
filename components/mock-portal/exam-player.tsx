@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Clock, Flag, Headphones, Highlighter, Loader2, LogOut, Minus, MoveHorizontal, Pause, Play, Plus, Send, Volume2, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Clock, Flag, Focus, Headphones, Loader2, LogOut, Maximize, Minimize, Minus, MoveHorizontal, Pause, Play, Plus, Send, Volume2, X } from "lucide-react";
 import { saveAttempt, submitAttempt } from "@/app/mock-test/attempt-actions";
+import { AnnotatedPassage } from "./annotated-passage";
 import { SayButton, SpeakingRecorder } from "./speaking-recorder";
 import {
   countWords, PART_LABEL, SKILL_COLOR, SKILL_LABEL, SKILLS,
@@ -17,31 +18,6 @@ const qRange = (qs: PaperQuestion[]) => {
   const n = qs.filter((q) => q.type !== "speaking_question").map((q) => q.number);
   return n.length ? (n.length === 1 ? `question ${n[0]}` : `questions ${Math.min(...n)}–${Math.max(...n)}`) : "the questions";
 };
-/** Wraps the selected text inside `root` in <mark> (works across paragraphs). Returns false if nothing was selected there. */
-function highlightSelection(root: HTMLElement): boolean {
-  const sel = window.getSelection();
-  if (!sel || sel.isCollapsed || !sel.rangeCount) return false;
-  const range = sel.getRangeAt(0);
-  if (!root.contains(range.commonAncestorContainer)) return false;
-  const base = range.commonAncestorContainer.nodeType === Node.TEXT_NODE ? range.commonAncestorContainer.parentNode! : range.commonAncestorContainer;
-  const walker = document.createTreeWalker(base, NodeFilter.SHOW_TEXT);
-  const nodes: Text[] = [];
-  if (range.commonAncestorContainer.nodeType === Node.TEXT_NODE) nodes.push(range.commonAncestorContainer as Text);
-  else while (walker.nextNode()) { const n = walker.currentNode as Text; if (range.intersectsNode(n) && n.data.trim()) nodes.push(n); }
-  const marks = nodes.map((n) => ({ n, start: n === range.startContainer ? range.startOffset : 0, end: n === range.endContainer ? range.endOffset : n.data.length }));
-  for (const { n, start, end } of marks) {
-    if (start >= end || (n.parentNode as HTMLElement)?.tagName === "MARK") continue;
-    let t = n;
-    if (start > 0) t = t.splitText(start);
-    if (end - start < t.data.length) t.splitText(end - start);
-    const m = document.createElement("mark");
-    t.parentNode!.insertBefore(m, t);
-    m.appendChild(t);
-  }
-  sel.removeAllRanges();
-  return true;
-}
-
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
 /* ---------------- Audio: uploaded file, or the transcript read aloud ---------------- */
@@ -267,11 +243,28 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
   }, []);
   const changeFs = (v: number) => { const n = Math.min(140, Math.max(80, v)); setFs(n); try { localStorage.setItem("exam:text", String(n)); } catch { /* storage blocked */ } };
   const [leaving, setLeaving] = useState(false);
-  // Highlighter: a small button appears over selected passage text; click a highlight to remove it.
-  const passageRef = useRef<HTMLDivElement>(null);
-  const hlSaved = useRef<Record<string, string>>({});
-  const [hlBtn, setHlBtn] = useState<{ x: number; y: number } | null>(null);
   const [review, setReview] = useState(false);
+  // Focus: only the text, the questions and the clock stay on screen (remembered on this device).
+  const [focus, setFocus] = useState(false);
+  useEffect(() => { try { setFocus(localStorage.getItem("exam:focus") === "1"); } catch { /* storage blocked */ } }, []);
+  const toggleFocus = () => { setFocus(!focus); try { localStorage.setItem("exam:focus", focus ? "0" : "1"); } catch { /* storage blocked */ } };
+  // Full screen: follows the browser, so pressing Esc updates the button too. Phones without support (iPhone) don't get the button.
+  const [canFull, setCanFull] = useState(false);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    setCanFull(Boolean(document.fullscreenEnabled));
+    const sync = () => setFull(Boolean(document.fullscreenElement));
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    return () => {
+      document.removeEventListener("fullscreenchange", sync);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => { /* already closed */ });
+    };
+  }, []);
+  const toggleFull = () => {
+    const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    p.catch(() => { /* the browser refused: nothing changes */ });
+  };
   useEffect(() => {
     if (!started) return;
     const el = document.documentElement; const prev = el.style.overflow;
@@ -288,12 +281,7 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
     } catch { /* storage blocked */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { qPane.current?.scrollTo?.({ top: 0 }); setHlBtn(null); }, [part]);
-  // The passage HTML is written once per passage (not on every render), so highlights and text selection survive the timer ticks.
-  const passageHtml = sections[sec]?.sets[Math.min(part, (sections[sec]?.sets.length ?? 1) - 1)];
-  useEffect(() => {
-    if (passageRef.current && passageHtml) passageRef.current.innerHTML = hlSaved.current[passageHtml.id] ?? passageHtml.passage ?? "";
-  }, [passageHtml, started, mounted]);
+  useEffect(() => { qPane.current?.scrollTo?.({ top: 0 }); }, [part]);
   useEffect(() => { try { localStorage.setItem(key("sec"), String(sec)); } catch { /* storage blocked */ } setPart(0); window.scrollTo({ top: 0 }); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sec]);
 
@@ -454,19 +442,22 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
   );
 
   const leave = async () => {
-    if (!confirm("Leave the test for now? Your answers are saved and you can resume later.")) return;
+    if (!confirm("Exit the test for now? Your answers are saved and you can resume later. The clock keeps running.")) return;
     setLeaving(true);
-    await saveAttempt(attempt.id, answers, writing).catch(() => null);
+    const r = await saveAttempt(attempt.id, answers, writing).catch(() => ({ ok: false }));
+    if (!r.ok && !confirm("Your latest answers could not be saved (check your internet). Exit anyway?")) { setLeaving(false); return; }
     router.push(mock ? "/mock-test/mock-tests" : "/mock-test/practice");
   };
+
+  const ctl = "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition lg:flex-none";
 
   if (!mounted) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-[90] flex flex-col bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Exam header */}
-      <header className="flex h-14 shrink-0 items-center gap-2 bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 px-3 text-white shadow-md sm:gap-3 sm:px-5">
-        <span className="hidden items-end gap-0.5 sm:flex" aria-hidden>
+      <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 py-1.5 bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 px-3 text-white shadow-md sm:gap-3 sm:px-5">
+        <span className={`hidden items-end gap-0.5 ${focus ? "" : "sm:flex"}`} aria-hidden>
           {["bg-sky-400", "bg-emerald-400", "bg-amber-400", "bg-pink-400"].map((c, i) => <span key={c} className={`w-1.5 rounded-sm ${c}`} style={{ height: `${10 + i * 4}px` }} />)}
         </span>
         <div className="min-w-0 flex-1 leading-tight">
@@ -477,21 +468,28 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
             <span className="ml-2" aria-live="polite">{saving === "saving" ? "· Saving…" : saving === "saved" ? "· Saved" : saving === "error" ? "· Not saved — check internet" : ""}</span>
           </p>
         </div>
-        {current.skill === "speaking"
+        {focus ? null : current.skill === "speaking"
           ? <span className="hidden rounded-full bg-white/10 px-3 py-1 text-sm font-semibold md:inline">{recorded(current.sets)}/{recTargets(current.sets).length} recorded</span>
           : sectionQs.length > 0 && <span className="hidden rounded-full bg-white/10 px-3 py-1 text-sm font-semibold md:inline">{answered}/{sectionQs.length} answered</span>}
         <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-base font-bold tabular-nums sm:text-lg ${left !== null && left < 300 ? "animate-pulse bg-rose-500" : "bg-white/10"}`}>
           <Clock size={16} aria-hidden />{left !== null ? mmss(left) : mmss(elapsed)}
         </span>
-        <div className="hidden items-center rounded-full bg-white/10 sm:flex" role="group" aria-label="Text size">
+        <div className={`hidden items-center rounded-full bg-white/10 ${focus ? "" : "sm:flex"}`} role="group" aria-label="Text size">
           <button type="button" onClick={() => changeFs(fs - 10)} disabled={fs <= 80} aria-label="Smaller text" className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/15 disabled:opacity-40"><Minus size={14} /></button>
           <button type="button" onClick={() => changeFs(100)} title="Reset text size" className="min-w-[2.75rem] text-xs font-bold">{fs}%</button>
           <button type="button" onClick={() => changeFs(fs + 10)} disabled={fs >= 140} aria-label="Bigger text" className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/15 disabled:opacity-40"><Plus size={14} /></button>
         </div>
-        <button type="button" onClick={leave} disabled={leaving} aria-label="Leave the test" title="Leave (answers are saved)"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-50">
-          {leaving ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />}
-        </button>
+        <div className="flex w-full gap-1.5 lg:w-auto" role="group" aria-label="Test controls">
+          <button type="button" onClick={toggleFocus} aria-pressed={focus} title={focus ? "Show everything again" : "Hide everything except the test"}
+            className={`${ctl} ${focus ? "bg-white text-indigo-950 hover:bg-white/90" : "bg-white/10 hover:bg-white/20"}`}><Focus size={15} aria-hidden /> Focus</button>
+          {canFull && (
+            <button type="button" onClick={toggleFull} aria-pressed={full} title={full ? "Leave full screen (Esc)" : "Fill the whole screen"}
+              className={`${ctl} ${full ? "bg-white text-indigo-950 hover:bg-white/90" : "bg-white/10 hover:bg-white/20"}`}>
+              {full ? <Minimize size={15} aria-hidden /> : <Maximize size={15} aria-hidden />} Full screen</button>
+          )}
+          <button type="button" onClick={leave} disabled={leaving} title="Exit (answers are saved)" className={`${ctl} bg-rose-600 hover:bg-rose-700 disabled:opacity-60`}>
+            {leaving ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <LogOut size={15} aria-hidden />} Exit</button>
+        </div>
       </header>
 
       {error && <p role="alert" className="flex shrink-0 items-center gap-2 bg-rose-50 px-4 py-2 text-sm text-rose-800"><AlertTriangle size={16} aria-hidden /> {error}</p>}
@@ -499,31 +497,16 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
       {/* Section body: fills everything between the header and the navigator */}
       {is("reading") ? (
         <main className="flex min-h-0 flex-1 flex-col max-lg:overflow-y-auto">
-          <div className="shrink-0 border-b border-slate-200 bg-white px-4 py-2 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
+          <div className={`shrink-0 border-b border-slate-200 bg-white px-4 py-2 dark:border-slate-800 dark:bg-slate-900 sm:px-6 ${focus ? "hidden" : ""}`}>
             <p className="text-sm font-semibold">Read the text and answer {qRange(set.questions)}
               <span className="hidden font-normal italic text-slate-500 md:inline"> — about 20 minutes, based on Reading Passage {set.part} below.</span></p>
           </div>
-          <div ref={splitBox} className="flex flex-col gap-3 p-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-0 lg:p-4">
+          <div ref={splitBox} className={`flex flex-col gap-3 p-3 lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-0 ${focus ? "lg:p-1.5" : "lg:p-4"}`}>
             <article style={{ flexBasis: `${split}%` }} className="min-w-0 shrink-0 grow-0 rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 max-lg:!basis-auto lg:overflow-y-auto">
               <div className="p-5 text-[1.02rem] leading-8 lg:p-8" style={{ zoom: fs / 100 }}>
                 <p className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Reading Passage {set.part}</p>
                 <h2 className="mt-1 text-2xl font-bold leading-snug">{set.title}</h2>
-                {set.passage && (
-                  <div key={set.id} ref={passageRef} className="rich-content mt-4 [&_mark]:cursor-pointer [&_mark]:rounded-sm [&_mark]:bg-amber-200 [&_mark]:text-inherit dark:[&_mark]:bg-amber-400/40"
-                    onMouseUp={() => {
-                      const sel = window.getSelection();
-                      if (!sel || sel.isCollapsed || !sel.rangeCount || !passageRef.current?.contains(sel.anchorNode)) { setHlBtn(null); return; }
-                      const r = sel.getRangeAt(0).getBoundingClientRect();
-                      setHlBtn({ x: r.left + r.width / 2, y: r.top });
-                    }}
-                    onClick={(e) => {
-                      const t = e.target as HTMLElement;
-                      if (t.tagName !== "MARK" || !passageRef.current) return;
-                      t.replaceWith(...Array.from(t.childNodes));
-                      passageRef.current.normalize();
-                      hlSaved.current[set.id] = passageRef.current.innerHTML;
-                    }} />
-                )}
+                {set.passage && <AnnotatedPassage key={set.id} html={set.passage} storageKey={key(`marks:${set.id}`)} />}
               </div>
             </article>
             <button type="button" aria-label="Drag to resize the passage and questions" onPointerDown={startDrag}
@@ -597,14 +580,6 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
           </button>
         </div>
       </footer>
-      {hlBtn && (
-        <button type="button" onMouseDown={(e) => e.preventDefault()}
-          onClick={() => { if (passageRef.current && highlightSelection(passageRef.current)) hlSaved.current[set.id] = passageRef.current.innerHTML; setHlBtn(null); }}
-          style={{ left: hlBtn.x, top: Math.max(60, hlBtn.y - 44) }}
-          className="fixed z-20 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-bold text-white shadow-xl hover:bg-amber-500 hover:text-slate-900">
-          <Highlighter size={13} aria-hidden /> Highlight
-        </button>
-      )}
       {review && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Review your answers">
           <div className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
