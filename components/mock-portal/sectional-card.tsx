@@ -2,8 +2,12 @@ import { BookOpen, ChevronDown, Clock, Headphones, Layers, Lock, Mic, PenLine, T
 import { StartButton } from "./start-button";
 import { DraftBadge, DraftButton, PublishButton } from "./admin-tools";
 import { fmtBand, PART_LABEL, type Skill } from "@/lib/portal/paper";
+import { QUESTION_TYPES, type QuestionType } from "@/lib/portal/questions";
 
-export type SectionalPart = { setId: string; part: number; title: string };
+const typeLabel = (t: string) => (QUESTION_TYPES[t as QuestionType]?.label ?? t).split(" (")[0];
+
+export type SectionalGroup = { from: number; to: number; type: string };
+export type SectionalPart = { setId: string; part: number; title: string; groups?: SectionalGroup[] };
 export type SectionalBest = { band: number | null; correct: number | null; total: number | null; tries: number } | null;
 
 const THEME: Record<Skill, { grad: string; soft: string; text: string; bar: string; Icon: typeof BookOpen }> = {
@@ -15,13 +19,11 @@ const THEME: Record<Skill, { grad: string; soft: string; text: string; bar: stri
 const LEVEL_DOT = { easy: "bg-emerald-400", medium: "bg-amber-400", hard: "bg-rose-400" } as Record<string, string>;
 
 /** A sectional test card: take the whole timed section, or practise one part untimed. */
-export function SectionalCard({ index, id, title, skill, level, minutes, parts, best, locked, inProgress, attemptsLeft, admin, noPractice = false }: {
+export function SectionalCard({ index, id, title, skill, level, minutes, parts, best, locked, inProgress, attemptsLeft, admin }: {
   index: number; id: string; title: string; skill: Skill; level: string; minutes: number; parts: SectionalPart[];
   best: SectionalBest; locked: boolean; inProgress: boolean; attemptsLeft: number | null;
   /** Admin edit mode: the test's status and whether it can be published from here. */
   admin?: { status: string; back: string; canPublish: boolean };
-  /** Teacher-marked tests: whole test only (parts can't be practised alone). */
-  noPractice?: boolean;
 }) {
   const status = admin?.status;
   const t = THEME[skill];
@@ -49,6 +51,15 @@ export function SectionalCard({ index, id, title, skill, level, minutes, parts, 
 
       {/* Body */}
       <div className="flex flex-1 flex-col gap-4 p-5">
+        {(() => {
+          const types = Array.from(new Set(parts.flatMap((p) => (p.groups ?? []).map((g) => g.type))));
+          return types.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {types.slice(0, 4).map((ty) => <span key={ty} className="rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">{typeLabel(ty)}</span>)}
+              {types.length > 4 && <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800">+{types.length - 4} more</span>}
+            </div>
+          );
+        })()}
         <div className="flex flex-wrap gap-2 text-xs font-semibold">
           <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 ${t.soft}`}><Layers size={13} aria-hidden /> {parts.length} {PART_LABEL[skill].toLowerCase()}{parts.length === 1 ? "" : "s"}</span>
           <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 ${t.soft}`}><Clock size={13} aria-hidden /> {minutes} min</span>
@@ -74,16 +85,21 @@ export function SectionalCard({ index, id, title, skill, level, minutes, parts, 
           ) : (
             <>
               <StartButton kind="mock" id={id} label={inProgress ? "Resume test" : "Take test"} tone="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900" />
-              {parts.length > 0 && !noPractice && (
+              {parts.length > 0 && (
                 <details className="group/p rounded-xl ring-1 ring-slate-200 dark:ring-slate-700">
                   <summary className={`no-marker flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-xl text-sm font-semibold ${t.text} hover:bg-slate-50 dark:hover:bg-slate-800 [&::-webkit-details-marker]:hidden`}>
-                    Practice a {PART_LABEL[skill].toLowerCase()} <ChevronDown size={16} className="transition group-open/p:rotate-180" aria-hidden />
+                    Practice section <ChevronDown size={16} className="transition group-open/p:rotate-180" aria-hidden />
                   </summary>
                   <ul className="space-y-1.5 p-2 pt-0">
                     {parts.map((p) => (
                       <li key={p.setId} className="flex items-center gap-2 rounded-lg bg-slate-50 p-2 dark:bg-slate-800">
                         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${t.soft}`}>{p.part}</span>
-                        <span className="min-w-0 flex-1 truncate text-sm font-medium" title={p.title}>{p.title}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold" title={p.title}>{PART_LABEL[skill]} {p.part} · {p.title}</span>
+                          {(p.groups ?? []).map((g) => (
+                            <span key={g.from} className="block truncate text-xs text-slate-500">Questions {g.from}{g.to !== g.from ? `–${g.to}` : ""} · {typeLabel(g.type)}</span>
+                          ))}
+                        </span>
                         <span className="w-24 shrink-0"><StartButton kind="practice" id={p.setId} label="Start" tone="bg-slate-700 hover:bg-slate-600 !min-h-9 !text-xs" /></span>
                       </li>
                     ))}

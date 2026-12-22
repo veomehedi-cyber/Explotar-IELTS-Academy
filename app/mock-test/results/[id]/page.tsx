@@ -17,9 +17,9 @@ export default async function ResultReport({ params, searchParams }: { params: {
   const { data: a } = await supabase.from("portal_attempts").select("*").eq("id", params.id).maybeSingle<Attempt>();
   if (!a || a.status !== "submitted") notFound();
   // Tests uploaded as PDF are marked by a teacher: nothing to show until then.
-  const manual = a.kind === "mock" && a.mock_id
-    ? Boolean((await supabase.from("portal_mock_tests").select("manual_marking").eq("id", a.mock_id).maybeSingle()).data?.manual_marking) : false;
-  if (manual && !a.marked_at) {
+  // Teacher-marked (no answer key): results stay empty until a teacher marks them.
+  const manual = a.results === null || Boolean(a.marked_at);
+  if (a.results === null) {
     return (
       <div className="mx-auto max-w-xl space-y-4 py-10 text-center">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-3xl" aria-hidden>⏳</span>

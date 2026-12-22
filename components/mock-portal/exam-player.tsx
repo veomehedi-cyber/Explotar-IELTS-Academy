@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Clock, Flag, Headphones, Loader2, LogOut, Minus, MoveHorizontal, Pause, Play, Plus, Send, Volume2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Clock, Flag, Headphones, Highlighter, Loader2, LogOut, Minus, MoveHorizontal, Pause, Play, Plus, Send, Volume2, X } from "lucide-react";
 import { saveAttempt, submitAttempt } from "@/app/mock-test/attempt-actions";
 import {
   countWords, PART_LABEL, SKILL_COLOR, SKILL_LABEL, SKILLS,
@@ -16,6 +16,31 @@ const qRange = (qs: PaperQuestion[]) => {
   const n = qs.filter((q) => q.type !== "speaking_question").map((q) => q.number);
   return n.length ? (n.length === 1 ? `question ${n[0]}` : `questions ${Math.min(...n)}–${Math.max(...n)}`) : "the questions";
 };
+/** Wraps the selected text inside `root` in <mark> (works across paragraphs). Returns false if nothing was selected there. */
+function highlightSelection(root: HTMLElement): boolean {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return false;
+  const range = sel.getRangeAt(0);
+  if (!root.contains(range.commonAncestorContainer)) return false;
+  const base = range.commonAncestorContainer.nodeType === Node.TEXT_NODE ? range.commonAncestorContainer.parentNode! : range.commonAncestorContainer;
+  const walker = document.createTreeWalker(base, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  if (range.commonAncestorContainer.nodeType === Node.TEXT_NODE) nodes.push(range.commonAncestorContainer as Text);
+  else while (walker.nextNode()) { const n = walker.currentNode as Text; if (range.intersectsNode(n) && n.data.trim()) nodes.push(n); }
+  const marks = nodes.map((n) => ({ n, start: n === range.startContainer ? range.startOffset : 0, end: n === range.endContainer ? range.endOffset : n.data.length }));
+  for (const { n, start, end } of marks) {
+    if (start >= end || (n.parentNode as HTMLElement)?.tagName === "MARK") continue;
+    let t = n;
+    if (start > 0) t = t.splitText(start);
+    if (end - start < t.data.length) t.splitText(end - start);
+    const m = document.createElement("mark");
+    t.parentNode!.insertBefore(m, t);
+    m.appendChild(t);
+  }
+  sel.removeAllRanges();
+  return true;
+}
+
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
 /* ---------------- Audio: uploaded file, or the transcript read aloud ---------------- */
@@ -241,6 +266,11 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
   }, []);
   const changeFs = (v: number) => { const n = Math.min(140, Math.max(80, v)); setFs(n); try { localStorage.setItem("exam:text", String(n)); } catch { /* storage blocked */ } };
   const [leaving, setLeaving] = useState(false);
+  // Highlighter: a small button appears over selected passage text; click a highlight to remove it.
+  const passageRef = useRef<HTMLDivElement>(null);
+  const hlSaved = useRef<Record<string, string>>({});
+  const [hlBtn, setHlBtn] = useState<{ x: number; y: number } | null>(null);
+  const [review, setReview] = useState(false);
   useEffect(() => {
     if (!started) return;
     const el = document.documentElement; const prev = el.style.overflow;
@@ -257,7 +287,12 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
     } catch { /* storage blocked */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { qPane.current?.scrollTo?.({ top: 0 }); }, [part]);
+  useEffect(() => { qPane.current?.scrollTo?.({ top: 0 }); setHlBtn(null); }, [part]);
+  // The passage HTML is written once per passage (not on every render), so highlights and text selection survive the timer ticks.
+  const passageHtml = sections[sec]?.sets[Math.min(part, (sections[sec]?.sets.length ?? 1) - 1)];
+  useEffect(() => {
+    if (passageRef.current && passageHtml) passageRef.current.innerHTML = hlSaved.current[passageHtml.id] ?? passageHtml.passage ?? "";
+  }, [passageHtml, started, mounted]);
   useEffect(() => { try { localStorage.setItem(key("sec"), String(sec)); } catch { /* storage blocked */ } setPart(0); window.scrollTo({ top: 0 }); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sec]);
 
@@ -439,7 +474,22 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
               <div className="p-5 text-[1.02rem] leading-8 lg:p-8" style={{ zoom: fs / 100 }}>
                 <p className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Reading Passage {set.part}</p>
                 <h2 className="mt-1 text-2xl font-bold leading-snug">{set.title}</h2>
-                {set.passage && <div className="rich-content mt-4" dangerouslySetInnerHTML={{ __html: set.passage }} />}
+                {set.passage && (
+                  <div key={set.id} ref={passageRef} className="rich-content mt-4 [&_mark]:cursor-pointer [&_mark]:rounded-sm [&_mark]:bg-amber-200 [&_mark]:text-inherit dark:[&_mark]:bg-amber-400/40"
+                    onMouseUp={() => {
+                      const sel = window.getSelection();
+                      if (!sel || sel.isCollapsed || !sel.rangeCount || !passageRef.current?.contains(sel.anchorNode)) { setHlBtn(null); return; }
+                      const r = sel.getRangeAt(0).getBoundingClientRect();
+                      setHlBtn({ x: r.left + r.width / 2, y: r.top });
+                    }}
+                    onClick={(e) => {
+                      const t = e.target as HTMLElement;
+                      if (t.tagName !== "MARK" || !passageRef.current) return;
+                      t.replaceWith(...Array.from(t.childNodes));
+                      passageRef.current.normalize();
+                      hlSaved.current[set.id] = passageRef.current.innerHTML;
+                    }} />
+                )}
               </div>
             </article>
             <button type="button" aria-label="Drag to resize the passage and questions" onPointerDown={startDrag}
@@ -492,6 +542,12 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
             className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition hover:bg-slate-200 disabled:opacity-30 dark:bg-slate-800 dark:text-slate-200"><ChevronLeft size={18} /></button>
           <button type="button" disabled={part >= current.sets.length - 1} onClick={() => setPart(part + 1)} aria-label="Next part"
             className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white transition hover:bg-slate-700 disabled:opacity-30 dark:bg-white dark:text-slate-900"><ChevronRight size={18} /></button>
+          {sectionQs.length > 0 && (
+            <button type="button" onClick={() => setReview(true)}
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-300 px-3 text-sm font-semibold text-slate-700 transition hover:border-indigo-400 hover:text-indigo-700 dark:border-slate-700 dark:text-slate-200">
+              <ClipboardList size={16} aria-hidden /><span className="hidden md:inline">Review</span>
+            </button>
+          )}
           <button type="button" disabled={submitting}
             onClick={() => { if (confirm(lastSection ? "Submit the test now?" : `Finish ${SKILL_LABEL[current.skill]} and go to the next section? You cannot come back.`)) next(); }}
             className="inline-flex h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60">
@@ -500,6 +556,49 @@ export function ExamPlayer({ paper }: { paper: Paper }) {
           </button>
         </div>
       </footer>
+      {hlBtn && (
+        <button type="button" onMouseDown={(e) => e.preventDefault()}
+          onClick={() => { if (passageRef.current && highlightSelection(passageRef.current)) hlSaved.current[set.id] = passageRef.current.innerHTML; setHlBtn(null); }}
+          style={{ left: hlBtn.x, top: Math.max(60, hlBtn.y - 44) }}
+          className="fixed z-20 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-bold text-white shadow-xl hover:bg-amber-500 hover:text-slate-900">
+          <Highlighter size={13} aria-hidden /> Highlight
+        </button>
+      )}
+      {review && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Review your answers">
+          <div className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-slate-900">
+            <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-3 dark:border-slate-800">
+              <ClipboardList size={18} className="text-indigo-600" aria-hidden />
+              <p className="flex-1 font-bold">Review your answers · {answered}/{sectionQs.length} answered</p>
+              <button type="button" onClick={() => setReview(false)} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"><X size={18} /></button>
+            </div>
+            <div className="overflow-y-auto p-4">
+              {current.sets.map((ps, i) => (
+                <div key={ps.id} className="mb-4">
+                  <p className="mb-2 text-sm font-bold text-slate-500">{PART_LABEL[current.skill]} {ps.part}{ps.title ? ` · ${ps.title}` : ""}</p>
+                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                    {ps.questions.filter((q) => q.type !== "speaking_question").map((q) => {
+                      const v = answers[q.id]; const done = isAnswered(v);
+                      return (
+                        <button key={q.id} type="button" onClick={() => { setReview(false); setPart(i); setTimeout(() => goTo(q.id), 150); }}
+                          className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition hover:border-indigo-400 ${done ? "border-slate-200 dark:border-slate-700" : "border-amber-300 bg-amber-50 dark:bg-amber-950/30"}`}>
+                          <span className={`flex h-7 min-w-7 items-center justify-center rounded-lg text-xs font-bold ${done ? "bg-indigo-600 text-white" : "bg-amber-200 text-amber-900"}`}>{q.number}</span>
+                          <span className={`min-w-0 flex-1 truncate ${done ? "font-semibold" : "italic text-amber-800"}`}>{done ? (Array.isArray(v) ? v.join(", ") : v) : "Not answered"}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3 dark:border-slate-800">
+              <button type="button" onClick={() => setReview(false)} className="inline-flex min-h-10 items-center rounded-xl border border-slate-300 px-4 text-sm font-semibold dark:border-slate-700">Back to the test</button>
+              <button type="button" disabled={submitting} onClick={() => { if (confirm(lastSection ? "Submit the test now?" : `Finish ${SKILL_LABEL[current.skill]} and go to the next section? You cannot come back.`)) { setReview(false); next(); } }}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700"><Send size={15} aria-hidden /> {lastSection ? "Submit" : "Finish section"}</button>
+            </div>
+          </div>
+        </div>
+      )}
       {submitting && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm">
           <p className="flex items-center gap-2 rounded-2xl bg-white px-5 py-4 font-semibold shadow-xl dark:bg-slate-900"><CheckCircle2 size={18} className="text-emerald-600" /> Marking your answers…</p>
