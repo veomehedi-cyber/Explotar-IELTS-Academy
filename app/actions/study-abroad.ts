@@ -64,6 +64,7 @@ export async function bookCounselling(_: BookingResult, f: FormData): Promise<Bo
   });
   if (error) {
     console.error("[study-abroad] request failed:", error.message);
+    if (error.code === "54000") return { error: "We already have several requests from this number. Please wait a while, or call or WhatsApp us." };
     return { error: "Something went wrong. Please try again or WhatsApp us." };
   }
   return { ok: true };

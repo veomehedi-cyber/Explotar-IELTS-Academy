@@ -4,8 +4,8 @@ import type { RawLine } from "./pdf-import";
 type Item = { str: string; transform: number[]; height: number; width: number };
 
 export async function extractPdfLines(file: File): Promise<RawLine[]> {
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf");
-  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
   const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
   const out: RawLine[] = [];
   for (let p = 1; p <= doc.numPages; p++) {
@@ -46,8 +46,8 @@ export async function extractPdfLines(file: File): Promise<RawLine[]> {
  * (a fraction of the page height, e.g. the end of the task text) is used.
  */
 export async function renderPdfFigure(file: File, pageNo: number, fromTop = 0): Promise<Blob | null> {
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf");
-  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
   const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
   if (pageNo < 1 || pageNo > doc.numPages) return null;
   const page = await doc.getPage(pageNo);
@@ -56,7 +56,7 @@ export async function renderPdfFigure(file: File, pageNo: number, fromTop = 0): 
   canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  await page.render({ canvasContext: ctx, viewport }).promise;
+  await page.render({ canvas, canvasContext: ctx, viewport }).promise;
 
   // Find the biggest embedded image by following the drawing transforms.
   const ops = await page.getOperatorList();

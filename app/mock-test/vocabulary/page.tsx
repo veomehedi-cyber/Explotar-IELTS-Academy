@@ -12,7 +12,10 @@ export const metadata = { title: "Vocab Bank" };
 type Progress = { word_id: string; status: string; box: number; next_review: string };
 const tabCls = (on: boolean) => `inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold ${on ? "bg-indigo-950 text-white" : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"}`;
 
-export default async function VocabBank({ searchParams }: { searchParams: { tab?: string; topic?: string; q?: string } }) {
+export default async function VocabBank(
+  props: { searchParams: Promise<{ tab?: string; topic?: string; q?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const { supabase, user } = await requirePortal("/mock-test/vocabulary");
   if ((await getPortalSettings()).sections.vocabulary === false) redirect("/mock-test");
   const tab = ["review", "bank", "mine"].includes(searchParams.tab ?? "") ? searchParams.tab! : "today";

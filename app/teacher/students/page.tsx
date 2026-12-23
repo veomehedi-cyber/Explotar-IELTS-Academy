@@ -8,7 +8,8 @@ export const metadata = { title: "Students" };
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
 
-export default async function TeacherStudents({ searchParams }: { searchParams: { q?: string; tab?: string } }) {
+export default async function TeacherStudents(props: { searchParams: Promise<{ q?: string; tab?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase, user, profile } = await requireTeacher("/teacher/students");
   const { students } = await loadTeacherData(supabase, user.id, profile?.role === "admin");
   const q = (searchParams.q ?? "").trim().toLowerCase();

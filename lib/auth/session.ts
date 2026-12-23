@@ -40,13 +40,20 @@ export async function getSessionUser() {
   const { data } = await supabase.auth.getUser();
   if (!data.user) return null;
   const { data: profile } = await supabase.from("profiles").select(PROFILE_COLUMNS).eq("id", data.user.id).maybeSingle();
-  return { supabase, user: data.user, profile: (profile as Profile | null) ?? null };
+  // Two-step login is on for this account but this session has only passed the password step.
+  let codePending = false;
+  if (data.user.factors?.some((f) => f.status === "verified")) {
+    const { data: jwt } = await supabase.auth.getClaims();
+    codePending = jwt?.claims?.aal !== "aal2";
+  }
+  return { supabase, user: data.user, profile: (profile as Profile | null) ?? null, codePending };
 }
 
 /** For pages that need a signed-in user. Redirects to /login and back. */
 export async function requireUser(next: string) {
   const session = await getSessionUser();
   if (!session) redirect(`/login?next=${encodeURIComponent(next)}`);
+  if (session.codePending) redirect(`/admin/login?next=${encodeURIComponent(next)}`);
   return session;
 }
 
@@ -55,6 +62,7 @@ export async function requireAdmin(next = "/admin") {
   const session = await getSessionUser();
   if (!session) redirect(`/admin/login?next=${encodeURIComponent(next)}`);
   if (session.profile?.role !== "admin") redirect("/admin/login?error=not-admin");
+  if (session.codePending) redirect(`/admin/login?next=${encodeURIComponent(next)}`);
   return session;
 }
 

@@ -9,7 +9,11 @@ import { requireAdmin } from "@/lib/auth/session";
 
 const PART_NAME: Record<string, string> = { listening: "Section", reading: "Passage", writing: "Task", speaking: "Part" };
 
-export default async function NewEntity({ params, searchParams }: { params: { entity: string }; searchParams: Record<string, string | undefined> }) {
+export default async function NewEntity(
+  props: { params: Promise<{ entity: string }>; searchParams: Promise<Record<string, string | undefined>> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const entity = getEntity(params.entity);
   if (!entity) notFound();
   const { supabase } = await requireAdmin(`/admin/${entity.key}/new`);

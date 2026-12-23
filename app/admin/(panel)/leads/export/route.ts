@@ -14,7 +14,7 @@ function cell(v: unknown): string {
 export async function GET(request: NextRequest) {
   const session = await getSessionUser();
   if (!session) return NextResponse.redirect(new URL("/login?next=/admin/leads", request.url));
-  if (session.profile?.role !== "admin") return new NextResponse("Forbidden", { status: 403 });
+  if (session.profile?.role !== "admin" || session.codePending) return new NextResponse("Forbidden", { status: 403 });
 
   const f = readLeadFilters(request.nextUrl.searchParams);
   const rows: Lead[] = [];

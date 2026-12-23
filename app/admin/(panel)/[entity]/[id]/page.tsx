@@ -18,7 +18,11 @@ import { checkMockTest, checkPracticeSet, type PublishIssue } from "@/lib/portal
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function EditEntity({ params, searchParams }: { params: { entity: string; id: string }; searchParams: { saved?: string; access?: string; missing?: string; publish?: string } }) {
+export default async function EditEntity(
+  props: { params: Promise<{ entity: string; id: string }>; searchParams: Promise<{ saved?: string; access?: string; missing?: string; publish?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const entity = getEntity(params.entity);
   if (!entity || !UUID.test(params.id)) notFound();
   const { supabase } = await requireAdmin(`/admin/${entity.key}/${params.id}`);

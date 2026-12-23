@@ -1,9 +1,9 @@
-import { removeAdmin } from "@/app/admin/admin-accounts";
+import { removeAdmin, resetTwoStep } from "@/app/admin/admin-accounts";
 import { AddAdminForm } from "@/components/admin/add-admin-form";
 import { btnGhost, Notice } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/auth/session";
 
-type AdminRow = { id: string; email: string; full_name: string | null; created_at: string; last_sign_in_at: string | null };
+type AdminRow = { id: string; email: string; full_name: string | null; created_at: string; last_sign_in_at: string | null; two_step: boolean };
 const fmt = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Dhaka" }) : "Never";
 
@@ -24,7 +24,14 @@ export default async function AdminsPage() {
               <div className="min-w-0">
                 <p className="truncate font-semibold text-slate-900">{a.full_name || a.email}{a.id === user.id && <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">You</span>}</p>
                 <p className="truncate text-sm text-slate-500">{a.email} · last sign-in: {fmt(a.last_sign_in_at)}</p>
+                <p className={`mt-0.5 text-xs font-semibold ${a.two_step ? "text-emerald-700" : "text-amber-700"}`}>Two-step login: {a.two_step ? "on" : "off"}</p>
               </div>
+              {a.id !== user.id && a.two_step && (
+                <form action={resetTwoStep}>
+                  <input type="hidden" name="id" value={a.id} />
+                  <button className={btnGhost}>Lost phone: reset two-step</button>
+                </form>
+              )}
               {a.id !== user.id && admins.length > 1 && (
                 <form action={removeAdmin}>
                   <input type="hidden" name="id" value={a.id} />

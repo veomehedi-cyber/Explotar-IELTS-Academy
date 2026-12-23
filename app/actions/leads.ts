@@ -53,6 +53,7 @@ async function saveLead(source: LeadSource, formData: FormData): Promise<LeadRes
     });
     if (error) {
       console.error("[leads] insert failed:", error.message);
+      if (error.code === "54000") return { ok: false, error: "We already have several requests from this number. Please wait a while, or call or WhatsApp us." };
       return { ok: false, error: "Something went wrong while sending. Please try again or WhatsApp us." };
     }
   } catch (err) {

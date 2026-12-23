@@ -1,6 +1,8 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { KeepForm } from "@/components/ui/keep-form";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { Loader2 } from "lucide-react";
 import { saveHomeBatchSection, type SettingsState } from "@/app/admin/site-settings";
 import type { HomeBatchSection } from "@/lib/content/settings";
@@ -22,7 +24,7 @@ function Buttons() {
 }
 
 export function HomeBatchForm({ value }: { value: HomeBatchSection }) {
-  const [state, action] = useFormState<SettingsState, FormData>(saveHomeBatchSection, {});
+  const [state, action] = useActionState<SettingsState, FormData>(saveHomeBatchSection, {});
   const input = (name: keyof HomeBatchSection, label: string, help?: string, wide?: boolean) => (
     <label className={`block text-sm font-semibold ${wide ? "sm:col-span-2" : ""}`}>
       {label}
@@ -32,7 +34,7 @@ export function HomeBatchForm({ value }: { value: HomeBatchSection }) {
   );
 
   return (
-    <form action={action} className="space-y-5">
+    <KeepForm action={action} className="space-y-5">
       <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold">
         <input type="checkbox" name="enabled" defaultChecked={value.enabled} className="h-4 w-4 accent-[#DC143C]" />
         Show this section on the home page
@@ -51,6 +53,6 @@ export function HomeBatchForm({ value }: { value: HomeBatchSection }) {
 
       {state.error && <Notice tone="error">{state.error}</Notice>}
       <Buttons />
-    </form>
+    </KeepForm>
   );
 }

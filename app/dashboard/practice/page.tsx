@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/ui/keep-form";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpenCheck, CheckCircle2, ExternalLink, Headphones, Lock, MessageCircle, RotateCcw } from "lucide-react";
@@ -18,7 +19,8 @@ const MODULES = [
   { id: "reading", label: "Reading", Icon: BookOpenCheck },
 ] as const;
 
-export default async function PracticePage({ searchParams }: { searchParams: { module?: string } }) {
+export default async function PracticePage(props: { searchParams: Promise<{ module?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase, profile } = await requireUser("/dashboard/practice");
   const approved = Boolean(profile?.is_approved || profile?.role === "admin");
 
@@ -101,7 +103,7 @@ export default async function PracticePage({ searchParams }: { searchParams: { m
                         {p ? "Retake" : "Start"} <ExternalLink size={14} aria-hidden />
                       </a>
                     </div>
-                    <form action={savePracticeResult} className="mt-3 flex flex-wrap items-center gap-2">
+                    <KeepForm action={savePracticeResult} className="mt-3 flex flex-wrap items-center gap-2">
                       <input type="hidden" name="test_id" value={t.id} />
                       <input type="hidden" name="module" value={module} />
                       <label className="sr-only" htmlFor={`s-${t.id}`}>Correct answers out of 40</label>
@@ -111,7 +113,7 @@ export default async function PracticePage({ searchParams }: { searchParams: { m
                       {p && (
                         <button name="intent" value="clear" aria-label="Clear result" className="inline-flex min-h-10 items-center rounded-full px-2 text-slate-500 hover:text-rose-700"><RotateCcw size={15} aria-hidden /></button>
                       )}
-                    </form>
+                    </KeepForm>
                   </li>
                 );
               })}

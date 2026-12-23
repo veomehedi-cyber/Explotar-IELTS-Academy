@@ -28,12 +28,12 @@ const emptyToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === 
 
 const base = {
   name: z
-    .string({ required_error: "Please enter your name." })
+    .string({ error: "Please enter your name." })
     .trim()
     .min(2, "Please enter your name.")
     .max(100, "Name is too long."),
   phone: z
-    .string({ required_error: "Enter a valid phone number." })
+    .string({ error: "Enter a valid phone number." })
     .trim()
     .regex(/^\+?[0-9\s-]{8,16}$/, "Enter a valid phone number."),
   email: z.preprocess(
@@ -44,9 +44,9 @@ const base = {
 
 export const contactSchema = z.object({
   ...base,
-  interest: z.enum(contactInterests, { errorMap: () => ({ message: "Please choose an option." }) }),
+  interest: z.enum(contactInterests, { error: "Please choose an option." }),
   message: z
-    .string({ required_error: "Please write a short message." })
+    .string({ error: "Please write a short message." })
     .trim()
     .min(5, "Please write a short message.")
     .max(2000, "Message is too long (2000 characters max)."),
@@ -54,7 +54,7 @@ export const contactSchema = z.object({
 
 export const counselingSchema = z.object({
   ...base,
-  interest: z.enum(counselingInterests, { errorMap: () => ({ message: "Please select your interest." }) }),
+  interest: z.enum(counselingInterests, { error: "Please select your interest." }),
   message: z.preprocess(emptyToUndefined, z.string().trim().max(2000, "Message is too long.").optional()),
 });
 

@@ -14,7 +14,11 @@ type Attempt = { id: string; kind: string; status: string; submitted_at: string 
   listening_band: number | null; reading_band: number | null; writing_band: number | null; speaking_band: number | null; overall_band: number | null; profile_id: string;
   mock_id: string | null; marked_at: string | null; teacher_keys: Record<string, string> | null; teacher_comments: Record<string, string> | null };
 
-export default async function ResultReport({ params, searchParams }: { params: { id: string }; searchParams: { only?: string } }) {
+export default async function ResultReport(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ only?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { supabase } = await requirePortal(`/mock-test/results/${params.id}`);
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
   const { data: a } = await supabase.from("portal_attempts").select("*").eq("id", params.id).maybeSingle<Attempt>();

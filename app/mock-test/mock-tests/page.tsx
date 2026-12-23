@@ -31,9 +31,12 @@ const ICONS = { listening: Headphones, reading: BookOpen, writing: PenLine, spea
 const LEVEL_BARS = { easy: ["bg-emerald-500", "bg-slate-200", "bg-slate-200"], medium: ["bg-amber-500", "bg-amber-500", "bg-slate-200"], hard: ["bg-rose-500", "bg-rose-500", "bg-rose-500"] } as const;
 const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ${on ? "bg-indigo-950 text-white" : "bg-white text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"}`;
 
-export default async function MockTests({ searchParams }: { searchParams: { mode?: string; skill?: string; level?: string; error?: string; blocked?: string; q?: string; type?: string } }) {
+export default async function MockTests(
+  props: { searchParams: Promise<{ mode?: string; skill?: string; level?: string; error?: string; blocked?: string; q?: string; type?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const { supabase, user, profile } = await requirePortal("/mock-test/mock-tests");
-  const edit = isEditMode(profile?.role);
+  const edit = await isEditMode(profile?.role);
   if ((await getPortalSettings()).sections["mock-tests"] === false && !edit) redirect("/mock-test");
   const mode = searchParams.mode === "sectional" ? "sectional" : "full";
   const skill = (["listening", "reading", "writing", "speaking"] as const).find((s) => s === searchParams.skill) ?? "listening";

@@ -585,4 +585,5 @@ export const ADMIN_NAV: [string, string][] = [
   ["/admin/site-content", "About, contact & social"],
   ["/admin/study-abroad-form", "Study abroad form"],
   ["/admin/admins", "Admins"],
+  ["/admin/security", "Security"],
 ];

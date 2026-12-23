@@ -17,11 +17,15 @@ const chip = (on: boolean) => `inline-flex min-h-10 items-center rounded-full px
 
 type SetRow = { id: string; title: string; status: string; part: number; level: string; source: string | null; is_premium: boolean; };
 
-export default async function SkillSets({ params, searchParams }: { params: { skill: string }; searchParams: { part?: string; level?: string; source?: string; status?: string; q?: string; page?: string } }) {
+export default async function SkillSets(
+  props: { params: Promise<{ skill: string }>; searchParams: Promise<{ part?: string; level?: string; source?: string; status?: string; q?: string; page?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   if (!(SKILLS as string[]).includes(params.skill)) notFound();
   const skill = params.skill as Skill;
   const { supabase, user, profile } = await requirePortal(`/mock-test/practice/${skill}`);
-  const edit = isEditMode(profile?.role);
+  const edit = await isEditMode(profile?.role);
   const maxPart = skill === "listening" ? 4 : skill === "writing" ? 2 : 3;
   const part = Math.min(maxPart, Math.max(1, Number(searchParams.part) || 1));
   let query = supabase.from("practice_sets").select("id, title, status, part, level, source, is_premium")

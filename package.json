@@ -18,21 +18,24 @@
     "@tiptap/react": "^2.27.3",
     "@tiptap/starter-kit": "^2.27.3",
     "lucide-react": "^0.468.0",
-    "next": "14.2.21",
-    "pdfjs-dist": "3.11.174",
-    "react": "^18",
-    "react-dom": "^18",
+    "next": "15.5.31",
+    "pdfjs-dist": "6.5.438",
+    "react": "^19",
+    "react-dom": "^19",
     "sanitize-html": "^2.18.2",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.2",
     "autoprefixer": "^10.4.20",
     "postcss": "^8",
     "tailwindcss": "^3.4.16",
     "typescript": "^5"
+  },
+  "overrides": {
+    "postcss": "$postcss"
   }
 }

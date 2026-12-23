@@ -9,7 +9,11 @@ import { accessLabel } from "@/lib/portal/access";
 
 export const dynamic = "force-dynamic";
 
-export default async function StudentAccessPage({ params, searchParams }: { params: { id: string }; searchParams: { saved?: string } }) {
+export default async function StudentAccessPage(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { supabase } = await requireAdmin(`/admin/students/${params.id}`);
   const [{ data: p }, { data: plans }, { data: branches }] = await Promise.all([
     supabase.from("profiles").select("id, full_name, email, phone, role, status, plan_id, branch_id, exam_type, username, access_expires_at, student_code, created_at").eq("id", params.id).maybeSingle(),

@@ -18,6 +18,14 @@ export async function addAdmin(_: AdminFormState, form: FormData): Promise<Admin
   return { ok: `${email} is now an admin and can sign in at /admin.` };
 }
 
+/** Another admin lost their phone: switch their two-step login off so they can set it up again. */
+export async function resetTwoStep(form: FormData) {
+  const { supabase } = await requireAdmin("/admin/admins");
+  const { error } = await supabase.rpc("admin_reset_two_step", { p_user_id: String(form.get("id") || "") });
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/admins");
+}
+
 export async function removeAdmin(form: FormData) {
   const { supabase } = await requireAdmin("/admin/admins");
   const id = String(form.get("id") || "");

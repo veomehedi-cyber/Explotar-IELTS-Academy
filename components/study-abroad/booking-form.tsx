@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { KeepForm } from "@/components/ui/keep-form";
+import { useActionState, useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { CheckCircle2, ChevronDown, Loader2, Send } from "lucide-react";
 import { bookCounselling, type BookingResult } from "@/app/actions/study-abroad";
 import { Honeypot } from "@/components/forms/honeypot";
@@ -50,7 +51,7 @@ function Input({ f, error }: { f: ProfileField; error?: string }) {
 
 /** Full student profile for study abroad counselling. */
 export function BookingForm({ groups }: { groups: ProfileGroup[] }) {
-  const [state, action] = useFormState<BookingResult, FormData>(bookCounselling, {});
+  const [state, action] = useActionState<BookingResult, FormData>(bookCounselling, {});
   const [startedAt, setStartedAt] = useState(0);
   useEffect(() => setStartedAt(Date.now()), []);
   useEffect(() => {
@@ -68,7 +69,7 @@ export function BookingForm({ groups }: { groups: ProfileGroup[] }) {
   }
 
   return (
-    <form action={action} noValidate className="relative space-y-5">
+    <KeepForm action={action} noValidate className="relative space-y-5">
       <Honeypot />
       <input type="hidden" name="startedAt" value={startedAt} />
       {groups.map((g, i) => {
@@ -106,6 +107,6 @@ export function BookingForm({ groups }: { groups: ProfileGroup[] }) {
       {state.error && <p role="alert" className="rounded-xl bg-rose-500/15 px-4 py-3 text-sm text-rose-100">{state.error}</p>}
       <Submit />
       <p className="text-center text-xs text-white/45">Your information is only used by Explotar IELTS Academy to counsel you.</p>
-    </form>
+    </KeepForm>
   );
 }

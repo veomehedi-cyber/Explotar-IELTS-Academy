@@ -11,7 +11,8 @@ type Row = { id: string; skill: Skill; part: number; title: string; level: strin
   set_questions: { id: string; number: number; type: EditSet["questions"][number]["type"]; prompt: string; options: { id: string; label: string }[] | null; answers: string[]; group_instructions: string | null; evidence: EditSet["questions"][number]["evidence"] }[] };
 
 /** Admins edit everything in a test: text, questions, answers and where each answer is. */
-export default async function EditTestPage({ params }: { params: { kind: string; id: string } }) {
+export default async function EditTestPage(props: { params: Promise<{ kind: string; id: string }> }) {
+  const params = await props.params;
   const { supabase, profile } = await requirePortal(`/mock-test/edit/${params.kind}/${params.id}`);
   if (profile?.role !== "admin") redirect("/mock-test");
   if (!/^[0-9a-f-]{36}$/i.test(params.id) || !["mock", "set"].includes(params.kind)) notFound();

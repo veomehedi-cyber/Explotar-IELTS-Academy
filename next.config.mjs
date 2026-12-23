@@ -1,4 +1,32 @@
 /** @type {import('next').NextConfig} */
+// The one Supabase project this website uses (images, audio, login and data).
+const SUPABASE = "hznqyyfxjqvfrtvsorop.supabase.co";
+
+// What a page may load. Inline scripts stay allowed because Next.js puts its page data in them.
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "media-src 'self' blob: https:",
+  `connect-src 'self' blob: https://${SUPABASE} wss://${SUPABASE}`,
+  "worker-src 'self' blob:",
+  "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://maps.google.com https://www.google.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), geolocation=(), payment=(), usb=(), microphone=(self)" },
+];
+
 const nextConfig = {
   poweredByHeader: false,
   // pdf.js (admin PDF import) optionally loads "canvas" in Node; the browser build never needs it.
@@ -6,6 +34,11 @@ const nextConfig = {
     config.resolve.alias = { ...(config.resolve.alias ?? {}), canvas: false };
     return config;
   },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  // Keep visited pages for a moment so going back and forth stays instant (the default before Next 15).
+  experimental: { staleTimes: { dynamic: 30 } },
   // Old placeholder addresses now point at the real pages.
   async redirects() {
     return [
@@ -26,7 +59,7 @@ const nextConfig = {
     imageSizes: [48, 96, 128, 256, 384],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
-      { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
+      { protocol: "https", hostname: SUPABASE, pathname: "/storage/v1/object/public/**" },
     ],
   },
 };

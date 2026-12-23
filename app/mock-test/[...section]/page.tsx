@@ -5,12 +5,14 @@ import { Hammer } from "lucide-react";
 import { SECTION_INFO } from "@/lib/portal/nav";
 import { getPortalSettings } from "@/lib/portal/settings-load";
 
-export function generateMetadata({ params }: { params: { section: string[] } }) {
+export async function generateMetadata(props: { params: Promise<{ section: string[] }> }) {
+  const params = await props.params;
   return { title: SECTION_INFO[params.section[0]]?.title ?? "Portal" };
 }
 
 /** Sections that are part of the portal but not built yet. */
-export default async function ComingSoon({ params }: { params: { section: string[] } }) {
+export default async function ComingSoon(props: { params: Promise<{ section: string[] }> }) {
+  const params = await props.params;
   const info = SECTION_INFO[params.section[0]];
   // Old links such as /mock-test/<test-slug> land on the portal dashboard.
   if (!info) redirect("/mock-test");

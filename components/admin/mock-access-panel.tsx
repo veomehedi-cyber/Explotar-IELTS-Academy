@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/ui/keep-form";
 import { grantMockAccess, revokeMockAccess } from "@/app/admin/mock-access-actions";
 import { btn, field, Notice } from "./ui";
 
@@ -23,7 +24,7 @@ export function MockAccessPanel({ testId, visibility, allApproved, granted, appr
       )}
       {message && <div className="mt-4"><Notice>{message}</Notice></div>}
 
-      <form action={grantMockAccess} className="mt-4 space-y-2">
+      <KeepForm action={grantMockAccess} className="mt-4 space-y-2">
         <input type="hidden" name="test_id" value={testId} />
         <label className="block text-sm font-semibold">Give access by student email (one or more)
           <textarea name="emails" rows={2} placeholder="student1@gmail.com, student2@gmail.com" className={`${field} mt-1.5 font-normal`}/>
@@ -32,7 +33,7 @@ export function MockAccessPanel({ testId, visibility, allApproved, granted, appr
           <p className="text-xs text-slate-500">Approved students: {approvedEmails.slice(0, 12).join(", ")}{approvedEmails.length > 12 ? "…" : ""}</p>
         )}
         <button className={btn}>Give access</button>
-      </form>
+      </KeepForm>
 
       <h3 className="mt-6 text-sm font-bold text-slate-900">Students with access ({granted.length})</h3>
       {granted.length === 0 ? (

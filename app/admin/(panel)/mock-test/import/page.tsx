@@ -16,7 +16,8 @@ const SKILLS = [
 ] as const;
 
 /** Same upload as in the portal: detect, publish, and teachers mark the answers in Results. */
-export default async function ImportPage({ searchParams }: { searchParams: { skill?: string } }) {
+export default async function ImportPage(props: { searchParams: Promise<{ skill?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireAdmin("/admin/mock-test/import");
   const skill = SKILLS.find((s) => s.key === searchParams.skill)?.key ?? "reading";
   return (

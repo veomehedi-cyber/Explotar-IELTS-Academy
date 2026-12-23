@@ -16,7 +16,10 @@ const PAGE = 50;
 const band = (b: number | null) => (b == null ? "—" : Number(b).toFixed(1));
 
 /** Every submitted test: who, which test, how many right and wrong. */
-export default async function AdminResults({ searchParams }: { searchParams: { q?: string; page?: string; marked?: string } }) {
+export default async function AdminResults(
+  props: { searchParams: Promise<{ q?: string; page?: string; marked?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const { supabase } = await requireAdmin("/admin/mock-test/results");
   const page = Math.max(1, Number(searchParams.page) || 1);
   const { data, count } = await supabase.from("portal_attempts")

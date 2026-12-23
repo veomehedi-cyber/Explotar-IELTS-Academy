@@ -163,7 +163,7 @@ export function AdmissionWizard({ courses, settings, methods, initialCourseId, p
           screenshot_path: path,
         },
       });
-      if (error) throw new Error(/not open/i.test(error.message) ? "এই কোর্সে এখন ভর্তি বন্ধ।" : "আবেদন জমা হয়নি। আবার চেষ্টা করুন বা WhatsApp করুন।");
+      if (error) throw new Error(/not open/i.test(error.message) ? "এই কোর্সে এখন ভর্তি বন্ধ।" : error.code === "54000" ? "এই নম্বর থেকে কয়েকটি আবেদন জমা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন বা WhatsApp করুন।" : "আবেদন জমা হয়নি। আবার চেষ্টা করুন বা WhatsApp করুন।");
       try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
       setDone(String(data));
       requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }));

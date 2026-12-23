@@ -12,7 +12,8 @@ export async function generateStaticParams() {
   return (await getPosts()).map((post) => ({ slug: post.slug }));
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const found = await getPost(params.slug);
   if (!found) return {};
   return buildMetadata({
@@ -22,7 +23,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   });
 }
 
-export default async function BlogDetail({ params }: { params: { slug: string } }) {
+export default async function BlogDetail(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const found = await getPost(params.slug);
   if (!found) notFound();
   const { post, related } = found;

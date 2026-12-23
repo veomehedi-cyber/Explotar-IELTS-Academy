@@ -14,7 +14,8 @@ const PUBLIC: Record<SettingsKey, string> = {
   study_abroad_page: "/study-abroad",
 };
 
-export default async function SiteContentAdmin({ searchParams }: { searchParams: { saved?: string } }) {
+export default async function SiteContentAdmin(props: { searchParams: Promise<{ saved?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase } = await requireAdmin("/admin/site-content");
   const { data } = await supabase.from("site_settings").select("key, value").in("key", SETTINGS_KEYS);
   const stored = new Map((data ?? []).map((r) => [r.key as string, (r.value ?? {}) as Record<string, unknown>]));

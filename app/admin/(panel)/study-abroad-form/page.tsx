@@ -8,7 +8,8 @@ import { PROFILE_GROUPS, sanitizeProfileForm } from "@/lib/validation/study-abro
 
 export const dynamic = "force-dynamic";
 
-export default async function StudyAbroadFormAdmin({ searchParams }: { searchParams: { saved?: string } }) {
+export default async function StudyAbroadFormAdmin(props: { searchParams: Promise<{ saved?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase } = await requireAdmin("/admin/study-abroad-form");
   const { data } = await supabase.from("site_settings").select("value, updated_at").eq("key", FORM_SETTINGS_KEY).maybeSingle();
   const saved = (data?.value as { groups?: unknown } | null)?.groups;

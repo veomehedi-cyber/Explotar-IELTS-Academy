@@ -4,7 +4,8 @@ import { Hammer } from "lucide-react";
 import { TEACHER_LINKS } from "@/components/teacher/teacher-nav";
 
 /** Teacher sections that are not built yet. */
-export default function TeacherComingSoon({ params }: { params: { section: string[] } }) {
+export default async function TeacherComingSoon(props: { params: Promise<{ section: string[] }> }) {
+  const params = await props.params;
   const item = TEACHER_LINKS.find((l) => l.href === `/teacher/${params.section[0]}`);
   if (!item || params.section.length > 1) notFound();
   return (

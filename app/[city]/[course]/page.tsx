@@ -7,7 +7,7 @@ import { courseHref, getCourseDetail, getCourses } from "@/lib/content/courses";
 // Rebuilt in the background at most every 5 minutes. Courses added later are generated on first visit.
 export const revalidate = 300;
 
-type Props = { params: { city: string; course: string } };
+type Props = { params: Promise<{ city: string; course: string }> };
 
 // /<city>/<course> for classroom courses, /online/<course> for online courses.
 const cityOf = (city: string) => (city === "online" ? null : city);
@@ -19,13 +19,15 @@ export async function generateStaticParams() {
     .map((c) => ({ city: c.category === "offline" ? c.city! : "online", course: c.slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const course = await getCourseDetail(cityOf(params.city), params.course);
   if (!course) return {};
   return courseMetadata(course);
 }
 
-export default async function CoursePage({ params }: Props) {
+export default async function CoursePage(props: Props) {
+  const params = await props.params;
   const course = await getCourseDetail(cityOf(params.city), params.course);
   if (!course) notFound();
   return (

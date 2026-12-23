@@ -7,7 +7,8 @@ import { fmtDate, getAttempts, getMyCourses, getUpcomingClasses } from "@/lib/da
 
 export const metadata: Metadata = { title: "Overview" };
 
-export default async function DashboardPage({ searchParams }: { searchParams: { notice?: string } }) {
+export default async function DashboardPage(props: { searchParams: Promise<{ notice?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase, user, profile } = await requireUser("/dashboard");
   const [courses, classes, attempts] = await Promise.all([
     getMyCourses(supabase),

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { KeepForm } from "@/components/ui/keep-form";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { ClipboardPaste, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { bulkAddQuestions, deleteSetQuestion, saveSetQuestion, type QState } from "@/app/admin/mock-portal-actions";
 import { QUESTION_TYPE_KEYS, QUESTION_TYPES, type QuestionType, type SetQuestion } from "@/lib/portal/questions";
@@ -24,7 +25,7 @@ function answerHint(type: QuestionType) {
 }
 
 function QuestionForm({ setId, q, nextNumber, onDone }: { setId: string; q?: SetQuestion; nextNumber: number; onDone?: () => void }) {
-  const [state, action] = useFormState<QState, FormData>(async (s, f) => {
+  const [state, action] = useActionState<QState, FormData>(async (s, f) => {
     const r = await saveSetQuestion(s, f);
     if (r.ok) onDone?.();
     return r;
@@ -32,7 +33,7 @@ function QuestionForm({ setId, q, nextNumber, onDone }: { setId: string; q?: Set
   const [type, setType] = useState<QuestionType>(q?.type ?? "blanks");
   const hasOptions = QUESTION_TYPES[type].options;
   return (
-    <form action={action} className="space-y-4">
+    <KeepForm action={action} className="space-y-4">
       <input type="hidden" name="set_id" value={setId} />
       {q && <input type="hidden" name="id" value={q.id} />}
       {state.error && <Notice tone="error">{state.error}</Notice>}
@@ -73,14 +74,14 @@ function QuestionForm({ setId, q, nextNumber, onDone }: { setId: string; q?: Set
         <Save text={q ? "Save question" : "Add question"} />
         {onDone && q && <button type="button" onClick={onDone} className={btnGhost}>Cancel</button>}
       </div>
-    </form>
+    </KeepForm>
   );
 }
 
 function BulkForm({ setId }: { setId: string }) {
-  const [state, action] = useFormState<QState, FormData>(bulkAddQuestions, {});
+  const [state, action] = useActionState<QState, FormData>(bulkAddQuestions, {});
   return (
-    <form action={action} className="space-y-3">
+    <KeepForm action={action} className="space-y-3">
       <input type="hidden" name="set_id" value={setId} />
       {state.error && <Notice tone="error">{state.error}</Notice>}
       {state.ok && <Notice>{state.ok}</Notice>}
@@ -94,7 +95,7 @@ function BulkForm({ setId }: { setId: string }) {
       <textarea name="bulk" rows={8} className={`${field} font-mono text-xs`} required
         placeholder={"1 | blanks | Name: Sarah ______ | | Jones\n2 | blanks | Phone: ______ | | 07788 459320\n3 | mcq_single | Why is she calling? | A. to book; B. to cancel; C. to complain | B\n4 | tfng | The museum opens daily. | | NOT GIVEN\n5 | blanks | Favourite ______ | | colour / color"} />
       <Save text="Add all" />
-    </form>
+    </KeepForm>
   );
 }
 
