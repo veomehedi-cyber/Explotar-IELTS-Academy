@@ -64,6 +64,20 @@ function detectType(instructions: string, options: DraftOption[]): QuestionType 
   return "blanks";
 }
 
+/** Instructions that point at a lettered list shared by the whole group ("the correct ending, A–F"). */
+const reSharedList = /correct ending|\blist of\b|using the (?:list|words)|\bA\s*[-–—]\s*[C-L]\b/i;
+
+/** Reads a list printed one item per line (A. … / B. …), joining items that wrap onto the next line. */
+function listOptions(texts: string[]): DraftOption[] {
+  const out: DraftOption[] = [];
+  for (const t of texts) {
+    const o = t.match(reOption);
+    if (o && o[1] === String.fromCharCode(65 + out.length)) out.push({ id: o[1], label: o[2].trim() });
+    else if (out.length) out[out.length - 1].label += ` ${t}`;
+  }
+  return out;
+}
+
 /** Parses one "Questions x–y" block. */
 function parseGroup(from: number, to: number, head: string, lines: RawLine[], warnings: string[], lineGap: number): DraftQuestion[] {
   const expected = Array.from({ length: to - from + 1 }, (_, i) => from + i);
@@ -122,6 +136,12 @@ function parseGroup(from: number, to: number, head: string, lines: RawLine[], wa
   const group = `Questions ${from}–${to}: ${instructions}`.trim();
 
   if (found.length >= Math.ceil(expected.length / 2)) {
+    // A list printed after the statements was read as the last statement's own options: share it.
+    const last = found[found.length - 1];
+    if (found.length > 1 && !preList.length && reSharedList.test(instructions) && last.options.length >= 3 && found.slice(0, -1).every((f) => !f.options.length)) {
+      preList.push(...last.options.map(({ id, label }) => ({ id, label })));
+      last.options = [];
+    }
     // Options of the last question in a group can swallow trailing text; trim very long ones.
     return found.map((f) => {
       const own: DraftOption[] = f.options.map(({ id, label }) => ({ id, label }));
@@ -137,6 +157,12 @@ function parseGroup(from: number, to: number, head: string, lines: RawLine[], wa
   // 2) Gap fill inside notes / summaries / flow-charts: the number sits inside the sentence.
   const out: DraftQuestion[] = [];
   const all = textLines.join("\n");
+  // Sentence endings (A–F) are printed one per line under the last gap.
+  if (wordList.length < 2 && headings.length < 2 && reSharedList.test(textLines.join(" "))) {
+    const lastGap = Math.max(...expected.map((n) => textLines.findIndex((t) => new RegExp(`(^|\\s)${n}(\\s|$)`).test(t))));
+    const endings = listOptions(textLines.slice(lastGap + 1));
+    if (endings.length >= 3) wordList.splice(0, wordList.length, ...endings);
+  }
   for (const n of expected) {
     const idx = textLines.findIndex((t) => new RegExp(`(^|\\s)${n}(\\s|$)`).test(t) && !reGroup.test(t));
     if (idx < 0) { warnings.push(`Question ${n}: not found in the PDF text — add it by hand.`); continue; }
@@ -144,7 +170,7 @@ function parseGroup(from: number, to: number, head: string, lines: RawLine[], wa
     // A sentence that wraps onto the next line belongs to the same gap.
     const nxt = lines[idx + 1];
     if (nxt && nxt.gap < lineGap * 1.25 && !/(^|\s)\d{1,2}(\s|$)/.test(nxt.text) && !reOption.test(nxt.text)) line += ` ${nxt.text}`;
-    const prompt = line.replace(new RegExp(`(^|\\s)${n}(\\s|$)`), "$1______$2").replace(/______\s*(?:_{2,}|\.{3,}|…+)/, "______").replace(/\s+/g, " ").trim();
+    const prompt = line.replace(new RegExp(`(^|\\s)${n}(\\s|$)`), "$1______$2").replace(/______\s*(?:_{2,}|\.{3,}|…+)/, "______").replace(/^[•●▪]\s*/, "").replace(/\s+/g, " ").trim();
     const type: QuestionType = wordList.length >= 2 ? "matching" : headings.length >= 2 ? "heading_matching" : detectType(instructions, []);
     out.push({ number: n, type, prompt, options: type === "matching" ? wordList : type === "heading_matching" ? headings : [], answer: "", group, idx } as DraftQuestion & { idx: number });
   }
