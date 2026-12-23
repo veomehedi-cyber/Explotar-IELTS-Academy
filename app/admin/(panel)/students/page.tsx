@@ -16,7 +16,10 @@ type Row = {
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
 
-export default async function StudentsPage({ searchParams }: { searchParams: { q?: string; show?: string; done?: string } }) {
+export default async function StudentsPage(
+  props: { searchParams: Promise<{ q?: string; show?: string; done?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const { supabase } = await requireAdmin("/admin/students");
   const q = (searchParams.q ?? "").trim();
   const show = searchParams.show === "approved" || searchParams.show === "waiting" ? searchParams.show : "";

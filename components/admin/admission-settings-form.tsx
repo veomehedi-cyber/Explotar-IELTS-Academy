@@ -1,7 +1,9 @@
 "use client";
 
+import { KeepForm } from "@/components/ui/keep-form";
 import Image from "next/image";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { Loader2 } from "lucide-react";
 import { saveAdmissionSettings, type ActionState } from "@/app/admin/admission-actions";
 import { PAYMENT_METHODS, type AdmissionSettings } from "@/lib/content/admission";
@@ -13,9 +15,9 @@ function Save() {
 }
 
 export function AdmissionSettingsForm({ value }: { value: AdmissionSettings }) {
-  const [state, action] = useFormState<ActionState, FormData>(saveAdmissionSettings, {});
+  const [state, action] = useActionState<ActionState, FormData>(saveAdmissionSettings, {});
   return (
-    <form action={action} className="space-y-6">
+    <KeepForm action={action} className="space-y-6">
       <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold">
         <input type="checkbox" name="open" defaultChecked={value.open} className="h-4 w-4 accent-[#DC143C]" />
         Online admission is open
@@ -66,6 +68,6 @@ export function AdmissionSettingsForm({ value }: { value: AdmissionSettings }) {
 
       {state.error && <Notice tone="error">{state.error}</Notice>}
       <Save />
-    </form>
+    </KeepForm>
   );
 }

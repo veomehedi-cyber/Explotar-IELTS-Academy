@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/ui/keep-form";
 import Link from "next/link";
 import { Download, Search } from "lucide-react";
 import { deleteLead, updateLead } from "@/app/admin/actions";
@@ -11,7 +12,8 @@ const PAGE_SIZE = 50;
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Dhaka" });
 
-export default async function LeadsPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+export default async function LeadsPage(props: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const searchParams = await props.searchParams;
   const { supabase } = await requireAdmin("/admin/leads");
   const f = readLeadFilters(searchParams);
   const page = Math.max(1, Number(searchParams.page) || 1);
@@ -98,11 +100,11 @@ export default async function LeadsPage({ searchParams }: { searchParams: Record
                 </div>
               </div>
               {l.message && <p className="mt-3 whitespace-pre-line rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{l.message}</p>}
-              <form action={updateLead} className="mt-3 flex gap-2">
+              <KeepForm action={updateLead} className="mt-3 flex gap-2">
                 <input type="hidden" name="id" value={l.id} />
                 <input name="admin_notes" defaultValue={l.admin_notes ?? ""} placeholder="Private notes (e.g. called on Monday, will visit Saturday)" aria-label={`Notes for ${l.full_name}`} className={field} />
                 <button className={btnGhost}>Save note</button>
-              </form>
+              </KeepForm>
             </li>
           ))}
         </ul>

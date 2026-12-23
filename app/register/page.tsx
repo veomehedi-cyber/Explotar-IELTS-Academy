@@ -13,7 +13,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function RegisterPage({ searchParams }: { searchParams: { next?: string } }) {
+export default async function RegisterPage(props: { searchParams: Promise<{ next?: string }> }) {
+  const searchParams = await props.searchParams;
   const next = safeNext(searchParams.next);
   if (await getSessionUser()) redirect(next);
 

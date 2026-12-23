@@ -2,8 +2,8 @@ import { cookies } from "next/headers";
 
 /** Admins see the student portal with Add / Edit controls unless they switch edit mode off. */
 export const EDIT_COOKIE = "portal_edit";
-export function isEditMode(role?: string | null) {
-  return role === "admin" && cookies().get(EDIT_COOKIE)?.value !== "off";
+export async function isEditMode(role?: string | null) {
+  return role === "admin" && (await cookies()).get(EDIT_COOKIE)?.value !== "off";
 }
 
 /** Links from the portal into the admin editors, pre-filled for the place the admin clicked. */

@@ -4,7 +4,7 @@ import type { Resource } from "@/lib/content/resources";
 // The whole card is one big tap target (the title link stretches over it).
 export function ResourceCard({ resource }: { resource: Resource }) {
   return (
-    <article className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md focus-within:ring-2 focus-within:ring-rose-200 sm:p-6">
+    <article className="relative min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md focus-within:ring-2 focus-within:ring-rose-200 sm:p-6">
       <div className="mb-3 flex flex-wrap gap-2">
         {resource.filter && <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">{resource.filter}</span>}
         <span className="rounded-full bg-slate-100 px-3 py-1 text-xs capitalize text-slate-600">{resource.difficulty}</span>

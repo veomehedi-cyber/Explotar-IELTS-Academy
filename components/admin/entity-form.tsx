@@ -1,7 +1,9 @@
 "use client";
 
+import { KeepForm } from "@/components/ui/keep-form";
 import Link from "next/link";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { Loader2 } from "lucide-react";
 import { saveEntity, type FormState } from "@/app/admin/actions";
 import type { Field } from "@/lib/admin/fields";
@@ -58,11 +60,11 @@ export function EntityForm({ entity, id, fields, values, relations, cancelHref, 
   /** Practice sets / portal mock tests: current status and fields still needed before publishing. */
   publish?: { status: string; missing: Record<string, string> };
 }) {
-  const [state, action] = useFormState<FormState, FormData>(saveEntity, {});
+  const [state, action] = useActionState<FormState, FormData>(saveEntity, {});
   const err = (n: string) => state.fieldErrors?.[n] ?? publish?.missing[n];
 
   return (
-    <form action={action} noValidate className="space-y-6">
+    <KeepForm action={action} noValidate className="space-y-6">
       <input type="hidden" name="_entity" value={entity} />
       {id && <input type="hidden" name="_id" value={id} />}
 
@@ -96,7 +98,7 @@ export function EntityForm({ entity, id, fields, values, relations, cancelHref, 
         {publish ? <PublishButtons live={publish.status === "published"} /> : <Save isNew={!id} />}
         <Link href={cancelHref} className="order-3 inline-flex min-h-tap items-center px-2 text-sm font-semibold text-slate-600 hover:text-slate-900">Cancel</Link>
       </div>
-    </form>
+    </KeepForm>
   );
 }
 

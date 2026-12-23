@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { KeepForm } from "@/components/ui/keep-form";
+import { useActionState, useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { Loader2, Star } from "lucide-react";
 import { submitReview, type ReviewResult } from "@/app/actions/reviews";
 import { Honeypot } from "@/components/forms/honeypot";
@@ -20,7 +21,7 @@ function Submit() {
 
 /** "Write a review" form under the course reviews. */
 export function ReviewForm({ courseId, courseTitle }: { courseId: string; courseTitle: string }) {
-  const [state, action] = useFormState<ReviewResult, FormData>(submitReview, {});
+  const [state, action] = useActionState<ReviewResult, FormData>(submitReview, {});
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [open, setOpen] = useState(false);
@@ -42,7 +43,7 @@ export function ReviewForm({ courseId, courseTitle }: { courseId: string; course
     );
   }
   return (
-    <form action={action} className="relative space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <KeepForm action={action} className="relative space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <Honeypot />
       <input type="hidden" name="startedAt" value={startedAt} />
       <input type="hidden" name="courseId" value={courseId} />
@@ -69,6 +70,6 @@ export function ReviewForm({ courseId, courseTitle }: { courseId: string; course
       </label>
       {state.error && <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">{state.error}</p>}
       <Submit />
-    </form>
+    </KeepForm>
   );
 }

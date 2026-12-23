@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { KeepForm } from "@/components/ui/keep-form";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Loader2, Lock, Plus, Trash2 } from "lucide-react";
 import { saveStudyAbroadForm, type FormBuilderState } from "@/app/admin/study-abroad-form-actions";
 import { LOCKED_FIELDS, type FieldType, type ProfileField, type ProfileGroup } from "@/lib/validation/study-abroad";
@@ -51,7 +52,7 @@ function Buttons() {
 }
 
 export function FormBuilder({ initial }: { initial: ProfileGroup[] }) {
-  const [state, action] = useFormState<FormBuilderState, FormData>(saveStudyAbroadForm, {});
+  const [state, action] = useActionState<FormBuilderState, FormData>(saveStudyAbroadForm, {});
   const [groups, setGroups] = useState<G[]>(() => initial.map((g) => ({ ...g, uid: uid(), fields: g.fields.map(toF) })));
 
   const setGroup = (gi: number, patch: Partial<G>) => setGroups((gs) => gs.map((g, i) => (i === gi ? { ...g, ...patch } : g)));
@@ -69,7 +70,7 @@ export function FormBuilder({ initial }: { initial: ProfileGroup[] }) {
   );
 
   return (
-    <form action={action} className="space-y-5">
+    <KeepForm action={action} className="space-y-5">
       <input type="hidden" name="groups" value={payload} />
       {state.error && <Notice tone="error">{state.error}</Notice>}
 
@@ -183,6 +184,6 @@ export function FormBuilder({ initial }: { initial: ProfileGroup[] }) {
       </button>
 
       <Buttons />
-    </form>
+    </KeepForm>
   );
 }

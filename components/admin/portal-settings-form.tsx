@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { KeepForm } from "@/components/ui/keep-form";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { Loader2 } from "lucide-react";
 import { savePortalSettings, type QState } from "@/app/admin/mock-portal-actions";
 import { sectionTitle, TOGGLE_SECTIONS } from "@/lib/portal/settings";
@@ -20,11 +21,11 @@ function Buttons() {
 }
 
 export function PortalSettingsForm({ initial }: { initial: Initial }) {
-  const [state, action] = useFormState<QState, FormData>(savePortalSettings, {});
+  const [state, action] = useActionState<QState, FormData>(savePortalSettings, {});
   const [v, setV] = useState(initial);
   const label = "block text-sm font-semibold text-slate-700";
   return (
-    <form action={action} className="mt-5 space-y-6">
+    <KeepForm action={action} className="mt-5 space-y-6">
       <input type="hidden" name="settings" value={JSON.stringify(v)} />
       {state.error && <Notice tone="error">{state.error}</Notice>}
 
@@ -62,6 +63,6 @@ export function PortalSettingsForm({ initial }: { initial: Initial }) {
         </div>
       </section>
       <Buttons />
-    </form>
+    </KeepForm>
   );
 }

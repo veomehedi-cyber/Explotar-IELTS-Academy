@@ -1,5 +1,6 @@
 "use client";
 
+import { KeepForm } from "@/components/ui/keep-form";
 import { useRef } from "react";
 import { LEAD_STATUSES } from "@/lib/admin/leads";
 import { StatusBadge } from "./ui";
@@ -8,7 +9,7 @@ import { StatusBadge } from "./ui";
 export function LeadStatusSelect({ id, status, action }: { id: string; status: string; action: (f: FormData) => Promise<void> }) {
   const form = useRef<HTMLFormElement>(null);
   return (
-    <form ref={form} action={action} className="flex items-center gap-2">
+    <KeepForm ref={form} action={action} className="flex items-center gap-2">
       <input type="hidden" name="id" value={id} />
       <StatusBadge status={status} />
       <select
@@ -21,6 +22,6 @@ export function LeadStatusSelect({ id, status, action }: { id: string; status: s
         {LEAD_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
       </select>
       <noscript><button className="rounded-full border px-3 py-1 text-xs font-semibold">Save</button></noscript>
-    </form>
+    </KeepForm>
   );
 }

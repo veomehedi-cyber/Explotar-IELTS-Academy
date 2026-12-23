@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { KeepForm } from "@/components/ui/keep-form";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { Loader2, Plus } from "lucide-react";
 import { deleteQuestion, saveQuestion, type FormState } from "@/app/admin/actions";
 import { ConfirmDelete } from "./confirm-delete";
@@ -106,7 +107,7 @@ function QuestionForm({ testId, q, defaults, onDone }: {
   onDone: () => void;
 }) {
   const [type, setType] = useState<AdminQuestion["type"]>(defaults.type);
-  const [state, action] = useFormState<FormState, FormData>(async (prev, f) => {
+  const [state, action] = useActionState<FormState, FormData>(async (prev, f) => {
     const res = await saveQuestion(prev, f);
     if (res.ok) onDone();
     return res;
@@ -116,7 +117,7 @@ function QuestionForm({ testId, q, defaults, onDone }: {
   const id = (n: string) => `q-${q?.id ?? "new"}-${n}`;
 
   return (
-    <form action={action} noValidate className="space-y-4">
+    <KeepForm action={action} noValidate className="space-y-4">
       <input type="hidden" name="test_id" value={testId} />
       {q && <input type="hidden" name="question_id" value={q.id} />}
 
@@ -196,6 +197,6 @@ function QuestionForm({ testId, q, defaults, onDone }: {
         <SaveBtn label={q ? "Save question" : "Add question"} />
         <button type="button" onClick={onDone} className="text-sm font-semibold text-slate-600 hover:text-slate-900">Cancel</button>
       </div>
-    </form>
+    </KeepForm>
   );
 }

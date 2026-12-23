@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/ui/keep-form";
 import { Fragment } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -20,7 +21,11 @@ const SAVED: Record<string, string> = {
   "enrolled-no-account": "Marked as enrolled. The student has no account or no batch was chosen, so nothing was added to a dashboard.",
 };
 
-export default async function AdmissionDetail({ params, searchParams }: { params: { id: string }; searchParams: { saved?: string } }) {
+export default async function AdmissionDetail(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { supabase } = await requireAdmin(`/admin/admissions/${params.id}`);
   const { data: a } = await supabase.from("admissions").select("*").eq("id", params.id).maybeSingle();
   if (!a) notFound();
@@ -102,7 +107,7 @@ export default async function AdmissionDetail({ params, searchParams }: { params
 
           <section className="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 className="mb-3 font-bold">Review</h2>
-            <form action={updateAdmission} className="space-y-3">
+            <KeepForm action={updateAdmission} className="space-y-3">
               <input type="hidden" name="id" value={a.id} />
               <label className="block text-sm font-semibold">Status
                 <select name="status" defaultValue={a.status} className={`${field} mt-1.5 font-normal`}>
@@ -113,7 +118,7 @@ export default async function AdmissionDetail({ params, searchParams }: { params
                 <textarea name="admin_note" defaultValue={a.admin_note ?? ""} rows={3} className={`${field} mt-1.5 font-normal`} />
               </label>
               <button className={btn}>Save</button>
-            </form>
+            </KeepForm>
             {a.status !== "enrolled" && (
               <form action={enrollFromAdmission} className="mt-4 border-t border-slate-100 pt-4">
                 <input type="hidden" name="id" value={a.id} />

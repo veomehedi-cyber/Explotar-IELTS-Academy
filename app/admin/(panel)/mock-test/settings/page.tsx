@@ -6,7 +6,8 @@ import { PORTAL_DEFAULTS, PORTAL_SETTINGS_KEY, tableToText, type PortalSettings 
 
 export const dynamic = "force-dynamic";
 
-export default async function PortalSettingsPage({ searchParams }: { searchParams: { saved?: string } }) {
+export default async function PortalSettingsPage(props: { searchParams: Promise<{ saved?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase } = await requireAdmin("/admin/mock-test/settings");
   const { data } = await supabase.from("site_settings").select("value, updated_at").eq("key", PORTAL_SETTINGS_KEY).maybeSingle();
   const v = { ...PORTAL_DEFAULTS, ...((data?.value ?? {}) as Partial<PortalSettings>) };

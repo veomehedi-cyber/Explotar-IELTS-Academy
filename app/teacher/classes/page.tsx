@@ -4,7 +4,8 @@ import { loadTeacherData } from "@/lib/portal/teacher";
 
 export const metadata = { title: "Classes" };
 
-export default async function TeacherClasses({ searchParams }: { searchParams: { mode?: string } }) {
+export default async function TeacherClasses(props: { searchParams: Promise<{ mode?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase, user, profile } = await requireTeacher("/teacher/classes");
   const { classes, seatsUsed } = await loadTeacherData(supabase, user.id, profile?.role === "admin");
   const mode = searchParams.mode === "online" || searchParams.mode === "physical" ? searchParams.mode : "";

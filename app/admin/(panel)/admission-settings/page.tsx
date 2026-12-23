@@ -7,7 +7,8 @@ import { getAdmissionSettings, usableMethods } from "@/lib/content/admission";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdmissionSettingsPage({ searchParams }: { searchParams: { saved?: string } }) {
+export default async function AdmissionSettingsPage(props: { searchParams: Promise<{ saved?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireAdmin("/admin/admission-settings");
   const settings = await getAdmissionSettings();
   const ready = usableMethods(settings).length > 0;

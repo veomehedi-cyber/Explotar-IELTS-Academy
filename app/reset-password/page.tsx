@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { PasswordForm } from "@/components/auth/password-form";
 import { AuthShell, TextLink } from "@/components/auth/shared";
 import { getSessionUser } from "@/lib/auth/session";
@@ -24,6 +25,9 @@ export default async function ResetPasswordPage() {
       </AuthShell>
     );
   }
+
+  // Two-step login is on: the password can only be changed after the code step.
+  if (session.codePending) redirect("/admin/login?next=/reset-password");
 
   return (
     <AuthShell

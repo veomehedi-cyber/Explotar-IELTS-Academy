@@ -15,9 +15,10 @@ const SKILLS = [
   { key: "speaking", label: "Speaking", Icon: Mic, tone: "from-pink-500 to-rose-600", parts: [["1", "Part 1", "Questions & answers"], ["2", "Part 2", "Cue cards"], ["3", "Part 3", "Discussion"]] },
 ] as const;
 
-export default async function PracticeHub({ searchParams }: { searchParams: { error?: string } }) {
+export default async function PracticeHub(props: { searchParams: Promise<{ error?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase, user, profile } = await requirePortal("/mock-test/practice");
-  const edit = isEditMode(profile?.role);
+  const edit = await isEditMode(profile?.role);
   if ((await getPortalSettings()).sections.practice === false) redirect("/mock-test");
   const [{ data: sets }, { data: done }] = await Promise.all([
     edit ? supabase.from("practice_sets").select("id, skill, part").neq("status", "archived").or("source.is.null,source.neq.Imported PDF") : supabase.from("practice_sets").select("id, skill, part").eq("status", "published").or("source.is.null,source.neq.Imported PDF"),

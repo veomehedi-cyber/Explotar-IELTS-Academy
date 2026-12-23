@@ -18,7 +18,10 @@ const ERRORS: Record<string, string> = {
   oauth: "Google sign-in was cancelled or failed. Please try again.",
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: { next?: string; error?: string; reset?: string } }) {
+export default async function LoginPage(
+  props: { searchParams: Promise<{ next?: string; error?: string; reset?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const next = safeNext(searchParams.next);
   if (await getSessionUser()) redirect(next);
 

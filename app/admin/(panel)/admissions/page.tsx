@@ -16,7 +16,10 @@ type Row = {
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Dhaka" });
 
-export default async function AdmissionsPage({ searchParams }: { searchParams: { status?: string; q?: string; deleted?: string } }) {
+export default async function AdmissionsPage(
+  props: { searchParams: Promise<{ status?: string; q?: string; deleted?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const { supabase } = await requireAdmin("/admin/admissions");
   const status = searchParams.status && ADMISSION_STATUS[searchParams.status] ? searchParams.status : "";
   const q = (searchParams.q ?? "").trim();

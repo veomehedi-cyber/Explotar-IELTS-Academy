@@ -7,7 +7,8 @@ export const metadata = { ...buildMetadata({ title: "Search | Explotar IELTS Aca
 
 const SUGGEST = ["Speaking", "Writing Task 2", "Band score", "Spoken English", "Vocabulary", "Scholarship", "Mock test"];
 
-export default async function SearchPage({ searchParams }: { searchParams: { q?: string } }) {
+export default async function SearchPage(props: { searchParams: Promise<{ q?: string }> }) {
+  const searchParams = await props.searchParams;
   const q = (searchParams.q ?? "").slice(0, 80);
   const hits = q.trim().length >= 2 ? await searchSite(q) : [];
   const groups = Array.from(new Set(hits.map((h) => h.group)));

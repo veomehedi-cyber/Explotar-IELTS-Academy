@@ -11,10 +11,14 @@ import { requireAdmin } from "@/lib/auth/session";
 
 const PAGE_SIZE = 50;
 
-export default async function EntityList({ params, searchParams }: {
-  params: { entity: string };
-  searchParams: { q?: string; status?: string; page?: string; saved?: string };
-}) {
+export default async function EntityList(
+  props: {
+    params: Promise<{ entity: string }>;
+    searchParams: Promise<{ q?: string; status?: string; page?: string; saved?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const entity = getEntity(params.entity);
   if (!entity) notFound();
   const { supabase } = await requireAdmin(`/admin/${entity.key}`);

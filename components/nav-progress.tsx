@@ -11,7 +11,7 @@ export function NavProgress() {
   const pathname = usePathname();
   const search = useSearchParams();
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {

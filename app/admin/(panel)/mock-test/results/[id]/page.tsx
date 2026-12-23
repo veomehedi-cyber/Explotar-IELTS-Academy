@@ -1,3 +1,4 @@
+import { KeepForm } from "@/components/ui/keep-form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MockAdminTabs } from "@/components/admin/mock-admin-tabs";
@@ -13,7 +14,11 @@ type Attempt = { id: string; answers: Record<string, string | string[]>; results
   marked_at: string | null; submitted_at: string | null; profiles: { full_name: string | null; email: string | null } | null };
 
 /** A teacher marks each answer right or wrong, and may write the correct answer. */
-export default async function MarkAttempt({ params, searchParams }: { params: { id: string }; searchParams: { error?: string } }) {
+export default async function MarkAttempt(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
   const { supabase } = await requireTeacher(`/admin/mock-test/results/${params.id}`);
   const [{ data: a }, { data: paperData }] = await Promise.all([
@@ -48,7 +53,7 @@ export default async function MarkAttempt({ params, searchParams }: { params: { 
       </div>
       {searchParams.error && <p role="alert" className="mb-4 rounded-xl bg-rose-50 p-3 text-rose-800">Could not save the marks. Please try again.</p>}
 
-      <form action={markAttempt} className="space-y-6">
+      <KeepForm action={markAttempt} className="space-y-6">
         <input type="hidden" name="attempt" value={a.id} />
         {sets.map((s) => (
           <section key={s.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -151,7 +156,7 @@ export default async function MarkAttempt({ params, searchParams }: { params: { 
         <div className="sticky bottom-3 flex justify-end">
           <button className="inline-flex min-h-12 items-center rounded-full bg-emerald-600 px-8 font-semibold text-white shadow-lg hover:bg-emerald-700">Save marks</button>
         </div>
-      </form>
+      </KeepForm>
     </>
   );
 }

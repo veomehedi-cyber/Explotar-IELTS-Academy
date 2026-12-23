@@ -1,6 +1,8 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { KeepForm } from "@/components/ui/keep-form";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { Loader2 } from "lucide-react";
 import { saveSiteContent, type SiteContentState } from "@/app/admin/site-content-actions";
 import type { SField } from "@/lib/content/site-content";
@@ -23,9 +25,9 @@ function Buttons() {
 
 /** One settings section (contact, about, philosophy, study abroad). `values` are already encoded as form text. */
 export function SiteContentForm({ settingsKey, fields, values }: { settingsKey: string; fields: SField[]; values: Record<string, string> }) {
-  const [state, action] = useFormState<SiteContentState, FormData>(saveSiteContent, {});
+  const [state, action] = useActionState<SiteContentState, FormData>(saveSiteContent, {});
   return (
-    <form action={action} className="space-y-4">
+    <KeepForm action={action} className="space-y-4">
       <input type="hidden" name="_key" value={settingsKey} />
       <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2 sm:p-6">
         {fields.map((f) => {
@@ -45,6 +47,6 @@ export function SiteContentForm({ settingsKey, fields, values }: { settingsKey: 
       </div>
       {state.error && <Notice tone="error">{state.error}</Notice>}
       <Buttons />
-    </form>
+    </KeepForm>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { KeepForm } from "@/components/ui/keep-form";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { Loader2 } from "lucide-react";
 import { saveStudentAccess, type AccessState } from "@/app/admin/student-access-actions";
 import { btn, field, Notice } from "./ui";
@@ -19,9 +21,9 @@ function Save() {
 const label = "block text-sm font-semibold text-slate-700";
 
 export function StudentAccessForm({ values, plans, branches }: { values: AccessValues; plans: Opt[]; branches: Opt[] }) {
-  const [state, action] = useFormState<AccessState, FormData>(saveStudentAccess, {});
+  const [state, action] = useActionState<AccessState, FormData>(saveStudentAccess, {});
   return (
-    <form action={action} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+    <KeepForm action={action} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
       <input type="hidden" name="id" value={values.id} />
       {state.error && <Notice tone="error">{state.error}</Notice>}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -70,6 +72,6 @@ export function StudentAccessForm({ values, plans, branches }: { values: AccessV
         </label>
       </div>
       <Save />
-    </form>
+    </KeepForm>
   );
 }

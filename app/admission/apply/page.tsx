@@ -8,7 +8,8 @@ import { site } from "@/lib/site";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admission form | Explotar IELTS Academy", robots: { index: false, follow: true } };
 
-export default async function ApplyPage({ searchParams }: { searchParams: { course?: string } }) {
+export default async function ApplyPage(props: { searchParams: Promise<{ course?: string }> }) {
+  const searchParams = await props.searchParams;
   const [courses, settings, session] = await Promise.all([getAdmissionCourses(), getAdmissionSettings(), getSessionUser()]);
   const methods = usableMethods(settings);
 

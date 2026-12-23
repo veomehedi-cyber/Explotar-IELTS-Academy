@@ -15,7 +15,8 @@ type Row = {
 const fmt = (d: string | null) =>
   d ? new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "No date";
 
-export default async function HomeBatchesAdmin({ searchParams }: { searchParams: { saved?: string } }) {
+export default async function HomeBatchesAdmin(props: { searchParams: Promise<{ saved?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase } = await requireAdmin("/admin/home-batches");
   const [settings, { data }] = await Promise.all([
     getHomeBatchSection(),

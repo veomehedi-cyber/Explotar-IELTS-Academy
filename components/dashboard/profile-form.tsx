@@ -1,6 +1,8 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { KeepForm } from "@/components/ui/keep-form";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { Loader2 } from "lucide-react";
 import { updateProfile, type ProfileState } from "@/app/dashboard/profile/actions";
 import { inputClass } from "@/components/auth/shared";
@@ -20,7 +22,7 @@ function Save({ label }: { label: string }) {
 }
 
 export function ProfileForm({ profile, email, onboarding = false }: { profile: Profile | null; email: string; onboarding?: boolean }) {
-  const [state, action] = useFormState<ProfileState, FormData>(updateProfile, {});
+  const [state, action] = useActionState<ProfileState, FormData>(updateProfile, {});
   const err = (k: string) => state.fieldErrors?.[k];
 
   const field = (id: string, label: string, input: React.ReactNode, hint?: string) => (
@@ -37,7 +39,7 @@ export function ProfileForm({ profile, email, onboarding = false }: { profile: P
   const describedBy = (id: string) => (err(id) ? `${id}-error` : undefined);
 
   return (
-    <form action={action} noValidate className="space-y-5">
+    <KeepForm action={action} noValidate className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
         {field("full_name", "Full name",
           <input id="full_name" name="full_name" defaultValue={profile?.full_name ?? ""} autoComplete="name" maxLength={100}
@@ -72,6 +74,6 @@ export function ProfileForm({ profile, email, onboarding = false }: { profile: P
       {state.error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-800">{state.error}</p>}
       {state.ok && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800">Profile saved.</p>}
       <Save label={onboarding ? "Save and continue" : "Save changes"} />
-    </form>
+    </KeepForm>
   );
 }

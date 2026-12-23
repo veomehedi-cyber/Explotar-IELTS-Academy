@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import type { FormState } from "@/app/admin/actions";
 
 type Action = (prev: FormState, f: FormData) => Promise<FormState>;
@@ -19,7 +20,7 @@ function Btn({ label }: { label: string }) {
 
 /** Delete button that asks for confirmation and shows the error inline if the delete is refused. */
 export function ConfirmDelete({ action, hidden, what, label = "Delete" }: { action: Action; hidden: Record<string, string>; what: string; label?: string }) {
-  const [state, formAction] = useFormState<FormState, FormData>(action, {});
+  const [state, formAction] = useActionState<FormState, FormData>(action, {});
   return (
     <form
       action={formAction}

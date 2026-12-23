@@ -21,7 +21,7 @@ export default async function PortalLayout({ children }: { children: React.React
   ]);
   const name = profile?.full_name || user.email?.split("@")[0] || "Student";
   return (
-    <PortalShell name={name} role={profile?.role ?? "student"} scale={profile?.ui_scale ?? 100} unread={count ?? 0} notifications={notes ?? []} enabled={settings.sections} notice={settings.notice || undefined} texts={texts} editMode={isEditMode(profile?.role)}>
+    <PortalShell name={name} role={profile?.role ?? "student"} scale={profile?.ui_scale ?? 100} unread={count ?? 0} notifications={notes ?? []} enabled={settings.sections} notice={settings.notice || undefined} texts={texts} editMode={await isEditMode(profile?.role)}>
       {children}
     </PortalShell>
   );
